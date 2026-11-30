@@ -49,7 +49,7 @@ Findings on a PRD or charter: `blocking` to the user, decisions and `minor` to t
 
 ## The close
 
-The close runs on the user's word, as the stage file and your rows say; your brief to the Implementation Manager quotes it. Its lessons (your re-check's survivors, "N dropped") and priced finds and deferred items go to the user in one message; a lesson's answer to its proposer, the items' numbers to it for each annotation and flip.
+The close runs on the user's word, as the stage file and your rows say; your brief to the Implementation Manager quotes it. Its lessons (your re-check's survivors, at most 3) and priced finds and deferred items go to the user in one message; a lesson's answer to its proposer, the items' numbers to it for each annotation and flip.
 
 ## While another role is loaded
 

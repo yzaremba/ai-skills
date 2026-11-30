@@ -221,8 +221,8 @@ note = "As at a close."
 
 # Lessons for the project memory: who proposes one and who writes an approved
 # one. The Manager proposes none of its own: it re-checks each proposal against
-# the four tests, puts the survivors to the user and sends the answer back, and
-# writes one the user approved or asked it to record.
+# the four tests, puts at most 3 survivors to the user, sends the answer back,
+# and writes one the user approved or asked it to record.
 
 [[binding]]
 role = "implementation-manager"
@@ -250,4 +250,4 @@ role = "manager"
 skill = "project-memory"
 stage = "lifecycle.md"
 part = "lessons"
-note = "Write a close's approved lessons in the archive change, and one the user asks you to record. Propose none: re-check each proposal, put survivors to the user with \"N dropped\", send answers back."
+note = "Write a close's approved lessons in the archive change, and one the user asks you to record. Propose none: re-check each proposal, show at most 3 survivors, send answers back."
