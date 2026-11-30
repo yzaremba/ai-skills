@@ -326,14 +326,15 @@ what it does. It needs Python 3.11 or later and nothing outside the standard lib
 Below, `python` stands for your interpreter: `python3` on Linux, macOS and WSL, `py -3` on
 Windows. Where `python` is a project's virtual environment, use a system interpreter.
 
-The provider dictionaries were checked against these versions, Claude Code's on 2026-10-11
-and Codex's on 2026-11-02; `setup.py --check` warns of a version newer than the one checked
-or older than the oldest supported:
+The provider dictionaries were checked against these versions, both on 2026-11-30 (for
+Claude Code, 2.1.332, only the model-config and CLI-reference pages were read again);
+`setup.py --check` warns of a version newer than the one checked or older than the oldest
+supported:
 
 | Provider | Checked on | Oldest supported |
 |----------|------------|------------------|
-| Claude Code | 2.1.296 | 2.1.281 |
-| Codex CLI | 0.166.0 | 0.160.0 |
+| Claude Code | 2.1.332 | 2.1.281 |
+| Codex CLI | 0.172.0 | 0.160.0 |
 
 On Claude Code the fast tier is the `haiku` alias, which is Haiku 5.5 with effort levels
 from 2.1.293 on; an older client runs a fast-tier role on Haiku 4.5, which has none.

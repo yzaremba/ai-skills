@@ -10,25 +10,30 @@
 # The rest of the file is not a setting. It is what setup knows about the
 # provider, and `setup.py --check` compares it with what is installed.
 #
-# Sources, read on the checked date:
-#   https://code.claude.com/docs/en/sub-agents     (a definition's `model` and `effort`;
-#                                                   `experimental.cacheTtl`, read 2026-10-12)
+# Sources. Each line gives the date its page was read; only the two dated
+# 2026-11-30 were read again that day, the others were not:
+#   https://code.claude.com/docs/en/sub-agents     (a definition's `model` and `effort`,
+#                                                   read 2026-10-11; `experimental.cacheTtl`,
+#                                                   read 2026-10-12)
 #   https://code.claude.com/docs/en/prompt-caching (cache lifetimes, read 2026-10-12)
 #   https://code.claude.com/docs/en/model-config   (aliases; effort levels per model;
-#                                                   the versions at which an alias changed)
-#   https://code.claude.com/docs/en/memory         (the version that reads AGENTS.md)
+#                                                   the versions at which an alias changed;
+#                                                   read 2026-11-30, 2.1.332)
+#   https://code.claude.com/docs/en/memory         (the version that reads AGENTS.md,
+#                                                   read 2026-10-11)
 #   https://code.claude.com/docs/en/skills         (what a compaction keeps of a skill,
 #                                                   read 2026-10-05)
-#   https://code.claude.com/docs/en/cli-reference  (no command lists models)
-#   https://code.claude.com/docs/en/changelog      (2.1.290 to 2.1.296)
+#   https://code.claude.com/docs/en/cli-reference  (no command lists models; read 2026-11-30,
+#                                                   and `claude --help` of 2.1.332 agrees)
+#   https://code.claude.com/docs/en/changelog      (2.1.290 to 2.1.296, read 2026-10-11)
 
 schema_version = 1
 
 # The product name setup's messages use.
 display_name = "Claude Code"
 
-checked_on_version = "2.1.296"
-checked_on_date = "2026-10-11"
+checked_on_version = "2.1.332"
+checked_on_date = "2026-11-30"
 # Before this version some sessions (on Amazon Bedrock, or with telemetry
 # disabled) read CLAUDE.md files only. From it on, the memory page lists
 # these cases in which a repository's AGENTS.md is still not read:
@@ -103,18 +108,20 @@ compaction_tokens = 5000
 #
 # The effort levels are those of the model each alias resolves to on the
 # Anthropic API at the checked version: Haiku 5.5, Sonnet 5.5, Opus 5.5,
-# Fable 5.1 (the `fable` alias resolved to `claude-fable-5-1` on 2.1.296; on
-# 2.1.322 session records show `claude-fable-5-2`). On another provider
-# (Bedrock, Foundry, a gateway) an alias may resolve to an older model with
-# fewer levels, or to one with none.
+# Fable 5.2 (the model configuration page, read 2026-11-30: `fable` resolves to
+# Fable 5.2 from 2.1.321, and to Fable 5.1 from 2.1.257 before that; it resolved
+# to `claude-fable-5-1` on 2.1.296, and on 2.1.322 session records show
+# `claude-fable-5-2`). On another provider (Bedrock, Foundry, a gateway) an
+# alias may resolve to an older model with fewer levels, or to one with none.
 
 # "v2.1.293: `haiku` resolves to Haiku 5.5 on the Anthropic API" (the model
 # configuration page, Version history), and the page lists Haiku 5.5 with
-# the levels below. Before that version, and on Amazon Bedrock, Google
-# Cloud's Agent Platform, Microsoft Foundry and Claude Platform on AWS at the
-# checked version, the alias resolves to Haiku 4.5, which is not among the
-# models with effort levels: "Models not listed here do not support effort".
-# What such a model does with the `effort` line of a definition is not stated.
+# the levels below. Before that version, and at the checked version on Claude
+# Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Amazon
+# Bedrock, Mantle alone, Google Cloud's Agent Platform and Microsoft Foundry,
+# the alias resolves to Haiku 4.5, which is not among the models with effort
+# levels: "Models not listed here do not support effort". What such a model
+# does with the `effort` line of a definition is not stated.
 [models.haiku]
 efforts = ["low", "medium", "high", "xhigh", "max"]
 

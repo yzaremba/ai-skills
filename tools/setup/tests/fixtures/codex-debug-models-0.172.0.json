@@ -1,6 +1,103 @@
 {
   "models": [
     {
+      "slug": "gpt-6.2-sol",
+      "visibility": "list",
+      "default_reasoning_level": "low",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low"
+        },
+        {
+          "effort": "medium"
+        },
+        {
+          "effort": "high"
+        },
+        {
+          "effort": "xhigh"
+        },
+        {
+          "effort": "max"
+        },
+        {
+          "effort": "ultra"
+        }
+      ]
+    },
+    {
+      "slug": "gpt-6.2-astra",
+      "visibility": "list",
+      "default_reasoning_level": "low",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low"
+        },
+        {
+          "effort": "medium"
+        },
+        {
+          "effort": "high"
+        },
+        {
+          "effort": "xhigh"
+        },
+        {
+          "effort": "max"
+        },
+        {
+          "effort": "ultra"
+        }
+      ]
+    },
+    {
+      "slug": "gpt-6.1-terra",
+      "visibility": "list",
+      "default_reasoning_level": "low",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low"
+        },
+        {
+          "effort": "medium"
+        },
+        {
+          "effort": "high"
+        },
+        {
+          "effort": "xhigh"
+        },
+        {
+          "effort": "max"
+        },
+        {
+          "effort": "ultra"
+        }
+      ]
+    },
+    {
+      "slug": "gpt-reserve",
+      "visibility": "hide",
+      "default_reasoning_level": "medium",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low"
+        },
+        {
+          "effort": "medium"
+        },
+        {
+          "effort": "high"
+        },
+        {
+          "effort": "xhigh"
+        },
+        {
+          "effort": "max"
+        }
+      ]
+    },
+    {
       "slug": "gpt-6.1-sol",
       "visibility": "list",
       "default_reasoning_level": "low",
@@ -51,31 +148,6 @@
       ]
     },
     {
-      "slug": "gpt-6.1-terra",
-      "visibility": "list",
-      "default_reasoning_level": "low",
-      "supported_reasoning_levels": [
-        {
-          "effort": "low"
-        },
-        {
-          "effort": "medium"
-        },
-        {
-          "effort": "high"
-        },
-        {
-          "effort": "xhigh"
-        },
-        {
-          "effort": "max"
-        },
-        {
-          "effort": "ultra"
-        }
-      ]
-    },
-    {
       "slug": "gpt-6-sol",
       "visibility": "list",
       "default_reasoning_level": "medium",
@@ -97,28 +169,6 @@
         },
         {
           "effort": "ultra"
-        }
-      ]
-    },
-    {
-      "slug": "gpt-reserve",
-      "visibility": "hide",
-      "default_reasoning_level": "medium",
-      "supported_reasoning_levels": [
-        {
-          "effort": "low"
-        },
-        {
-          "effort": "medium"
-        },
-        {
-          "effort": "high"
-        },
-        {
-          "effort": "xhigh"
-        },
-        {
-          "effort": "max"
         }
       ]
     },

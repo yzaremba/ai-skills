@@ -56,7 +56,13 @@ python -B tools/setup/tests/run.py
 python -B -m unittest discover -s prd-implementation/tests
 ```
 
-`run.py` runs the setup suite in parallel processes, one test per worker, in about a minute;
+`run.py` runs the setup suite in parallel processes, one test per worker (8 workers by
+default, `-j N` to change), in about four minutes at 8. A run with more than one worker
+queues on `flock` of `/tmp/xdist-suite.lock`, a lock file that other repositories' suite
+scripts share, so only one such parallel suite runs at a time on a machine (`-j 1`,
+`unittest discover` and Windows take no lock; `TEST_XDIST_LOCK` moves the file, set empty it
+disables the lock). Do not wrap `run.py` in `flock` on that file: it would wait on its
+caller for ever; set `TEST_XDIST_LOCK=` empty when doing so.
 `python -B -m unittest discover -s tools/setup/tests` runs the same tests one after another.
 The setup suite samples its crash test. After a change to the setup tool's write path run
 it at every kill point as well:

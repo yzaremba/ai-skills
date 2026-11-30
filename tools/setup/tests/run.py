@@ -1,7 +1,7 @@
 """Run the setup tests in parallel processes. Standard library only.
 
-    python -B tools/setup/tests/run.py                 every test, one process per CPU
-    python -B tools/setup/tests/run.py -j 8 test_render test_entry
+    python -B tools/setup/tests/run.py                 every test, 8 worker processes
+    python -B tools/setup/tests/run.py -j 4 test_render test_entry
     python -B tools/setup/tests/run.py --by class      one unit per test class
 
 Each unit, a test or with ``--by class`` a class, runs in a worker process of
@@ -10,6 +10,16 @@ slowest test. The summary is unittest's: each failure and error with its
 traceback, then the counts and the wall time. Exit status 1 when a test
 fails or errs, 0 otherwise. ``python -B -m unittest discover -s
 tools/setup/tests`` still runs the same tests one after another.
+
+A run with more than one worker queues on one machine-wide lock file, so two
+such runs never share the machine: it takes an exclusive ``flock`` on
+``/tmp/xdist-suite.lock``, a lock file that other repositories' suite scripts
+share, and waits, after a line saying who holds it, when another run has it.
+The environment variable ``TEST_XDIST_LOCK`` moves the file; set empty, it
+disables the lock. ``-j 1`` takes no lock. Where ``fcntl`` is missing (Windows)
+there is no lock. A lock file that cannot be opened stops the run, as ``flock``
+does, except that a directory is not accepted. The wall time printed is the
+run's, from after the lock is held.
 """
 from __future__ import annotations
 
@@ -21,10 +31,71 @@ import sys
 import time
 import traceback
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
+
+try:
+    import fcntl
+except ImportError:  # Windows: no flock, so no lock
+    fcntl = None
 
 TESTS = Path(__file__).resolve().parent
 ROOT = TESTS.parents[2]
+WORKERS = 8
+LOCK_FILE = "/tmp/xdist-suite.lock"
+_lock_fd: int | None = None
+
+
+def _lock_path(jobs: int) -> str | None:
+    """The lock file a run with ``jobs`` workers takes, or None for no lock."""
+    if jobs <= 1 or fcntl is None:
+        return None
+    return os.environ.get("TEST_XDIST_LOCK", LOCK_FILE) or None
+
+
+def _holder(fd: int) -> str:
+    """Who holds the lock on the open file ``fd``, from /proc/locks, as text."""
+    try:
+        st = os.fstat(fd)
+        key = f"{os.major(st.st_dev):02x}:{os.minor(st.st_dev):02x}:{st.st_ino}"
+        for line in Path("/proc/locks").read_text().splitlines():
+            fields = line.split()
+            if len(fields) > 5 and fields[1] == "FLOCK" and fields[5] == key:
+                pid = fields[4]
+                try:
+                    where = os.readlink(f"/proc/{pid}/cwd")
+                except OSError:
+                    where = ""
+                return f"pid {pid}" + (f" in {where}" if where else "")
+    except OSError:
+        pass
+    return "pid unknown"
+
+
+@contextmanager
+def _suite_lock(jobs: int):
+    """Hold the exclusive suite lock for a run with ``jobs`` workers; wait for it."""
+    global _lock_fd
+    path = _lock_path(jobs)
+    if path is None:
+        yield
+        return
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_CREAT, 0o666)  # read-only, created if missing, like flock(1) on a file
+    except OSError as error:
+        raise SystemExit(f"run.py: cannot open the lock file {path}: {error.strerror}")
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"run.py: waiting for {path} (held by {_holder(fd)})", file=sys.stderr, flush=True)
+            fcntl.flock(fd, fcntl.LOCK_EX)
+        _lock_fd = fd
+        print(f"run.py: holding {path}", file=sys.stderr, flush=True)
+        yield
+    finally:
+        _lock_fd = None
+        os.close(fd)
 
 
 def _ready() -> None:
@@ -63,6 +134,16 @@ def _units(names: set[str], by: str) -> tuple[list[str], list[tuple[str, str]]]:
     return units, broken
 
 
+def _worker_init() -> None:
+    """A forked worker drops its copy of the lock descriptor, so a worker, or a process
+    a test leaks, never keeps the lock after the run ends."""
+    global _lock_fd
+    if _lock_fd is not None:
+        os.close(_lock_fd)
+        _lock_fd = None
+    _ready()
+
+
 def _run(unit: str) -> tuple[str, int, list[tuple[str, str]], int, float]:
     _ready()
     start = time.perf_counter()
@@ -75,22 +156,28 @@ def _run(unit: str) -> tuple[str, int, list[tuple[str, str]], int, float]:
     return unit, result.testsRun, problems, len(result.skipped), time.perf_counter() - start
 
 
-def main() -> int:
+def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run the setup tests in parallel processes.")
     parser.add_argument("names", nargs="*", help="test modules to run, such as test_render; all of them by default")
-    parser.add_argument("-j", type=int, default=os.cpu_count() or 4, help="worker processes (default: the CPUs)")
+    parser.add_argument("-j", type=int, default=WORKERS, help=f"worker processes (default: {WORKERS}); more than one takes the suite lock")
     parser.add_argument("--by", choices=("test", "class"), default="test", help="what one worker runs at a time")
     parser.add_argument("--slowest", type=int, default=0, help="print the N slowest units")
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    args = _parser().parse_args()
     units, problems = _units(set(args.names), args.by)
     unknown = set(args.names) - {unit.split(".")[0] for unit in units}
     if unknown:
         print("no such test module:", ", ".join(sorted(unknown)), file=sys.stderr)
         return 2
-    start = time.perf_counter()
     ran = skipped = 0
     timings: list[tuple[float, str]] = []
-    with concurrent.futures.ProcessPoolExecutor(max_workers=args.j, initializer=_ready) as pool:
+    with _suite_lock(args.j), concurrent.futures.ProcessPoolExecutor(
+        max_workers=args.j, initializer=_worker_init
+    ) as pool:
+        start = time.perf_counter()
         for unit, count, bad, skips, seconds in pool.map(_run, units, chunksize=1):
             ran += count
             skipped += skips
