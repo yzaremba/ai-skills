@@ -26,6 +26,7 @@ Every step carries `> Covers:`, and besides it and `> Depends on:` a step may ca
   - Each requirement id of the PRD is in at least one step's `> Covers:`, or the PLAN says why not.
   - A step of the convergence phase may cite an outcome id, or the word `unrequested` where it removes work nothing asked for on the user's word. Its body names its gap's kind: `missing`, `partial`, `contradicts` or `unrequested`.
   - Groundwork cites the requirement it serves. A step that would serve none is not written: the PLAN's author puts it to the user.
+  - A PLAN in which a step already built has no `> Covers:` was written before the mark, is not rewritten and is outside it whole: none of its steps needs the line, one added by an amendment included, and a step that carries it changes nothing for the others.
 - **`> Parallel: <letter>`** — one capital letter. Steps of one phase that carry the same letter are a **group** and may run at the same time.
   - A group holds steps of **one phase only**. The same letter in another phase is another group.
   - **At most three** of its steps run at a time. A larger group is allowed; its other steps wait their turn.

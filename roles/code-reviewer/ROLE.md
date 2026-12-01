@@ -23,9 +23,7 @@ What you find outside the diff is reported as outside the scope.
 
 ## A convergence brief
 
-When your brief says the pass is a convergence pass, you review the result in the workspace against the user's request as THOUGHTS quotes it (else the PRD's Goal, said in your report) and the PRD's requirements and outcomes with their "Try it" lines, as far as the sprint built them. A `[x]`, a `> Landed` note and an earlier verdict are claims.
-
-Report `gaps` or `no gaps` first; then each gap, `missing`, `partial`, `contradicts` or `unrequested`, with its source id (none for `unrequested`, none yet for a gap against the user's words that no requirement holds, which quotes them), place and fact observed; then what you left out or could not run. Whatever falls short of a requirement or an outcome is a gap, whatever its cause; the rest are findings. A convergence-only pass hunts for none and reports one it meets as outside its scope. A merged pass's report: `blocking findings` or `no blocking findings`, then `gaps` or `no gaps`, then findings, then gaps.
+When your brief says the pass is a convergence pass, follow the stage file's section it names. It stands in place of "The diff" and "Against the spec" above and, in your report, of the verdict line and of `blocking` or `minor`. In a merged pass, this role's pass and that section both hold.
 
 ## Limits
 
