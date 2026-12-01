@@ -44,10 +44,18 @@ class StartUpTests(unittest.TestCase):
             (root / "wfsetup" / name).write_text(text, encoding="utf-8")
         return root / self.TOOL.name
 
-    def run_script(self, body: str) -> subprocess.CompletedProcess:
+    def run_script(self, body: str, default_signals: bool = False) -> subprocess.CompletedProcess:
+        # The script leaves a signal it was started with ignored (as under
+        # nohup or trap '' HUP) and cannot see a blocked one, so a test that
+        # sends one gives the child default dispositions and an open mask.
+        def defaults() -> None:
+            for name in ("SIGTERM", "SIGHUP"):
+                signal.signal(getattr(signal, name), signal.SIG_DFL)
+            signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGTERM, signal.SIGHUP})
+
         return subprocess.run(
             [sys.executable, "-B", str(self.script(body)), self.ARGUMENT], stdin=subprocess.DEVNULL, capture_output=True,
-            timeout=60,
+            timeout=60, preexec_fn=defaults if default_signals else None,
         )
 
     def check(self, done: subprocess.CompletedProcess, code: int) -> None:
@@ -64,8 +72,8 @@ class StartUpTests(unittest.TestCase):
     @unittest.skipUnless(hasattr(signal, "SIGTERM") and os.name == "posix", "needs a signal a process can send itself")
     def test_a_signal_while_the_package_is_loaded(self) -> None:
         body = "import os, signal, time\nos.kill(os.getpid(), signal.SIG)\ntime.sleep(5)\n"
-        self.check(self.run_script(body.replace("SIG", "SIGTERM")), 128 + signal.SIGTERM)
-        self.check(self.run_script(body.replace("SIG", "SIGHUP")), 128 + signal.SIGHUP)
+        self.check(self.run_script(body.replace("SIG", "SIGTERM"), default_signals=True), 128 + signal.SIGTERM)
+        self.check(self.run_script(body.replace("SIG", "SIGHUP"), default_signals=True), 128 + signal.SIGHUP)
 
     @unittest.skipUnless(os.name == "posix", "needs a signal a process can send itself")
     def test_a_signal_while_the_interpreter_shuts_down_does_not_change_the_code(self) -> None:
