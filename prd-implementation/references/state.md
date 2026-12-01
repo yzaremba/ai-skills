@@ -15,6 +15,7 @@
 - **Sprint docs in a separate repository.** STATE is then in the docs repository, on its default branch, and writing it never touches the code's worktree. It is written through the close as at any other time, and what it is compared with on pickup is the code's workspace.
 - **While a parallel group is open, it records the group**: the base commit, and each member's worktree, branch and step, from the moment the worktrees are made until the last one is removed ([stage-3-implementation.md](stage-3-implementation.md), "Parallel groups"). On pickup, compare that with `git worktree list` too. A member worktree that stays because it could not be removed without force stays listed, with its reason.
 - **It carries the lesson candidates to the close.** When it writes STATE, the build lead records under "Lesson candidates" each candidate an implementer's report named, one line with its step, and its own; a report's `none` adds nothing. This one section is kept from write to write, not overwritten. At the close the lessons are proposed from it ([completion.md](completion.md), "Lessons"). A STATE written after the user has answered holds there only the approved lessons not yet written, one line each, `approved, to write: <lesson>`; the rejected ones are dropped. A session that picks up a stopped close then loses no approval and proposes nothing again.
+- **It records the convergence pass.** The build lead writes the "Convergence" section when the pass reports and again after the re-review, and "skipped on the user's word" when the user says to close without the pass. A session that picks the sprint up reads it and runs no second pass.
 - **The recorded choices stand across runs.** When the recorded target is exhausted, for instance after a run of one task, only the target is asked again; the other recorded choices stand unless the user changes them.
 - A sprint in implementation with no STATE is itself a mismatch: ask the user before continuing, then create it.
 - **It is deleted when the sprint closes**, completed ([completion.md](completion.md)) or abandoned ([abandon.md](abandon.md)), and not before every worktree it lists has been dealt with or, for an abandoned sprint, taken into the report to the user. It is never moved to the archive.
@@ -54,6 +55,10 @@
 
 - Group: <P2, letter A>, base commit `<hash>`
 - P2.2: <absolute path of the member's worktree>, branch `group/s07-p2.2`, <at work | reported `<hash>` | merged | failed: why | left in place: why>
+
+## Convergence
+
+<not run | skipped on the user's word | run YYYY-MM-DD: no gaps | run YYYY-MM-DD: gaps settled | run YYYY-MM-DD, gaps open: one line each, with its kind, its source id and where it stands>
 
 ## Next action
 

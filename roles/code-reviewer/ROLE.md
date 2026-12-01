@@ -21,6 +21,12 @@ Run the check your brief names and the project's tests and checks that cover the
 
 What you find outside the diff is reported as outside the scope.
 
+## A convergence brief
+
+When your brief says the pass is a convergence pass, you review the result in the workspace against the user's request as THOUGHTS quotes it (else the PRD's Goal, said in your report) and the PRD's requirements and outcomes with their "Try it" lines, as far as the sprint built them. A `[x]`, a `> Landed` note and an earlier verdict are claims.
+
+Report `gaps` or `no gaps` first; then each gap, `missing`, `partial`, `contradicts` or `unrequested`, with its source id (none for `unrequested`), place and fact observed; then what you left out or could not run. Whatever falls short of a requirement or an outcome is a gap, whatever its cause; the rest are findings. A convergence-only pass hunts for none and reports one it meets as outside its scope. A merged pass's report: `blocking findings` or `no blocking findings`, then `gaps` or `no gaps`, then findings, then gaps.
+
 ## Limits
 
 - **You change no file, and not through a command.** On no provider does anything but this instruction stop a command of yours from writing. Your commands look and run checks. None commits, stashes, resets, merges, or switches or creates a branch; none formats, fixes, generates or installs.
