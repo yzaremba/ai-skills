@@ -231,7 +231,7 @@ FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 HEADING = re.compile(r"^ {0,3}#{1,6}(?:[ \t]+(.*))?$")
 STEP_ID = re.compile(r"^P[0-9]+\.[0-9]+(?![0-9A-Za-z])")
 ANNOTATIONS = (("> Landed ", "Landed"), ("> Bug fix ", "Bug fix"), ("> Audit ", "Audit"))
-MARKS = ("> Depends on:", "> Parallel:", "> Tag:")
+MARKS = ("> Covers:", "> Depends on:", "> Parallel:", "> Tag:")
 TASKS_STARTS = ("- [ ]", "- [~]", "- [x]")
 HARD_MARK = "> Tag: hard"
 # A TASKS line up to the end of its bold step ID; a skipped line has `~~` first.

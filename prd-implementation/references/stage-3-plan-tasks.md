@@ -12,7 +12,7 @@ Read [conventions.md](conventions.md) before creating the files. This stage star
 - **Phases**: one phase per outcome of the PRD, in the PRD's order, and the phase's heading names its outcome, as in `## Phase 2 — O2: notes on a trade`. No phase holds groundwork alone: what several outcomes need is built in the first phase that needs it. An outcome is one phase however large; one that is too large for a phase is a question about the PRD, never two phases. A PRD that names no outcomes is not rewritten, and what this file says of phases and their outcomes does not bind its PLAN.
 - **Steps**: unique IDs `P<phase>.<step>` where `<phase>` and `<step>` are **integers** (e.g. `P1.1`, `P3.4`). Do **not** use letters or words for `<phase>` (no `PA.1`, `PWATCHDOG.1`) — phases can still be *named* conceptually in the heading (e.g. "Phase 2 — O2: notes on a trade"), but the ID is always numeric.
 - **Step content**: what to do, files to touch, snippets or SQL if helpful, edge cases, in about a page or less; size a step to what a fresh Coder finishes in about forty responses (a Coder re-reads its whole context every turn), and split a larger one where the work splits; use `> Depends on: P1.2` when order matters
-- **Marks**: `> Parallel: <letter>`, `> Tag: light` and `> Tag: hard`, optional, as "Marks on a step" below says
+- **Marks**: `> Covers: <ids>` on every step; `> Parallel: <letter>`, `> Tag: light` and `> Tag: hard`, optional, as "Marks on a step" below says
 - **External-contract steps**: cite the primary source and the date it was checked; pin the endpoint or version, auth, transfer or pagination, schema and failure behaviour the step depends on. The step's check says what runs against the provider and what against a fake; a proof program beyond that is not a step.
 - **Cross-cutting concerns**: transactions, errors, performance, etc.
 - **Assumptions**: what the PLAN's author takes while planning is the PLAN's `## Assumptions` section, as "Questions to the user" in [conventions.md](conventions.md) says.
@@ -20,12 +20,15 @@ Read [conventions.md](conventions.md) before creating the files. This stage star
 
 ## Marks on a step
 
-A step may carry three optional marks besides `> Depends on:`. Each is a blockquote line of its own, directly under the step's heading. **A step with no mark is serial and gets a fresh implementer**: it runs alone, in order, with an implementer that has done no other step. How the marks are acted on is in [stage-3-implementation.md](stage-3-implementation.md).
+Every step carries `> Covers:`, and besides it and `> Depends on:` a step may carry three optional marks. Each is a blockquote line of its own, directly under the step's heading. **A step with none of the three is serial and gets a fresh implementer**: it runs alone, in order, with an implementer that has done no other step. How the marks are acted on is in [stage-3-implementation.md](stage-3-implementation.md).
 
+- **`> Covers: <ids>`** — the ids of the PRD requirements the step carries, separated by commas, as the PRD numbers them: `> Covers: R2.1, R2.3`. It is the first of a step's marks, directly under the heading.
+  - Each requirement id of the PRD is in at least one step's `> Covers:`, or the PLAN says why not.
+  - Groundwork cites the requirement it serves. A step that would serve none is not written: the PLAN's author puts it to the user.
 - **`> Parallel: <letter>`** — one capital letter. Steps of one phase that carry the same letter are a **group** and may run at the same time.
   - A group holds steps of **one phase only**. The same letter in another phase is another group.
   - **At most three** of its steps run at a time. A larger group is allowed; its other steps wait their turn.
-  - Marking a group is a **positive claim by the PLAN's author** that its steps touch separate files and do not depend on each other. Make it only after checking both. A missing mark costs speed; a wrong one costs a merge conflict and a step done twice.
+  - Marking a group is a **positive claim by the PLAN's author** that its steps touch separate files and do not depend on each other. Make it only after checking both. A missing `Parallel` mark costs speed; a wrong one costs a merge conflict and a step done twice.
 - **`> Tag: light`** — the step may share an implementer with the light steps next to it. Such a **light run** is sequential, stays within one phase, holds about five steps at most, and ends at any failure or review finding.
 - **`> Tag: hard`** — the step asks for the stronger implementer, which costs several times a standard one, and the reviews and fixes of a hard step cost more again. The PLAN's author decides it while planning, by these tests, and names the one the step meets in its body:
   - **A shared invariant.** The step must keep a rule true across several writers or readers: concurrency, locking, ordering, idempotency, or a recovery, rebuild or correction path.
@@ -45,25 +48,30 @@ Example, headings and marks only: P2.2 and P2.3 are group A, P2.4 waits for the 
 ```markdown
 ### P2.2 — Add the `trade_notes` table and its migration
 
+> Covers: R2.1
 > Depends on: P2.1
 > Parallel: A
 > Tag: hard
 
 ### P2.3 — Add a notes panel to the trade screen
 
+> Covers: R2.2
 > Depends on: P2.1
 > Parallel: A
 
 ### P2.4 — Load and save notes from the panel
 
+> Covers: R2.3
 > Depends on: P2.2, P2.3
 
 ### P2.5 — Add the notes strings to both locale files
 
+> Covers: R2.2
 > Tag: light
 
 ### P2.6 — Document the notes endpoint in the API reference
 
+> Covers: R2.4
 > Tag: light
 ```
 
@@ -72,7 +80,7 @@ Example, headings and marks only: P2.2 and P2.3 are group A, P2.4 waits for the 
 - **Header**: title, links to PLAN, PRD, THOUGHTS, last-updated date
 - **Grouped by phase**, matching PLAN
 - Each line: `- [ ] **P1.1** — short description` (bold ID matches PLAN), at most 150 characters
-- A step that carries `> Tag: hard` shows it directly after the ID: `- [ ] **P1.1** **[hard]** — short description`. The tag counts toward the 150 characters. Every other step's line has no tag: `light` and `Parallel` are not shown.
+- A step that carries `> Tag: hard` shows it directly after the ID: `- [ ] **P1.1** **[hard]** — short description`. The tag counts toward the 150 characters. Every other step's line has no tag: `Covers`, `light` and `Parallel` are not shown.
 
 The task lifecycle, TASKS-line discipline, the format limits and "Last updated" hygiene are in [conventions.md](conventions.md). They apply from the first line written here: a new TASKS line is short, and it stays that way.
 
@@ -83,6 +91,7 @@ PLAN:
 ```markdown
 ### P2.3 — Add `getTradesByPosition()` to `MariaDbTradeRepositoryApi`
 
+> Covers: R2.1
 > Depends on: P2.1
 
 In `trading_assistant_api/lib/src/repositories/mariadb_repositories.dart`:
@@ -90,6 +99,7 @@ In `trading_assistant_api/lib/src/repositories/mariadb_repositories.dart`:
 
 ### P2.4 — Add the `position_id` column to `trades` and its migration
 
+> Covers: R2.1
 > Depends on: P2.1
 > Tag: hard
 ```

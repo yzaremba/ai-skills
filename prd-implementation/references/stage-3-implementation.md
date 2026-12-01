@@ -49,7 +49,7 @@ A build lead that is a separate session, dispatched by the user's own session, k
 
 The marks on a PLAN step ([stage-3-plan-tasks.md](stage-3-plan-tasks.md)) decide it. They apply when the implementer is a separate session; where the build lead's own session is the implementer, they change nothing.
 
-- **No mark: a fresh implementer.** One that has done no other step, handed this step alone.
+- **None of the three optional marks: a fresh implementer.** One that has done no other step, handed this step alone.
 - **`> Tag: light`: a light run.** Consecutive light steps of one phase may go to the same implementer, one after the other. Each step still gets its own TASKS flips, self-verify and report, and reviews and commits fire at their cadence as for any other step. A run holds about five steps at most and does not cross a phase. It ends at any failure, stop or review finding: the next step gets a fresh implementer.
 - **`> Tag: hard`: the stronger implementer**, where the session has one to give. Where it has none, the step gets a fresh implementer and the summary says so.
 
@@ -57,7 +57,7 @@ The marks on a PLAN step ([stage-3-plan-tasks.md](stage-3-plan-tasks.md)) decide
 
 Steps of one phase that carry the same `> Parallel:` letter are a group. Each **member** of a running group is one implementer with one step, in a worktree of its own.
 
-**A group runs in parallel only when both of these hold.** Otherwise its steps run serially, in the sprint's workspace, like unmarked steps (a `light` tag on them then applies), and nobody but the build lead commits:
+**A group runs in parallel only when both of these hold.** Otherwise its steps run serially, in the sprint's workspace, like steps with none of the three optional marks (a `light` tag on them then applies), and nobody but the build lead commits:
 
 - **The commit cadence is not "don't commit".** A member's work reaches the sprint only through a commit and a merge, so a group cannot be combined with that cadence.
 - **The implementers are separate sessions.** One session cannot be two members.
