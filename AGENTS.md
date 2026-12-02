@@ -141,5 +141,6 @@ Lessons of this project, one line each. Before work a line applies to, read its 
 - [Windows suite in every phase](docs/memory/windows-suite-every-phase.md): a phase changes cross-platform code; run the Windows suite then, not last
 - [Slide previews: 87px taller, then crop](docs/memory/slide-preview-render.md): re-rendering a slide preview; render 87px taller and crop
 - [Stop a suite run by process id](docs/memory/stop-suite-by-pid.md): stopping the setup suite; kill by pid, workers too, never `pkill -f`
+- [A step names what stays](docs/memory/step-names-what-stays.md): a step rewrites text or loosens a check; name what stays, test each kept report
 - Local lessons, private or of this machine: read `docs/memory/local/INDEX.md` if it exists.
 <!-- project-memory:index:end -->
