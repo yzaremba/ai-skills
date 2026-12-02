@@ -135,5 +135,7 @@ Lessons of this project, one line each. Before work a line applies to, read its 
 - [Edit every byte-identical copy](docs/memory/edit-every-identical-copy.md): a step changing a file kept identical in several units; edit every copy
 - [Ask how the user does it today](docs/memory/ask-how-it-runs-today.md): before investigating the user's own environment; ask and look first
 - [Windows suite in every phase](docs/memory/windows-suite-every-phase.md): a phase changes cross-platform code; run the Windows suite then, not last
+- [Slide previews: 87px taller, then crop](docs/memory/slide-preview-render.md): re-rendering a slide preview; render 87px taller and crop
+- [Stop a suite run by process id](docs/memory/stop-suite-by-pid.md): stopping the setup suite; kill by pid, workers too, never `pkill -f`
 - Local lessons, private or of this machine: read `docs/memory/local/INDEX.md` if it exists.
 <!-- project-memory:index:end -->
