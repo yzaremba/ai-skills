@@ -30,7 +30,7 @@ All files are in `references/` in this skill's directory.
 | Stage | Read | When |
 |-------|------|------|
 | All stages | [conventions.md](references/conventions.md) | Before creating, renaming or editing any sprint doc |
-| A project's layout | [layout-conversion.md](references/layout-conversion.md) | The check command reports a sprint's docs lying flat, or the user asks to move a project to directories |
+| A project's layout | [layout-conversion.md](references/layout-conversion.md) | The check command reports a sprint's docs lying flat, an epic's docs lie flat in the epic docs directory, or the user asks to move a project or its archive to directories |
 | 0. Backlog | [stage-0-backlog.md](references/stage-0-backlog.md) | An idea, bug or wish is captured outside a sprint; `BACKLOG.md` is read or edited; a sprint is about to start |
 | 0. Backlog | [backlog-conversion.md](references/backlog-conversion.md) | The user agrees to convert a `BACKLOG.md` in the old form, or to move item documents out of their earlier place |
 | 1. THOUGHTS | [stage-1-thoughts.md](references/stage-1-thoughts.md) | Starting or brainstorming a sprint |

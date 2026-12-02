@@ -56,13 +56,13 @@ Because slugs are the durable cross-reference (above), they must not be ambiguou
 
 ## An epic's directory
 
-Each epic has one directory, `EPICNN-<slug>/`, in the epic docs directory, beside the directories of its sprints. It holds the epic's THOUGHTS, charter and ROADMAP under their full names. It may hold what a sprint's directory may (the conventions of the `prd-implementation` skill, "A sprint's directory"), and is archived whole.
+Each epic has one directory, `EPICNN-<slug>/`, in the epic docs directory, beside the directories of its sprints. It holds the epic's THOUGHTS, charter and ROADMAP under their full names. It may hold what a sprint's directory may (the conventions of the `prd-implementation` skill, "A sprint's directory"), and is archived whole. An epic whose three docs lie flat in the epic docs directory is moved into its directory by `layout-conversion.md` of the `prd-implementation` skill, on the user's word; no check reports such an epic.
 
 ## Links and names
 
 Files carry the names of artifacts, not paths to them. An epic's own docs sit together in its directory and move together: the epic's close moves the directory into `DONE/` as one, and each of its sprints moves its own directory there on its own schedule. A link between two docs of one directory survives a move; any other relative link breaks when either side moves. **A file that is not archived together with its target names it and never links it.**
 
-- **An epic doc links only within its own directory**: the THOUGHTS, PRD and ROADMAP of the same epic, and any extra document in the directory, by bare file name.
+- **An epic doc links only within its own directory**: the THOUGHTS, PRD and ROADMAP of the same epic, and any extra document in the directory, by bare file name, a file in a sub-folder by its path below the directory.
 - **Any other doc is named, never linked**: by its file name in backticks, as in `` `SPRINT83-PLAN-macro-rates-ingest.md` ``. That holds for a sprint's doc, another epic's doc, a backlog item document, the shared files and the project's other docs. A name survives the archive and is found by searching; a path does not. Anything else, such as code, is a path in backticks from the project root, never a link.
 - **Files that are never archived with an epic name its docs too**: `BACKLOG.md` item text, the item documents in `BACKLOG/`, `DEFERRED.md`, `DEFERRED-context.md` and the lessons of the project memory name an epic's or a sprint's doc and do not link it.
 - **The ROADMAP's Docs column names**: each sprint's THOUGHTS file in backticks, from the sprint's start, and no close changes the cell. The rows of `DONE/README.md`, the item links of `BACKLOG.md` and the indexes, where they link, are shared files and keep their links.

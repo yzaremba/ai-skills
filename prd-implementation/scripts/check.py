@@ -83,22 +83,24 @@ sprint number and slug is beside the TASKS file, a line that disagrees with
 its step is reported (tasks-tag-mismatch); a line whose step ID the PLAN
 does not hold is not compared.
 
-A sprint doc links only within its own directory: a target of one path
-part, a file beside it, by bare file name, an extra document included. In
-the THOUGHTS, PRD, PLAN, TASKS and STATE of a sprint, outside fenced code
-blocks and code spans, the target of an inline link or of a link reference
-definition is read, percent escapes decoded, and judged by its form alone.
-It is reported when it names a doc of another sprint, SPRINT<NN>-*.md with
-another NN, or leads through a folder that is another sprint's directory
+A sprint doc links only within its own directory: a file beside it by bare
+file name, a file or a folder in a sub-folder of it by its path below the
+directory, an extra document included. In the THOUGHTS, PRD, PLAN, TASKS
+and STATE of a sprint, outside fenced code blocks and code spans, the
+target of an inline link or of a link reference definition is read,
+percent escapes decoded, and judged by its form alone. It is reported when
+it names a doc of another sprint, SPRINT<NN>-*.md with another NN, or
+leads through a folder that is another sprint's directory
 (link-other-sprint); when it names an epic doc, EPIC<NN>-*.md, or leads
 through a folder that is an epic's directory, EPIC<NN>-<slug>
-(link-epic-doc); or when it leads out of the directory by a folder, an
-absolute path or a Windows drive: the sprint's own doc through a folder,
-a backlog item document, a shared file, a project doc, a path into the
-code, an image (link-outside-set). Not reported: a URL and an anchor in
-the same file. A footnote ([^1]: ...) is no definition, and neither is a
-label followed by words or by a target that is a bare word ([P1.2]:
-done). The fix is to name a doc (a .md file)
+(link-epic-doc); or when it leads out of the directory by `..`, an
+absolute path or a Windows drive, is the directory itself, or has a path
+part in the form of the sprint's own directory name: the sprint's own doc
+through its directory's name, a backlog item document, a shared file, a
+project doc, a path into the code, an image (link-outside-set). Not
+reported: a URL and an anchor in the same file. A footnote ([^1]: ...) is
+no definition, and neither is a label followed by words or by a target
+that is a bare word ([P1.2]: done). The fix is to name a doc (a .md file)
 by its file name in backticks; a README.md or index.md by its path from
 the project root; and any other path in backticks from the project root (a
 worktree's own root for its docs), given when the docs directory is below
@@ -747,6 +749,8 @@ def _link_fault(target: str, sprint: int | None, base: tuple[str, ...] | None = 
     if URL_SCHEME.match(target) and not WINDOWS_DRIVE.match(target):
         return None
     path = _percent_decoded(re.split(r"[#?]", target, maxsplit=1)[0])
+    while path.endswith(("/.", "\\.")):
+        path = path[:-1]  # a "." after a folder names the folder, as its trailing slash does
     parts = [part for part in PATH_PARTS.split(path) if part not in ("", ".")]
     name = PATH_PARTS.split(path)[-1]
     fix = f"name it instead: `{name}`"
@@ -796,23 +800,30 @@ def _link_fault(target: str, sprint: int | None, base: tuple[str, ...] | None = 
                     f"a link to {target}, {epic_what}: a sprint doc links only within its own directory, and this "
                     f"link breaks when the sprint or the epic is archived; {epic_fix}")
         return None  # the sprint's own directory, which moves as one
-    inside = not absolute and ".." not in parts  # stays in the directory, through a folder or as the directory itself
-    # The own directory's file, reached back through the directory's own name: ../SPRINT01-sample/notes.md.
-    back = (not inside and bool(name) and not directory_last and len(parts) >= 2
-            and (m := LINKED_SPRINT_DIRECTORY.match(parts[-2])) is not None and int(m.group(1)) == sprint)
+    inside = not absolute and ".." not in parts  # stays in the directory, to a file or a folder, through any folders
     own_dirs = [i for i, folder in enumerate(folders)
                 if (m := LINKED_SPRINT_DIRECTORY.match(folder)) is not None and int(m.group(1)) == sprint]
+    # The own directory's file, reached back through the directory's own name: ../SPRINT01-sample/sub/notes.md.
+    below = parts[own_dirs[0] + 1:] if own_dirs else []
+    back = (not inside and not directory_last and bool(below) and ".." not in below
+            and not any(LINKED_SPRINT_DIRECTORY.match(part) or LINKED_EPIC_DIRECTORY.match(part) for part in below))
     if inside or own_dirs:
-        if inside and len(parts) == 1 and directory_last and not path.endswith(("/", "\\")):
-            where = "to a name in the form of a sprint directory's"
-        elif not parts or own_dirs and own_dirs[-1] == len(folders) - 1 and (not name or directory_last):
+        if not parts:
             where = "to the directory itself"
-        elif back:
-            where = "through the directory's own name"
+        elif inside and own_dirs and directory_last and own_dirs[-1] == len(parts) - 1:
+            where = "to a name in the form of a sprint directory's"
+        elif inside and own_dirs and not name and own_dirs[-1] == len(parts) - 1:
+            where = "to a folder in the form of a sprint directory's"
+        elif inside:
+            where = "through a folder in the form of a sprint directory's"
+        elif own_dirs and own_dirs[0] == len(folders) - 1 and (not name or directory_last):
+            where = "to the directory itself"
         else:
-            where = "through a folder"
+            where = "through the directory's own name"
         why = (f"a link to {target}, {where}: a sprint doc links a file of its own directory by its bare file "
-               "name only; ")
+               "name, and a file in a sub-folder by its path below the directory"
+               + ("; a name in the form of a sprint directory's is not told from the directory itself, so it is not "
+                  "a sub-folder; " if inside and own_dirs else "; "))
     else:
         why = (f"a link to {target}, outside the sprint's directory: a sprint doc links only within its own "
                "directory, and this link breaks when the sprint is archived; ")
@@ -829,7 +840,11 @@ def _link_fault(target: str, sprint: int | None, base: tuple[str, ...] | None = 
         return ("link-epic-doc",
                 f"a link to {target}, {epic_what}: a sprint doc links only within its own directory, and this link "
                 f"breaks when the sprint or the epic is archived; {epic_fix}")
-    if back or own and int(own.group(1)) == sprint:
+    if inside and parts and not own_dirs:
+        return None  # a file or a folder of the directory, through any folders: the directory moves as one
+    if back:
+        return "link-outside-set", why + f"link it by its path below the directory: `{'/'.join(below)}`"
+    if not inside and own and int(own.group(1)) == sprint:
         return "link-outside-set", why + f"link it by its bare file name, as the directory holds it: `{name}`"
     if name.casefold() in AMBIGUOUS_NAMES:
         return "link-outside-set", why + "name it by its path from the project root" + (

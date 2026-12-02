@@ -167,7 +167,7 @@ part = "implementer"
 note = "The implementer's part of the stage file, as the Coder's own text narrows it."
 
 # Manager: the moves of the backlog's item documents and of a project's sprints
-# under way into their directories, the deferred items (the check and what
+# and epics into their directories, the deferred items (the check and what
 # writes them), the implementation choices, and the commands and the archive
 # change of a close and of an abandoned sprint.
 

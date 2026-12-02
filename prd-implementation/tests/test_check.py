@@ -756,35 +756,88 @@ class Links(Case):
         self.assertEqual(self.found(body), [])
         self.assertClean()
 
-    def test_only_a_bare_name_is_in_the_directory(self):
+    def test_only_a_target_that_stays_in_the_directory_may_stay(self):
         bare = "link it by its bare file name, as the directory holds it: "
         for target, fix in (
-                ("DONE/SPRINT84-PRD-sharadar-ingest.md", bare + "`SPRINT84-PRD-sharadar-ingest.md`"),
                 (f"{UP}/docs/SPRINT84-PLAN-sharadar-ingest.md", bare + "`SPRINT84-PLAN-sharadar-ingest.md`"),
                 ("../SPRINT84-PLAN-sharadar-ingest.md", bare + "`SPRINT84-PLAN-sharadar-ingest.md`"),
-                ("notes/SPRINT84-NOTES-sharadar-ingest.md", "name it instead: `SPRINT84-NOTES-sharadar-ingest.md`"),
-                ("assets/SPRINT84-PRD-x.txt", "write the path in backticks instead, from the project root: "
-                                              "`docs/SPRINT84-sharadar-ingest/assets/SPRINT84-PRD-x.txt`"),
+                ("../notes/SPRINT84-NOTES-sharadar-ingest.md", "name it instead: `SPRINT84-NOTES-sharadar-ingest.md`"),
+                ("../assets/SPRINT84-PRD-x.txt", "write the path in backticks instead, from the project root: "
+                                                 "`docs/assets/SPRINT84-PRD-x.txt`"),
                 ("./", "write the path in backticks instead, from the project root: `docs/SPRINT84-sharadar-ingest`"),
                 ("..", "write the path in backticks instead, from the project root: `docs`")):
             with self.subTest(target):
                 self.assertEqual(self.found(f"[x]({target})\n"), [(1, "link-outside-set")])
                 self.assertTrue(self.messages(f"[x]({target})\n")[0].endswith(fix), self.messages(f"[x]({target})\n"))
+        for target in ("DONE/SPRINT84-PRD-sharadar-ingest.md", "notes/SPRINT84-NOTES-sharadar-ingest.md",
+                       "assets/SPRINT84-PRD-x.txt"):
+            with self.subTest(target):
+                self.assertEqual(self.found(f"[x]({target})\n"), [])
+
+    def test_a_link_into_a_sub_folder_of_the_directory_may_stay(self):
+        for target in ("research/notes.md", "research/2026/chart.png#fig", "./research/notes.md", "research/",
+                       "research\\2026\\chart.png"):
+            with self.subTest(target):
+                self.assertEqual(self.found(f"[x]({target})\n"), [])
+        self.assertClean()
+
+    def test_a_link_into_a_sub_folder_of_another_sprint_or_an_epic_is_reported(self):
+        for target, rule in (("research/SPRINT83-PLAN-x.md", "link-other-sprint"),
+                             ("research/EPIC03-PRD-x.md", "link-epic-doc"),
+                             ("research/SPRINT83-macro-rates-ingest/a.md", "link-other-sprint"),
+                             ("research/SPRINT84-sharadar-ingest/a.md", "link-outside-set"),
+                             ("research/SPRINT84-sharadar-ingest/", "link-outside-set"),
+                             ("research/SPRINT84-notes", "link-outside-set"),
+                             ("research/EPIC01-sample/a.md", "link-epic-doc"),
+                             ("SPRINT83-macro-rates-ingest", "link-other-sprint"),
+                             ("research/SPRINT83-macro-rates-ingest", "link-other-sprint"),
+                             ("EPIC01-sample", "link-epic-doc"),
+                             ("research/EPIC01-sample", "link-epic-doc"),
+                             ("research/../../notes.md", "link-outside-set")):
+            with self.subTest(target):
+                self.assertEqual(self.found(f"[x]({target})\n"), [(1, rule)])
+        self.assertTrue(self.messages("[x](research/SPRINT83-PLAN-x.md)\n")[0].endswith("name it instead: "
+                                                                                       "`SPRINT83-PLAN-x.md`"))
+        self.write("BACKLOG.md", "Latest assigned: B9\n\n- **B9** Offline — [notes](BACKLOG/B9-offline.md)\n")
+        self.write("BACKLOG/B9-offline.md", "# Offline\n\n[a](../SPRINT84-sharadar-ingest/research/notes.md)\n")
+        self.assertEqual([r for r in self.rules() if r[0] == "BACKLOG/B9-offline.md"],
+                         [("BACKLOG/B9-offline.md", 3, "link-other-sprint")])
+        self.write("BACKLOG.md", "Latest assigned: B9\n\n- **B9** Offline — [notes](BACKLOG/B9-offline.md)\n"
+                                 "- **B8** Offline — [a](SPRINT84-sharadar-ingest/research/notes.md)\n")
+        self.assertEqual([r for r in self.rules() if r[0] == "BACKLOG.md"], [("BACKLOG.md", 4, "link-other-sprint")])
 
     def test_the_message_says_only_what_is_true_of_the_link(self):
         for target, where in (("../SPRINT84-s", "to the directory itself"), ("../SPRINT84-s/", "to the directory itself"),
-                              ("../SPRINT84-s/sub/notes.md", "through a folder"),
-                              ("SPRINT84-notes", "to a name in the form of a sprint directory's")):
+                              ("../SPRINT84-s/sub/notes.md", "through the directory's own name"),
+                              ("SPRINT84-notes", "to a name in the form of a sprint directory's"),
+                              ("research/SPRINT84-notes", "to a name in the form of a sprint directory's"),
+                              ("../SPRINT84-s/.", "to the directory itself"),
+                              ("research/SPRINT84-s/", "to a folder in the form of a sprint directory's"),
+                              ("research/SPRINT84-s/a.md", "through a folder in the form of a sprint directory's")):
             with self.subTest(target):
                 self.assertTrue(self.messages(f"[x]({target})\n")[0].startswith(f"a link to {target}, {where}: "),
                                 self.messages(f"[x]({target})\n"))
-        self.assertEqual(self.messages("[x](research/notes.md)\n"), [
-            "a link to research/notes.md, through a folder: a sprint doc links a file of its own directory by its "
-            "bare file name only; name it instead: `notes.md`"])
+        for message in (self.messages("[x](../SPRINT84-s/sub/notes.md)\n")[0], self.messages("[x](./)\n")[0]):
+            self.assertNotIn("bare file name only", message)
         self.assertEqual(self.messages("[x](../SPRINT84-sharadar-ingest/notes.md)\n"), [
             "a link to ../SPRINT84-sharadar-ingest/notes.md, through the directory's own name: a sprint doc links a "
-            "file of its own directory by its bare file name only; link it by its bare file name, as the directory "
-            "holds it: `notes.md`"])
+            "file of its own directory by its bare file name, and a file in a sub-folder by its path below the "
+            "directory; link it by its path below the directory: `notes.md`"])
+        self.assertTrue(self.messages("[x](../SPRINT84-s/sub/notes.md)\n")[0].endswith(
+            "link it by its path below the directory: `sub/notes.md`"))
+        for target, fix in (("../SPRINT84-s/sub/", "`sub`"), ("../SPRINT84-s/sub", "`sub`")):
+            with self.subTest(target):
+                self.assertTrue(self.messages(f"[x]({target})\n")[0].endswith(
+                    f"link it by its path below the directory: {fix}"), self.messages(f"[x]({target})\n"))
+        for target, fix in (("../SPRINT84-s/SPRINT84-t/notes.md", "name it instead: `notes.md`"),
+                            ("../SPRINT84-s/SPRINT84-t/", "write the path in backticks instead, from the project root: "
+                                                          "`docs/SPRINT84-s/SPRINT84-t`"),
+                            ("../SPRINT84-s/SPRINT84-t", "write the path in backticks instead, from the project root: "
+                                                         "`docs/SPRINT84-s/SPRINT84-t`")):
+            with self.subTest(target):
+                self.assertTrue(self.messages(f"[x]({target})\n")[0].endswith(f"directory; {fix}"),
+                                self.messages(f"[x]({target})\n"))
+        self.assertIn("is not told from the directory itself", self.messages("[x](research/SPRINT84-s/)\n")[0])
 
     def test_a_bare_name_is_within_the_directory_an_extra_document_included(self):
         body = ("[a](SPRINT84-NOTES-sharadar-ingest.md) [b](SPRINT84-PRD-x.txt) [c](research.md#top) "
@@ -863,10 +916,10 @@ class Links(Case):
         return [v["message"] for v in self.run_check()[1]["violations"] if v["file"] == file]
 
     def test_a_link_to_a_backlog_item_document(self):
-        for target in ("BACKLOG/B9-offline-journal.md", "../BACKLOG-B9-offline.md"):
+        for target in ("../BACKLOG/B9-offline-journal.md", "../BACKLOG-B9-offline.md"):
             with self.subTest(target):
                 self.assertEqual(self.found(f"See [B9]({target}).\n"), [(1, "link-outside-set")])
-        self.assertTrue(self.messages("[B9](BACKLOG/B9-offline-journal.md)\n")[0].endswith(
+        self.assertTrue(self.messages("[B9](../BACKLOG/B9-offline-journal.md)\n")[0].endswith(
             "name it instead: `B9-offline-journal.md`"))
 
     def test_percent_escapes_are_decoded_before_the_target_is_classified(self):
@@ -939,7 +992,7 @@ class Links(Case):
         self.assertTrue(message.endswith("; name it instead: `EPIC03-PRD-reference-data-layer.md`"), message)
 
     def test_a_link_to_any_other_doc(self):
-        for target in ("../BACKLOG.md", "../DEFERRED.md", "../SPRINT-INDEX.md", "DONE/README.md", "../EPIC-INDEX.md",
+        for target in ("../BACKLOG.md", "../DEFERRED.md", "../SPRINT-INDEX.md", "../DONE/README.md", "../EPIC-INDEX.md",
                        "../WORKFLOW-secmaster-nightly.md#steps", f"{UP}/deploy/RESEARCH-ROLLOUT.md", f"{UP}/README.MD"):
             with self.subTest(target):
                 self.assertEqual(self.found(f"- [doc]({target})\n"), [(1, "link-outside-set")])
