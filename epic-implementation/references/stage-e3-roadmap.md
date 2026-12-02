@@ -8,7 +8,7 @@ Read [conventions.md](conventions.md) before creating or editing the file. This 
 
 ## ROADMAP file structure
 
-- **Header**: title, links to THOUGHTS + PRD, **Epic status** (see "Epic status vocab" in [conventions.md](conventions.md)), last-updated date.
+- **Header**: title, the `**Process:**` field in the first line under the title (`<the version>`, as "The process version" in the conventions of the `prd-implementation` skill states it), links to THOUGHTS + PRD, **Epic status** (see "Epic status vocab" in [conventions.md](conventions.md)), last-updated date.
 - **Sprint table** — one row per constituent sprint:
 
 ```markdown
@@ -52,6 +52,7 @@ Sprint THOUGHTS header (the up-link, per the `prd-implementation` skill):
 ```markdown
 Sprint: 07
 Slug: data-model
+Process: <the version>
 Epic: 01
 ```
 

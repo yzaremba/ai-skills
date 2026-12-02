@@ -123,6 +123,10 @@ WFSETUP_TEST_FULL=1 python -B -m unittest discover -s tools/setup/tests -p "test
   exception to "a skill reaches no path outside its own": a skill's script may read
   the setup tool and its shipped defaults (`tools/setup/`) beside the skill when they
   are there, and must work without them.
+- **Process version.** The sprint that ships a change after which written documents
+  need a conversion raises the major number in
+  `prd-implementation/references/conventions.md`, and one that ships a rule binding
+  only later documents raises the minor one.
 
 ## Project memory
 

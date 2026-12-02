@@ -5,6 +5,7 @@ Read [conventions.md](conventions.md) first: the epic number comes from the inde
 - The user may create `EPICXX-THOUGHTS-<Description>.md` themselves or ask you to. The change that starts an epic makes its directory, `EPICXX-<Description>/`, with this file in it. Put these lines at the **top** (before freeform notes), then a blank line:
   - `Epic: NN` (match the filename)
   - `Slug: <kebab-case-slug>` (must match the `<Description>` segment in all three filenames)
+  - `Process: <the version>` (as "The process version" in the conventions of the `prd-implementation` skill states it)
 - Content below is **intentionally unstructured**: the problem, rough scope, candidate sprints, sequencing hunches, open questions, risks.
 - After creating the epic's directory with its first file, update the index (see [conventions.md](conventions.md)): overwrite the latest assigned `NN`, and add nothing else.
 - The file and the index bump are written on the default branch (see "Where each doc is written" in [conventions.md](conventions.md)).
@@ -17,6 +18,7 @@ EPIC THOUGHTS header:
 ```markdown
 Epic: 01
 Slug: payments-platform
+Process: <the version>
 
 Rough idea: replace the bolt-on billing with a first-class payments service…
 ```

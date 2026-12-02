@@ -56,7 +56,7 @@ Because slugs are the durable cross-reference (above), they must not be ambiguou
 
 ## An epic's directory
 
-Each epic has one directory, `EPICNN-<slug>/`, in the epic docs directory, beside the directories of its sprints. It holds the epic's THOUGHTS, charter and ROADMAP under their full names. It may hold what a sprint's directory may (the conventions of the `prd-implementation` skill, "A sprint's directory"), and is archived whole. An epic whose three docs lie flat in the epic docs directory is moved into its directory by `layout-conversion.md` of the `prd-implementation` skill, on the user's word; no check reports such an epic.
+Each epic has one directory, `EPICNN-<slug>/`, in the epic docs directory, beside the directories of its sprints. It holds the epic's THOUGHTS, charter and ROADMAP under their full names. It may hold what a sprint's directory may (the conventions of the `prd-implementation` skill, "A sprint's directory"), and is archived whole. An epic whose three docs lie flat in the epic docs directory is moved into its directory by `layout-conversion.md` of the `prd-implementation` skill, on the user's word; no check reports such an epic. An epic's files carry the process version, which "The process version" in the conventions of the `prd-implementation` skill states.
 
 ## Links and names
 

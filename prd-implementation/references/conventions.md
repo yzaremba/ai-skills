@@ -8,7 +8,7 @@ The sprint is done when the user's stated outcome is met and the user can use it
 
 - **Nothing is built to prove, record or guard the work unless the user asked for it**: no harness, controller, proposal document, receipt, ledger, evidence archive, hash list, review of an action, or check beyond the one a step names. A step's own check, its one adversarial pass and the sprint's one convergence pass are the proof; acceptance is the user using the result.
 - **The smallest change that meets the spec.** A requirement, step, round, check, document or safeguard the spec does not hold is put to the user, with what it costs and what it buys, and until their word comes it is not done: as a **spec gap** when the stated outcome or a requirement needs it and no step covers it, for a PLAN amendment in this sprint; otherwise as a **scope increase**, named as one. A gap the outcome needs is not a scope increase, and it does not go to the backlog for being outside the step that found it.
-- **Fixing now is always on offer.** A larger find ("Small finds" below) proposed for the backlog or the deferred file is put beside fixing it in this sprint, priced as "Every offer is priced" below says, counted beside a change already planned when it can ride along. Whoever stops offers "stop here" and "cut to what the outcome needs" beside the fixes, with what the step has cost. During a build, where the PRD names outcomes, "cut to what the outcome needs" names the phase to stop after and the outcomes that leaves out, as in "stop after phase 2, without O3 and O4"; a sprint stopped so closes as "Sprint closure with residuals" says.
+- **Fixing now is always on offer.** A larger find ("Small finds" below) proposed for the backlog or the deferred file is put beside fixing it in this sprint, priced as "Every offer is priced" below says, counted beside a change already planned when it can ride along. Whoever stops offers "stop here" and "cut to what the outcome needs" beside the fixes, with what the step has cost. During a build, where the PRD carries the `Process:` line, from 3.0 on, "cut to what the outcome needs" names the phase to stop after and the outcomes that leaves out, as in "stop after phase 2, without O3 and O4"; a sprint stopped so closes as "Sprint closure with residuals" says.
 - **Every offer is priced.** An item offered for the backlog, the deferred file or as out of scope carries an effort in time ("about an hour", "half a day"; S, M or L is shorthand) and a recommendation; S defaults to "fix now". An unpriced offer is incomplete: the Manager sends it back to the role that made it before it reaches the user.
 - **Proof past the step's size stops.** When proving or verifying a step costs more than the step (attempts, harness code, time), the role stops and puts it to the user with what it has cost, "ship as is" on offer.
 - **Removing a requirement shrinks the plan**: steps go or get shorter, and none is added.
@@ -79,6 +79,14 @@ Each sprint has one directory, `SPRINTNN-<slug>/`, in the sprint docs directory.
 - **Any other file may be put there** and is archived with the directory. None is made by default: a role writes one only when a PLAN step or the user asks. No sub-folder and no file name is set aside. The check command checks the five docs and ignores the rest.
 - **What sprints share stays at the root of the sprint docs directory**: `SPRINT-INDEX.md`, `EPIC-INDEX.md`, `BACKLOG.md` with `BACKLOG/`, `DEFERRED.md`, `DEFERRED-context.md`, and `DONE/` with its README. A hotfix's STATE has no sprint and stays there too.
 - This holds for every sprint started from this text, in any project.
+
+## The process version
+
+The sprint process has one version, `major.minor`, and it is `3.0`. This is the one place the process's version is stated, and the other files name this section and hold no copy of it; "from 3.0 on" elsewhere names the version a rule binds from and does not change when the version is raised.
+
+- **The major number is raised** when documents already written need a conversion. **The minor number is raised** when a rule binds only documents written after it.
+- **Each of a sprint's five docs and of an epic's three carries the version** as the field `Process:` of its header. The field gives the version whose form the file is in. It is set when the file is written and changes only when the file is brought to a newer form. A hotfix's STATE is the exception: it carries none.
+- **A file without the field is from before versions.**
 
 ## Links and names
 

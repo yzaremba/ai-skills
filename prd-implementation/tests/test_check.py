@@ -829,6 +829,16 @@ class Links(Case):
             with self.subTest(target):
                 self.assertTrue(self.messages(f"[x]({target})\n")[0].endswith(
                     f"link it by its path below the directory: {fix}"), self.messages(f"[x]({target})\n"))
+        for target, fix in (("../SPRINT84-s/SPRINT84-NOTES-s.md", "`SPRINT84-NOTES-s.md`"),
+                            ("../SPRINT84-s/sub/SPRINT84-PLAN-s.md", "`sub/SPRINT84-PLAN-s.md`"),
+                            ("../SPRINT84-s/EPIC01-chart.png", "`EPIC01-chart.png`")):
+            with self.subTest(target):
+                self.assertTrue(self.messages(f"[x]({target})\n")[0].endswith(
+                    f"link it by its path below the directory: {fix}"), self.messages(f"[x]({target})\n"))
+        for target, rule in (("../SPRINT84-s/EPIC01-x/notes.md", "link-epic-doc"),
+                             ("../SPRINT84-s/SPRINT83-x/notes.md", "link-other-sprint")):
+            with self.subTest(target):
+                self.assertEqual(self.found(f"[x]({target})\n"), [(1, rule)])
         for target, fix in (("../SPRINT84-s/SPRINT84-t/notes.md", "name it instead: `notes.md`"),
                             ("../SPRINT84-s/SPRINT84-t/", "write the path in backticks instead, from the project root: "
                                                           "`docs/SPRINT84-s/SPRINT84-t`"),

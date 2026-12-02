@@ -8,8 +8,8 @@ Read [conventions.md](conventions.md) before creating the files. This stage star
 
 ## PLAN file structure
 
-- **Header**: title, links to THOUGHTS, PRD, TASKS, status, last-updated date. The status line is `**Status:** In progress` from the first draft until the close sets it ([completion.md](completion.md), "Integration", step 1; [abandon.md](abandon.md)); a close that goes back to the build sets it back to `In progress`. No approval is written in it: a gate passes by the user's word, not by the file. A change of status does not bump `Last updated:`.
-- **Phases**: one phase per outcome of the PRD, in the PRD's order, and the phase's heading names its outcome, as in `## Phase 2 — O2: notes on a trade`. No phase holds groundwork alone: what several outcomes need is built in the first phase that needs it. The one exception is the convergence phase, headed `## Phase N — Convergence`, the last phase, which a build adds for the gaps the user accepts from its convergence pass; it has no outcome of its own. An outcome is one phase however large; one that is too large for a phase is a question about the PRD, never two phases. A PRD that names no outcomes is not rewritten, and what this file says of phases and their outcomes does not bind its PLAN.
+- **Header**: title, the `**Process:**` field in the first line under the title (`<the version>`, as "The process version" in [conventions.md](conventions.md) states it), links to THOUGHTS, PRD, TASKS, status, last-updated date. The status line is `**Status:** In progress` from the first draft until the close sets it ([completion.md](completion.md), "Integration", step 1; [abandon.md](abandon.md)); a close that goes back to the build sets it back to `In progress`. No approval is written in it: a gate passes by the user's word, not by the file. A change of status does not bump `Last updated:`.
+- **Phases**: one phase per outcome of the PRD, in the PRD's order, and the phase's heading names its outcome, as in `## Phase 2 — O2: notes on a trade`. No phase holds groundwork alone: what several outcomes need is built in the first phase that needs it. The one exception is the convergence phase, headed `## Phase N — Convergence`, the last phase, which a build adds for the gaps the user accepts from its convergence pass; it has no outcome of its own. An outcome is one phase however large; one that is too large for a phase is a question about the PRD, never two phases. A PRD with the `Process:` line, from 3.0 on, is held to outcomes; one without it is not held to them, is not rewritten, and what this file says of phases and their outcomes does not bind its PLAN.
 - **Steps**: unique IDs `P<phase>.<step>` where `<phase>` and `<step>` are **integers** (e.g. `P1.1`, `P3.4`). Do **not** use letters or words for `<phase>` (no `PA.1`, `PWATCHDOG.1`) — phases can still be *named* conceptually in the heading (e.g. "Phase 2 — O2: notes on a trade"), but the ID is always numeric.
 - **Step content**: what to do, files to touch, snippets or SQL if helpful, edge cases, in about a page or less; size a step to what a fresh Coder finishes in about forty responses (a Coder re-reads its whole context every turn), and split a larger one where the work splits; use `> Depends on: P1.2` when order matters
 - **Marks**: `> Covers: <ids>` on every step; `> Parallel: <letter>`, `> Tag: light` and `> Tag: hard`, optional, as "Marks on a step" below says
@@ -26,7 +26,7 @@ Every step carries `> Covers:`, and besides it and `> Depends on:` a step may ca
   - Each requirement id of the PRD is in at least one step's `> Covers:`, or the PLAN says why not.
   - A step of the convergence phase may cite an outcome id, or the word `unrequested` where it removes work nothing asked for on the user's word. Its body names its gap's kind: `missing`, `partial`, `contradicts` or `unrequested`.
   - Groundwork cites the requirement it serves. A step that would serve none is not written: the PLAN's author puts it to the user.
-  - A PLAN in which a step already built has no `> Covers:` was written before the mark, is not rewritten and is outside it whole: none of its steps needs the line, one added by an amendment included, and a step that carries it changes nothing for the others.
+  - A PLAN without the `Process:` line is from before versions, is not rewritten and is outside the mark whole: none of its steps needs `> Covers:`, one added by an amendment included, and a step that carries it changes nothing for the others. A PLAN with the line, from 3.0 on, carries `> Covers:` on every step.
 - **`> Parallel: <letter>`** — one capital letter. Steps of one phase that carry the same letter are a **group** and may run at the same time.
   - A group holds steps of **one phase only**. The same letter in another phase is another group.
   - **At most three** of its steps run at a time. A larger group is allowed; its other steps wait their turn.
@@ -79,7 +79,7 @@ Example, headings and marks only: P2.2 and P2.3 are group A, P2.4 waits for the 
 
 ## TASKS file structure
 
-- **Header**: title, links to PLAN, PRD, THOUGHTS, last-updated date
+- **Header**: title, the `**Process:**` field in the first line under the title (as in the PLAN's header), links to PLAN, PRD, THOUGHTS, last-updated date
 - **Grouped by phase**, matching PLAN
 - Each line: `- [ ] **P1.1** — short description` (bold ID matches PLAN), at most 150 characters
 - A step that carries `> Tag: hard` shows it directly after the ID: `- [ ] **P1.1** **[hard]** — short description`. The tag counts toward the 150 characters. Every other step's line has no tag: `Covers`, `light` and `Parallel` are not shown.

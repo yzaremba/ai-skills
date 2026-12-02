@@ -806,7 +806,8 @@ def _link_fault(target: str, sprint: int | None, base: tuple[str, ...] | None = 
     # The own directory's file, reached back through the directory's own name: ../SPRINT01-sample/sub/notes.md.
     below = parts[own_dirs[0] + 1:] if own_dirs else []
     back = (not inside and not directory_last and bool(below) and ".." not in below
-            and not any(LINKED_SPRINT_DIRECTORY.match(part) or LINKED_EPIC_DIRECTORY.match(part) for part in below))
+            and not any(LINKED_SPRINT_DIRECTORY.match(part)
+                        for part in folders[own_dirs[0] + 1:]))
     if inside or own_dirs:
         if not parts:
             where = "to the directory itself"
