@@ -90,7 +90,8 @@ blocks and code spans, the target of an inline link or of a link reference
 definition is read, percent escapes decoded, and judged by its form alone.
 It is reported when it names a doc of another sprint, SPRINT<NN>-*.md with
 another NN, or leads through a folder that is another sprint's directory
-(link-other-sprint); when it names an epic doc, EPIC<NN>-*.md
+(link-other-sprint); when it names an epic doc, EPIC<NN>-*.md, or leads
+through a folder that is an epic's directory, EPIC<NN>-<slug>
 (link-epic-doc); or when it leads out of the directory by a folder, an
 absolute path or a Windows drive: the sprint's own doc through a folder,
 a backlog item document, a shared file, a project doc, a path into the
@@ -220,6 +221,8 @@ LINKED_SPRINT_DIRECTORY = re.compile(SPRINT_DIRECTORY_NAME.pattern, re.IGNORECAS
 # The last part of a link's target: a doc of a sprint, or of an epic.
 LINKED_SPRINT_DOC = re.compile(r"^SPRINT([0-9]{2,})-.+\.md$", re.IGNORECASE)
 LINKED_EPIC_DOC = re.compile(r"^EPIC([0-9]{2,})-.+\.md$", re.IGNORECASE)
+# An epic's directory in a link's target.
+LINKED_EPIC_DIRECTORY = re.compile(r"^EPIC([0-9]{2,})-.+$", re.IGNORECASE)
 # A link's target: after `](` of an inline link, or in a link reference definition.
 INLINE_LINK = re.compile(r"\]\([ \t]*(<[^>]*>|[^\s)]+)")
 # A definition: a label that is no footnote (`[^1]:`), the target, and at
@@ -748,18 +751,25 @@ def _link_fault(target: str, sprint: int | None, base: tuple[str, ...] | None = 
     name = PATH_PARTS.split(path)[-1]
     fix = f"name it instead: `{name}`"
     other = LINKED_SPRINT_DOC.match(name)
-    epic = LINKED_EPIC_DOC.match(name)
     absolute = path.startswith(("/", "\\")) or WINDOWS_DRIVE.match(path) is not None
     # One path part, no folder, nothing above: a file of the linking doc's own directory.
     # A last part in the form of a sprint's directory name, with no dot, is a directory, with or without
     # its slash: a file of that form beside the doc is not told from it.
-    directory_last = bool(parts) and name != "" and "." not in name and LINKED_SPRINT_DIRECTORY.match(name) is not None
+    directory_last = (bool(parts) and name != "" and "." not in name
+                      and (LINKED_SPRINT_DIRECTORY.match(name) or LINKED_EPIC_DIRECTORY.match(name)) is not None)
     within = (len(parts) == 1 and parts[0] != ".." and not absolute and not path.endswith(("/", "\\"))
               and not directory_last)
     folders = parts if not name or directory_last else parts[:-1]  # a trailing slash names a folder last
     in_sprint = [int(m.group(1)) for m in map(LINKED_SPRINT_DIRECTORY.match, folders) if m]
+    epic_dir = next(filter(None, map(LINKED_EPIC_DIRECTORY.match, folders)), None)
+    epic = LINKED_EPIC_DOC.match(name) or epic_dir
+    if epic_dir:
+        other = None  # a file in an epic's directory is reported for the directory, whatever its name
+    epic_what = f"into the directory of epic {epic_dir.group(1)}" if epic_dir else "an epic doc"
     rooted = _from_root(base, path)
     fix_path = name.casefold().endswith(".md") and name.casefold() not in AMBIGUOUS_NAMES
+    epic_fix = fix if fix_path else ("write the path in backticks instead, from the project root"
+                                     + (f": `{rooted}`" if rooted is not None else ""))
     if sprint is None:
         if other or in_sprint:
             number = other.group(1) if other else f"{in_sprint[0]:02d}"
@@ -772,8 +782,8 @@ def _link_fault(target: str, sprint: int | None, base: tuple[str, ...] | None = 
                        + (f": `{rooted}`" if rooted is not None else "")))
         if epic:
             return ("link-epic-doc",
-                    f"a link to {target}, an epic doc: a file that is not archived with the epic names its docs and "
-                    f"never links them, as the link breaks when the epic is archived; {fix}")
+                    f"a link to {target}, {epic_what}: a file that is not archived with the epic names its docs and "
+                    f"never links them, as the link breaks when the epic is archived; {epic_fix}")
         return None  # a shared file's other links, its item links among them
     foreign = [number for number in in_sprint if number != sprint]
     if within:
@@ -783,19 +793,26 @@ def _link_fault(target: str, sprint: int | None, base: tuple[str, ...] | None = 
                     f"directory, and this link breaks when either sprint is archived; {fix}")
         if epic:
             return ("link-epic-doc",
-                    f"a link to {target}, an epic doc: a sprint doc links only within its own directory, and this "
-                    f"link breaks when the sprint or the epic is archived; {fix}")
+                    f"a link to {target}, {epic_what}: a sprint doc links only within its own directory, and this "
+                    f"link breaks when the sprint or the epic is archived; {epic_fix}")
         return None  # the sprint's own directory, which moves as one
     inside = not absolute and ".." not in parts  # stays in the directory, through a folder or as the directory itself
     # The own directory's file, reached back through the directory's own name: ../SPRINT01-sample/notes.md.
     back = (not inside and bool(name) and not directory_last and len(parts) >= 2
             and (m := LINKED_SPRINT_DIRECTORY.match(parts[-2])) is not None and int(m.group(1)) == sprint)
-    if inside:
-        why = (f"a link to {target}, " + ("through a folder" if parts else "to the directory itself")
-               + ": a sprint doc links a file of its own directory by its bare file name only; ")
-    elif back:
-        why = (f"a link to {target}, through the directory's own name: a sprint doc links a file of its own "
-               "directory by its bare file name only; ")
+    own_dirs = [i for i, folder in enumerate(folders)
+                if (m := LINKED_SPRINT_DIRECTORY.match(folder)) is not None and int(m.group(1)) == sprint]
+    if inside or own_dirs:
+        if inside and len(parts) == 1 and directory_last and not path.endswith(("/", "\\")):
+            where = "to a name in the form of a sprint directory's"
+        elif not parts or own_dirs and own_dirs[-1] == len(folders) - 1 and (not name or directory_last):
+            where = "to the directory itself"
+        elif back:
+            where = "through the directory's own name"
+        else:
+            where = "through a folder"
+        why = (f"a link to {target}, {where}: a sprint doc links a file of its own directory by its bare file "
+               "name only; ")
     else:
         why = (f"a link to {target}, outside the sprint's directory: a sprint doc links only within its own "
                "directory, and this link breaks when the sprint is archived; ")
@@ -810,8 +827,8 @@ def _link_fault(target: str, sprint: int | None, base: tuple[str, ...] | None = 
                                   + (f": `{rooted}`" if rooted is not None else "")))
     if epic:
         return ("link-epic-doc",
-                f"a link to {target}, an epic doc: a sprint doc links only within its own directory, and this link "
-                f"breaks when the sprint or the epic is archived; {fix}")
+                f"a link to {target}, {epic_what}: a sprint doc links only within its own directory, and this link "
+                f"breaks when the sprint or the epic is archived; {epic_fix}")
     if back or own and int(own.group(1)) == sprint:
         return "link-outside-set", why + f"link it by its bare file name, as the directory holds it: `{name}`"
     if name.casefold() in AMBIGUOUS_NAMES:

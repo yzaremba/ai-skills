@@ -67,7 +67,7 @@ How to read the tables:
 | Loop: per unit, and who commits (L121-123) | [stage-3-implementation.md][p-s3i], "Loop over the in-scope units" | changed by R3.7: a member of a parallel group makes one commit; every other commit is the build lead's, v1's orchestrator (R3.2) |
 | Loop: adversarial before commit, commit prefix, stay observable (L124-126) | [stage-3-implementation.md][p-s3i], "Loop over the in-scope units" | carried |
 | Loop: stop on trouble (L127) | [stage-3-implementation.md][p-s3i], "Loop over the in-scope units" | changed by R3.4: STATE is written before the pause |
-| Completion: when, the offer, the move (L129-134) | [completion.md][p-done], "Integration", "Archiving" | changed by R3.10, R3.9, R3.4 and decision U: archiving follows integration, is one change on the default branch, and deletes STATE. There is no offer: the user's word to close the sprint covers the archive change and its commit, and the user may still say to leave the set where it is |
+| Completion: when, the offer, the move (L129-134) | [completion.md][p-done], "Integration", "Archiving" | changed by R3.10, R3.9, R3.4 and decision U: archiving follows integration, is one change on the default branch, and deletes STATE. There is no offer: the user's word to close the sprint covers the archive change and its commit, and the user may still say to leave the directory where it is |
 | `DONE/README.md` format and its guard (L136-150) | [completion.md][p-done], "`DONE/README.md` format" | carried |
 | Feature is a short name (L152) | [completion.md][p-done], "`DONE/README.md` format" | changed by R3.8: `Code-complete` joins the outcome qualifiers |
 | Long cells are fragile (L154) | [completion.md][p-done], "`DONE/README.md` format" | carried |
@@ -95,15 +95,15 @@ How to read the tables:
 | Stage E2: critical pass (L77) | [stage-e2-charter.md][e-s2] | changed by R5.4: its findings are put to the user as the question settings say |
 | Stage E2: user review, gate (L79) | [stage-e2-charter.md][e-s2]; [SKILL.md][e-skill], "Gates" | carried |
 | Stage E3: explore, create the ROADMAP, living tracker (L81-85) | [stage-e3-roadmap.md][e-s3], opening | changed by R3.9: the ROADMAP is written and changed only on the default branch |
-| ROADMAP file structure (L87-106) | [stage-e3-roadmap.md][e-s3], "ROADMAP file structure" | changed by R3.9: the Docs link points at the sprint's THOUGHTS file, which is on the default branch from the start commit, where v1 linked the PRD. Its cross-references point to the conventions file |
-| The seam, handing off to the sprint workflow (L108-116) | [stage-e3-roadmap.md][e-s3], "The seam" | changed by R3.9: each edit of the row is made on the default branch, never in the sprint's worktree; the first goes into the sprint's start commit, and the Docs link points at THOUGHTS |
+| ROADMAP file structure (L87-106) | [stage-e3-roadmap.md][e-s3], "ROADMAP file structure" | changed by R3.9: the Docs column names the sprint's THOUGHTS file, which is on the default branch from the start commit, where v1 linked the PRD. Its cross-references point to the conventions file |
+| The seam, handing off to the sprint workflow (L108-116) | [stage-e3-roadmap.md][e-s3], "The seam" | changed by R3.9: each edit of the row is made on the default branch, never in the sprint's worktree; the first goes into the sprint's start commit, and the Docs column names THOUGHTS |
 | ROADMAP maintenance (L118-122) | [conventions.md][e-conv], "ROADMAP maintenance" | carried |
 | Epic status vocab (L124-130) | [conventions.md][e-conv], "Epic status vocab" | carried |
-| Traceability (L132-136) | [conventions.md][e-conv], "Traceability" | carried, reworded: directory and names only |
+| Traceability (L132-136) | [conventions.md][e-conv], "Traceability" | carried, reworded: the Docs column names the sprint's THOUGHTS file, and an epic has a directory of its own |
 | Completion and archiving (L138-144) | [completion.md][e-done], opening, "Closing an epic as `Abandoned`" | changed by R3.9, R3.8 and R3.11: done on the default branch, each commit a separate decision; `DEFERRED.md` is looked at before the offer; an epic can close as `Abandoned` |
 | `DONE/README.md` Epics table (L146-156) | [completion.md][e-done], "`DONE/README.md` — Epics table" | carried |
 | Example: EPIC THOUGHTS header (L158-167) | [stage-e1-thoughts.md][e-s1], "Example" | carried |
-| Example: ROADMAP row and sprint up-link (L169-181) | [stage-e3-roadmap.md][e-s3], "Example" | changed by R3.9: the row's Docs link points at the archived THOUGHTS file, where v1 linked the PRD |
+| Example: ROADMAP row and sprint up-link (L169-181) | [stage-e3-roadmap.md][e-s3], "Example" | changed by R3.9: the row's Docs column names the sprint's THOUGHTS file, where v1 linked the PRD |
 
 ## `agents/sprint-coder.md`
 

@@ -70,7 +70,7 @@ role = "product-manager"
 skill = "epic-implementation"
 stage = "stage-e3-roadmap.md"
 part = "seam"
-note = "The seam, when you start a sprint the roadmap plans: its slug, the row's number, Docs link and status, the header's status and date. Beyond that you change the roadmap only at the epic's close."
+note = "The seam, when you start a sprint the roadmap plans: its slug, the row's number, Docs name and status, the header's status and date. Beyond that you change the roadmap only at the epic's close."
 
 [[binding]]
 role = "product-manager"
@@ -116,7 +116,7 @@ role = "architect"
 skill = "epic-implementation"
 stage = "stage-e3-roadmap.md"
 part = "decomposes"
-note = "Writes the ROADMAP: rows, slugs, dependencies, and scope changes until the epic's close. The seam, the header's status and a row's number, link and status belong to whoever starts or closes a sprint."
+note = "Writes the ROADMAP: rows, slugs, dependencies, and scope changes until the epic's close. The seam, header status and a row's number, Docs name and status belong to whoever starts or closes a sprint."
 
 # Plan Reviewer: the PLAN the Architect wrote.
 

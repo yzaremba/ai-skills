@@ -15,7 +15,7 @@ python scripts/settings.py process --project <project root>
 - **The project root is the main working tree of the project's repository**, never a sprint's or a group member's worktree: the first entry of `git worktree list`. Name it with `--project` from wherever the session works. The project's own settings files are there and may be absent from a worktree, and `process.docs_dir` resolves against it.
 - **If the script exits with an error, stop and report it**: a settings file is wrong, and the defaults would hide that. The defaults (`docs`, `all-together`, `true`, `brief`) are used only when no Python 3.11 or later can start the script; say so then.
 
-File names below are written without a directory. Each is in the epic docs directory, and `DONE/` is the archive directory inside it.
+File names below are written without a directory. An epic's docs are in its directory in the epic docs directory (see "An epic's directory" below), and `DONE/` is the archive directory inside the epic docs directory.
 
 ## Hierarchy at a glance
 
@@ -29,7 +29,7 @@ File names below are written without a directory. Each is in the epic docs direc
 
 - **`EPIC-INDEX.md` is the preferred source** for which two-digit epic number `NN` to use next. Read it before creating a new epic set. It is **separate** from `SPRINT-INDEX.md`.
 - **The index is a pointer, not a historical log** — same rule (and same recurring drift) as SPRINT-INDEX, see "Sprint numbering" in the conventions of the `prd-implementation` skill. It carries the latest assigned `NN` and nothing else; assigning a number overwrites that value. No per-epic descriptions, no "what `NN` was" history.
-- If the index is missing, outdated, or contradicts filenames, **reconcile**: set **Latest assigned epic `NN`** to the maximum `NN` in any `EPICNN-*` file in the epic docs directory and its `DONE/`, then use `NN + 1` (two digits) for a brand-new epic. Update the index after creating the first file of a new epic.
+- If the index is missing, outdated, or contradicts filenames, **reconcile**: set **Latest assigned epic `NN`** to the maximum `NN` in any `EPICNN-*` file or directory name in the epic docs directory and its `DONE/`, then use `NN + 1` (two digits) for a brand-new epic. Update the index after creating the first file of a new epic.
 - If absent, create it when starting or tidying epic docs, in the form "Sprint numbering" gives there for the sprint index: the title `# Epic index`, the line ``Latest assigned epic `NN`: `03` `` and the same guard.
 - **Sprints keep their own global numbering** via `SPRINT-INDEX.md`. An epic does **not** renumber sprints — it *claims* sprint numbers as its roadmap sprints are created (recorded in the ROADMAP). A sprint belongs to **at most one** epic.
 - **Slugs are the durable cross-reference; sprint numbers are late-bound.** Inside an epic, planned sprints are identified by **slug**, never by a pre-assigned number. A sprint's global two-digit number is assigned **only when the sprint is actually created** (`SPRINT-INDEX.md` max+1) and written into its ROADMAP row at that moment — until then the row's `Sprint` cell is `TBD`. This is deliberate: a number written before the sprint exists is **not** reserved, so a parallel sprint or epic would grab it via the same max+1 rule and silently invalidate the reference. A slug, by contrast, is recorded in the ROADMAP the moment the sprint is planned, so it *is* a real reservation.
@@ -38,31 +38,35 @@ File names below are written without a directory. Each is in the epic docs direc
 
 All files for one epic use:
 
-`EPICXX-<TYPE>-<Description>.md`, in the epic docs directory
+`EPICXX-<TYPE>-<Description>.md`, in the epic's directory
 
 - **EPICXX** — two-digit epic number (`01`, `02`, …) from EPIC-INDEX.
 - **TYPE** — one of `THOUGHTS`, `PRD`, `ROADMAP` (uppercase).
 - **Description** — short kebab-case slug; **same slug** for all three files; matches the **Slug** line in EPIC THOUGHTS.
 
-Examples, with the default directory: `docs/EPIC01-THOUGHTS-payments-platform.md`, `docs/EPIC01-ROADMAP-payments-platform.md`.
+Examples, with the default directory: `docs/EPIC01-payments-platform/EPIC01-THOUGHTS-payments-platform.md`, `docs/EPIC01-payments-platform/EPIC01-ROADMAP-payments-platform.md`.
 
 ### Slug uniqueness
 
 Because slugs are the durable cross-reference (above), they must not be ambiguous — but the scope that's **enforced** is local, not global:
 
 - **Enforced (hard rule):** a sprint slug is unique **within its epic** (the ROADMAP's `Slug` column) and **within its sprint set** (per the `prd-implementation` skill). Both are *local* checks — you only inspect rows/files you already have open, no repo-wide scan. Within-epic uniqueness is what makes `Depends on`-by-slug unambiguous; that's all the resolution mechanism needs.
-- **Convention (not enforced):** keep slugs distinct across the whole repo by **domain-qualifying generic names** — `payments-dashboard`, not bare `dashboard`; `billing-data-model`, not bare `data-model`. Filenames already disambiguate by sprint number (`SPRINT07-…-dashboard.md` ≠ `SPRINT21-…-dashboard.md`), so duplicates never collide on disk — this is purely for human discoverability in the flat epic docs directory.
-- **Carve-out:** only when you must use a genuinely generic slug, do a quick `*-<slug>.md` scan of the epic docs directory first. Distinctive, domain-qualified slugs don't need it.
+- **Convention (not enforced):** keep slugs distinct across the whole repo by **domain-qualifying generic names** — `payments-dashboard`, not bare `dashboard`; `billing-data-model`, not bare `data-model`. Filenames already disambiguate by sprint number (`SPRINT07-…-dashboard.md` ≠ `SPRINT21-…-dashboard.md`), so duplicates never collide on disk — this is purely for human discoverability in the epic docs directory.
+- **Carve-out:** only when you must use a genuinely generic slug, do a quick `*-<slug>*` scan of the epic docs directory first. Distinctive, domain-qualified slugs don't need it.
+
+## An epic's directory
+
+Each epic has one directory, `EPICNN-<slug>/`, in the epic docs directory, beside the directories of its sprints. It holds the epic's THOUGHTS, charter and ROADMAP under their full names. It may hold what a sprint's directory may (the conventions of the `prd-implementation` skill, "A sprint's directory"), and is archived whole.
 
 ## Links and names
 
-Files carry the names of artifacts, not paths to them. An epic's own docs sit together and move together: the epic's close moves THOUGHTS, PRD and ROADMAP into `DONE/` as one, and each of its sprints moves its own set there on its own schedule. A link between two docs of one set survives a move; any other relative link breaks when either side moves. **A file that is not archived together with its target names it and never links it.**
+Files carry the names of artifacts, not paths to them. An epic's own docs sit together in its directory and move together: the epic's close moves the directory into `DONE/` as one, and each of its sprints moves its own directory there on its own schedule. A link between two docs of one directory survives a move; any other relative link breaks when either side moves. **A file that is not archived together with its target names it and never links it.**
 
-- **An epic doc links only within its own set**: the THOUGHTS, PRD and ROADMAP of the same epic, by bare file name.
+- **An epic doc links only within its own directory**: the THOUGHTS, PRD and ROADMAP of the same epic, and any extra document in the directory, by bare file name.
 - **Any other doc is named, never linked**: by its file name in backticks, as in `` `SPRINT83-PLAN-macro-rates-ingest.md` ``. That holds for a sprint's doc, another epic's doc, a backlog item document, the shared files and the project's other docs. A name survives the archive and is found by searching; a path does not. Anything else, such as code, is a path in backticks from the project root, never a link.
 - **Files that are never archived with an epic name its docs too**: `BACKLOG.md` item text, the item documents in `BACKLOG/`, `DEFERRED.md`, `DEFERRED-context.md` and the lessons of the project memory name an epic's or a sprint's doc and do not link it.
-- **The one exception is the ROADMAP's Docs column**: a link to each sprint's THOUGHTS file, which the sprint's close points into `DONE/` ("ROADMAP maintenance" below) and the epic's close makes relative to the ROADMAP's own new place ([completion.md](completion.md)). The rows of `DONE/README.md`, the item links of `BACKLOG.md` and the indexes, where they link, are shared files and keep their links as well.
-- **Sprint docs follow the same rule** (the conventions of the `prd-implementation` skill, "Links and names"): a sprint names its epic's docs and never links them; its up-link is the number in `Epic: NN`. So closing a sprint or an epic updates no link in another doc but the Docs column.
+- **The ROADMAP's Docs column names**: each sprint's THOUGHTS file in backticks, from the sprint's start, and no close changes the cell. The rows of `DONE/README.md`, the item links of `BACKLOG.md` and the indexes, where they link, are shared files and keep their links.
+- **Sprint docs follow the same rule** (the conventions of the `prd-implementation` skill, "Links and names"): a sprint names its epic's docs and never links them; its up-link is the number in `Epic: NN`. So closing a sprint or an epic updates no link in another doc.
 - A URL and an anchor in the same file are not relative links, and stay links.
 
 ## ROADMAP maintenance
@@ -75,7 +79,6 @@ The ROADMAP's structure, and the steps for starting one of its sprints, are in [
   - **Finished**: `Done`.
   - **Closed as code-complete**: `Done` as well. Its code has landed, and the sprints that depend on it may start. What still waits is in `DEFERRED.md` and in the sprint's archive row; it is never written in the roadmap row.
   - **Abandoned or superseded**: `Skipped` with a one-line reason, like a cut sprint under "Scope changes". The row stays, and a sprint that supersedes it gets a row of its own.
-  - The Docs link, which points at the sprint's THOUGHTS file from the sprint's start, follows the sprint set into `DONE/`.
 - **"Last updated" hygiene**: `**Last updated:** YYYY-MM-DD — <≤2-line summary of this rev>`. No running history — git log carries that. Same rule for THOUGHTS/PRD headers.
 - **No epic doc records an approval or a review**: no "approved", "awaits approval" or "prepared for review" in THOUGHTS, the charter or the ROADMAP. A gate passes by the user's word, not by the file. The epic status and a row's Status say where the work stands, never a gate.
 
@@ -90,8 +93,8 @@ The ROADMAP's structure, and the steps for starting one of its sprints, are in [
 ## Traceability (both directions)
 
 - **Up**: every sprint belonging to an epic carries `Epic: NN` in its THOUGHTS header: a number, not a link ("Links and names" above).
-- **Down**: the ROADMAP table lists every sprint with its status + docs link, the link pointing at the sprint's THOUGHTS file.
-- That pairing is enough — do **not** introduce per-epic subfolders; the flat layout of the epic docs directory keeps the existing globs and tooling working.
+- **Down**: the ROADMAP table lists every sprint with its status + Docs name, the name of the sprint's THOUGHTS file.
+- That pairing is enough.
 
 ## Where each doc is written
 
@@ -103,7 +106,7 @@ An epic has no worktree of its own. Its docs are shared between its sprints, so 
 | The ROADMAP, the backlog (`BACKLOG.md`) with its item documents (`BACKLOG/B<n>-<slug>.md`) and the archive index (`DONE/README.md`) | The default branch only, at any time, also while a sprint is active |
 | A sprint's own docs | Where the `prd-implementation` skill says: the first THOUGHTS file on the default branch, everything later in the sprint's worktree or branch, which is made right after the sprint's start commit |
 
-- **The ROADMAP is never changed in a sprint worktree.** The copy there is a stale one. A row's sprint number, its Docs link and each change of its Status are made in the working tree that has the default branch checked out; if none has, ask the user.
+- **The ROADMAP is never changed in a sprint worktree.** The copy there is a stale one. A row's sprint number, its Docs name and each change of its Status are made in the working tree that has the default branch checked out; if none has, ask the user.
 - **Commits.** When a roadmap sprint is started, its ROADMAP row goes into the one local commit that starting a sprint authorizes (the `prd-implementation` skill describes it). Every other commit of an epic doc, and every push, is a separate decision of the user. The index bump of a new epic takes its number for other sessions only once it is committed, so ask for that commit when the first file of the epic is written.
 - **Docs in a separate repository.** When the epic docs directory is in another repository than the code, every epic doc is committed on that repository's default branch. When the directory is in no git repository at all, nothing is committed and the branch rules do not apply to the docs.
 

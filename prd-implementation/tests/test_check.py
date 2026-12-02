@@ -772,6 +772,12 @@ class Links(Case):
                 self.assertTrue(self.messages(f"[x]({target})\n")[0].endswith(fix), self.messages(f"[x]({target})\n"))
 
     def test_the_message_says_only_what_is_true_of_the_link(self):
+        for target, where in (("../SPRINT84-s", "to the directory itself"), ("../SPRINT84-s/", "to the directory itself"),
+                              ("../SPRINT84-s/sub/notes.md", "through a folder"),
+                              ("SPRINT84-notes", "to a name in the form of a sprint directory's")):
+            with self.subTest(target):
+                self.assertTrue(self.messages(f"[x]({target})\n")[0].startswith(f"a link to {target}, {where}: "),
+                                self.messages(f"[x]({target})\n"))
         self.assertEqual(self.messages("[x](research/notes.md)\n"), [
             "a link to research/notes.md, through a folder: a sprint doc links a file of its own directory by its "
             "bare file name only; name it instead: `notes.md`"])
@@ -826,6 +832,32 @@ class Links(Case):
                    "# Offline\n\n[a](../SPRINT84-sharadar-ingest) [b](../sprint84-sharadar-ingest/notes.md) "
                    "[c](SPRINT84-sharadar-ingest)\n")
         self.assertEqual(self.rules(), [("BACKLOG/B9-offline.md", 3, "link-other-sprint")] * 3)
+
+    def test_a_link_into_an_epics_directory(self):
+        for target in ("../EPIC01-sample/EPIC01-ROADMAP-sample.md", "../EPIC01-sample/notes.md",
+                       "../EPIC01-sample/chart.png", "../EPIC01-sample/", "../epic01-sample"):
+            with self.subTest(target):
+                self.assertEqual(self.found(f"[x]({target})\n"), [(1, "link-epic-doc")])
+        self.assertTrue(self.messages("[x](../EPIC01-sample/notes.md)\n")[0].endswith("name it instead: `notes.md`"))
+        self.assertTrue(self.messages("[x](../EPIC01-sample/chart.png)\n")[0].endswith(
+            "write the path in backticks instead, from the project root: `docs/EPIC01-sample/chart.png`"))
+        # what the message says of the link, and a sprint-named file in an epic's directory
+        self.assertIn(", into the directory of epic 01:", self.messages("[x](../EPIC01-sample/chart.png)\n")[0])
+        self.assertIn(", into the directory of epic 01:", self.messages("[x](../epic01-sample)\n")[0])
+        self.assertIn(", an epic doc:", self.messages("[x](EPIC03-PRD-a.md)\n")[0])
+        self.assertEqual(self.found("[x](../EPIC01-sample/SPRINT07-PLAN-x.md)\n"), [(1, "link-epic-doc")])
+        self.write("BACKLOG.md", "Latest assigned: B9\n\n- **B9** Offline — [notes](BACKLOG/B9-offline.md) "
+                                 "[a](EPIC01-sample/notes.md) [b](EPIC01-sample/)\n")
+        self.write("BACKLOG/B9-offline.md", "# Offline\n\n[a](../EPIC01-sample/notes.md) [b](../EPIC01-sample/)\n")
+        self.assertEqual([r for r in self.rules() if r[0] == "BACKLOG/B9-offline.md"],
+                         [("BACKLOG/B9-offline.md", 3, "link-epic-doc")] * 2)
+        self.assertEqual([r for r in self.rules() if r[0] == "BACKLOG.md" and r[2] == "link-epic-doc"],
+                         [("BACKLOG.md", 3, "link-epic-doc")] * 2)
+
+    def test_an_epics_directory_in_the_docs_directory_gives_no_report(self):
+        self.write("EPIC01-sample/EPIC01-ROADMAP-sample.md", "# Roadmap\n\n[x](../SPRINT83-PLAN-x.md)\n")
+        self.write("EPIC01-sample/notes.md", "notes\n")
+        self.assertClean()
 
     def messages_of(self, file: str) -> list[str]:
         return [v["message"] for v in self.run_check()[1]["violations"] if v["file"] == file]
