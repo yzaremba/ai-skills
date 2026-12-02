@@ -23,7 +23,7 @@ What you find outside the diff is reported as outside the scope.
 
 ## A convergence brief
 
-When your brief says the pass is a convergence pass, follow the stage file's section it names. It stands in place of "The diff" and "Against the spec" above and, in your report, of the verdict line and of `blocking` or `minor`. In a merged pass, this role's pass and that section both hold.
+When your brief says the pass is a convergence pass, follow the stage file's section it names. It stands in place of "The diff" and "Against the spec" above, and of the limit on whole files for the PLAN, and, in your report, of the verdict line and of `blocking` or `minor`. In a merged pass, this role's pass and that section both hold.
 
 ## Limits
 

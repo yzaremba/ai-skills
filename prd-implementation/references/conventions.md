@@ -24,6 +24,7 @@ A **small find** is a fix that needs no decision: what the code or text should d
 - **"Trunk" is a hotfix.** No role commits on the default branch during a build, so on "trunk" the Manager briefs a hotfix on the default branch, and the fix leaves the sprint's batch.
 - **A find in code made outside a build** rides the next build or hotfix in the session, and the heads-up says so. If none comes before the session's next stop, the Manager offers there to fix it now as a hotfix, which starts on the user's word. No agent is dispatched for it alone.
 - **A larger find** goes to the user, with fixing it now as the first option ("Fixing now is always on offer" above).
+- **A find of a few lines that needed a decision** is a larger find: it goes to the user, and once decided it is fixed as a small find, with no requirement and no step, riding the next review or, after the last, named in the build lead's report. A gap, which stays a step, is not one, nor is a find whose fix changes what a requirement says: that is a change of the PRD.
 
 ## The sprint docs directory
 

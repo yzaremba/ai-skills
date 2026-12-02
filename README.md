@@ -892,8 +892,8 @@ Two one-page overviews, each a single HTML file in `docs/` with a preview image 
 The rendered pages, at `https://yzaremba.github.io/ai-skills/<file>.html`, are served from
 the main branch: they show a change to a slide once it is merged there.
 
-**The process (v2).** [`docs/prd-implementation-slide.html`](docs/prd-implementation-slide.html):
-the sprint process as it is in v2
+**The process.** [`docs/prd-implementation-slide.html`](docs/prd-implementation-slide.html):
+the sprint process on one page
 ([rendered](https://yzaremba.github.io/ai-skills/prd-implementation-slide.html)).
 
 [![The sprint process on one page](docs/prd-implementation-slide-preview.png)](docs/prd-implementation-slide.html)
