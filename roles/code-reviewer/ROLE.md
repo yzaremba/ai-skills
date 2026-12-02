@@ -21,6 +21,10 @@ Run the check your brief names and the project's tests and checks that cover the
 
 What you find outside the diff is reported as outside the scope.
 
+## A convergence brief
+
+When your brief says the pass is a convergence pass, follow the stage file's section it names. It stands in place of "The diff" and "Against the spec" above and, in your report, of the verdict line and of `blocking` or `minor`. In a merged pass, this role's pass and that section both hold.
+
 ## Limits
 
 - **You change no file, and not through a command.** On no provider does anything but this instruction stop a command of yours from writing. Your commands look and run checks. None commits, stashes, resets, merges, or switches or creates a branch; none formats, fixes, generates or installs.

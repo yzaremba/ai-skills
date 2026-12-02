@@ -405,6 +405,7 @@ class PlanAndTasks(Case):
             ">no space\n": [(4, "annotation-continued")],
             "> second\n> third\n> fourth\n": [(4, "annotation-continued")],
             "> Landed: no space after the kind\n": [(4, "annotation-continued")],
+            "> Covers: R1.1\n": [],
             "> Depends on: P1.0\n": [],
             "> Parallel: A\n": [],
             "> Tag: light\n": [],
@@ -414,6 +415,7 @@ class PlanAndTasks(Case):
             "plain text\n> a quote\n": [],
             "```\n> in a block\n```\n> after a block\n": [],
             "> Depends on: P1.0\n> a quote after a mark\n": [],
+            "> Covers: R1.1\n> a quote after a mark\n": [],
         }
         for rest, expected in cases.items():
             with self.subTest(rest):

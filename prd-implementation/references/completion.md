@@ -14,6 +14,8 @@ Its epic roadmap row becomes `Done`, like a finished sprint's: the code has land
 
 ## Integration
 
+The close starts only when, where the sprint gets a convergence pass, the pass has run and each of its gaps is built or declined by the user, or the user's word skipped the pass ("The convergence pass" in [stage-3-implementation.md](stage-3-implementation.md)); STATE records which holds.
+
 When no TASKS checkbox is open, the sprint's work is brought to the default branch before its docs are archived.
 
 **The user's word to close the sprint authorizes the whole close**: the Ready commit, the merge to the default branch, the full suite there, the removal of the merged worktree and branch, the archive change and its commit. Nothing of it is asked again. It stops only on trouble: a merge conflict, a failing suite, or a removal that would need force. Still separate decisions of the user: any push, removing unmerged work, and closing as code-complete instead of finished.
