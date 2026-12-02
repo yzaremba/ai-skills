@@ -37,14 +37,14 @@ Not every sprint has a branch to merge:
 
 When **all TASKS checkboxes** are resolved (no `- [ ]` or `- [~]`) and the sprint is integrated:
 
-1. Make **the archive change**, as one change **on the default branch**, in the working tree that has it checked out, once the user has answered on the lessons: move the sprint set to `DONE/` in the sprint docs directory, THOUGHTS, PRD, PLAN, TASKS (same filenames); update `DONE/README.md` with one row for the feature; ensure **`SPRINT-INDEX.md`** still reflects the highest `NN` in use (it should match the archived sprint unless newer sprints exist in the sprint docs directory); **delete the STATE file**, which is never archived ([state.md](state.md)); for a sprint of an epic set its roadmap row, Status as above and the Docs link pointing into `DONE/`; and write each lesson the user approved (with sprint docs in a separate repository the lessons are a change of their own: "Lessons" below).
+1. Make **the archive change**, as one change **on the default branch**, in the working tree that has it checked out, once the user has answered on the lessons: delete the STATE file, which is never archived ([state.md](state.md)), then move the sprint's directory to `DONE/` in the sprint docs directory, whole, whatever else it holds (same names); update `DONE/README.md` with one row for the feature, its links into the directory; ensure **`SPRINT-INDEX.md`** still reflects the highest `NN` in use (it should match the archived sprint unless newer sprints exist in the sprint docs directory); for a sprint of an epic set its roadmap row, Status as above and the Docs link pointing into `DONE/`; and write each lesson the user approved (with sprint docs in a separate repository the lessons are a change of their own: "Lessons" below).
 2. **Commit** that change. The word to close covers this commit; a push of the default branch afterwards is a separate decision of the user.
 
-The archive change updates no link in another sprint's docs or an epic's: a sprint doc names a doc outside its set and never links it ("Links and names" in [conventions.md](conventions.md)), so the only links the change sets are the shared files' own: the roadmap row's Docs link and the new row of `DONE/README.md`.
+The archive change updates no link in another sprint's docs or an epic's: a sprint doc names a doc outside its directory and never links it ("Links and names" in [conventions.md](conventions.md)), so the only links the change sets are the shared files' own: the roadmap row's Docs link and the new row of `DONE/README.md`.
 
-If the user has said to leave the set where it is, it stays there and the rest of the change is still made: STATE is deleted, the roadmap row is set and the approved lessons are written.
+If the user has said to leave the directory where it is, it stays there and the rest of the change is still made: STATE is deleted, the roadmap row is set and the approved lessons are written.
 
-`DONE/README.md`, the sprint index, the roadmap and `DEFERRED.md` with `DEFERRED-context.md` are shared between sprints, so they change on the default branch (see "Where each doc is written" in [conventions.md](conventions.md)). The sprint's own docs are there too by now: the merge brought them, and that is why the move is made after it and not in the sprint's worktree.
+`DONE/README.md`, the sprint index, the roadmap and `DEFERRED.md` with `DEFERRED-context.md` are shared between sprints, so they change on the default branch (see "Where each doc is written" in [conventions.md](conventions.md)). The sprint's directory is there too by now: the merge brought it, and that is why the move is made after the merge and not in the sprint's worktree.
 
 ## Lessons
 
@@ -67,7 +67,7 @@ Create the file if missing. Use a table that includes THOUGHTS:
 
 | Sprint | Feature | THOUGHTS | PRD | Plan | Tasks | Completed |
 |--------|---------|----------|-----|------|-------|-----------|
-| 01 | Short name | [THOUGHTS](SPRINT01-THOUGHTS-slug.md) | [PRD](SPRINT01-PRD-slug.md) | [PLAN](SPRINT01-PLAN-slug.md) | [TASKS](SPRINT01-TASKS-slug.md) | YYYY-MM-DD |
+| 01 | Short name | [THOUGHTS](SPRINT01-slug/SPRINT01-THOUGHTS-slug.md) | [PRD](SPRINT01-slug/SPRINT01-PRD-slug.md) | [PLAN](SPRINT01-slug/SPRINT01-PLAN-slug.md) | [TASKS](SPRINT01-slug/SPRINT01-TASKS-slug.md) | YYYY-MM-DD |
 ```
 
 Carry that blockquote into the file — the guard belongs where the drift happens, same as in SPRINT-INDEX.

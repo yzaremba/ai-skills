@@ -9,7 +9,7 @@ import unittest
 import check
 from test_check import Case
 
-STATE = "SPRINT01-STATE-sample.md"
+STATE = "SPRINT01-sample/SPRINT01-STATE-sample.md"
 CUT = "cut it to the present: what happened is in git log"
 
 

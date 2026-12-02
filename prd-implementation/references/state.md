@@ -1,6 +1,6 @@
 # STATE — where a sprint in progress stands
 
-`SPRINTXX-STATE-<Description>.md` is the fifth sprint doc. It lets a session that saw none of the work, on either provider, pick a sprint up from the sprint docs alone. It holds what the other docs and git do not: the workspace, the choices the user made, who holds the work, an open parallel group, and what comes next. Read [conventions.md](conventions.md) for its name and for where it is written.
+`SPRINTXX-STATE-<Description>.md` is the fifth sprint doc, in the sprint's directory. It lets a session that saw none of the work, on either provider, pick a sprint up from the sprint docs alone. It holds what the other docs and git do not: the workspace, the choices the user made, who holds the work, an open parallel group, and what comes next. Read [conventions.md](conventions.md) for its name and for where it is written.
 
 ## Rules
 

@@ -1769,7 +1769,8 @@ class RepositoryCase(RenderCase):
         sprint, epic = "prd-implementation", "epic-implementation"
         for role, wanted in {
             "manager": {(sprint, "deferred.md", "writes"), (sprint, "stage-3-implementation.md", "choices"),
-                        (sprint, "completion.md", "close-commands"), (sprint, "abandon.md", "close-commands")},
+                        (sprint, "completion.md", "close-commands"), (sprint, "abandon.md", "close-commands"),
+                        (sprint, "layout-conversion.md", "owns")},
             "product-manager": {(sprint, "stage-0-backlog.md", "owns"), (sprint, "backlog-conversion.md", "owns"),
                                 (sprint, "deferred-conversion.md", "owns"), (sprint, "stage-1-thoughts.md", "owns"), (sprint, "stage-2-prd.md", "owns"),
                                 (epic, "stage-e0-backlog.md", "owns"), (epic, "stage-e1-thoughts.md", "owns"),
@@ -1802,7 +1803,7 @@ class RepositoryCase(RenderCase):
             - {"conventions.md", "claude-code.md", "codex.md"}
             for skill in ("prd-implementation", "epic-implementation")
         }
-        self.assertEqual(len(stages["prd-implementation"]), 11)
+        self.assertEqual(len(stages["prd-implementation"]), 12)
         self.assertEqual(len(stages["epic-implementation"]), 5)
         self.assertEqual({skill: {row.stage for row in rows if row.skill == skill} for skill in stages}, stages)
         self.assertEqual(validate.check(where).lines(), [])

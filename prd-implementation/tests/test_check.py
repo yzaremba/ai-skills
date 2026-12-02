@@ -28,8 +28,8 @@ sys.path.insert(0, str(SCRIPTS))
 import check  # noqa: E402
 
 TODAY = "2026-10-05"
-PLAN = "SPRINT01-PLAN-sample.md"
-TASKS = "SPRINT01-TASKS-sample.md"
+PLAN = "SPRINT01-sample/SPRINT01-PLAN-sample.md"
+TASKS = "SPRINT01-sample/SPRINT01-TASKS-sample.md"
 START = check.INDEX_START
 END = check.INDEX_END
 
@@ -466,17 +466,19 @@ class PlanAndTasks(Case):
                 self.assertEqual([rule for _, rule in self.plan(body)], ["annotation-duplicate"])
 
     def test_which_files_are_plan_and_tasks_files(self):
-        self.write("SPRINT01-PLAN-a.md", LONG + "\n")
-        self.write("SPRINT12-TASKS-a.md", LONG_TASK + "\n")
-        self.write("SPRINT01-PRD-a.md", LONG + "\n" + LONG_TASK + "\n")
-        self.write("SPRINT01-THOUGHTS-a.md", LONG + "\n")
-        self.write("PLAN-a.md", LONG + "\n")
-        self.write("SPRINT01-PLAN-a.txt", LONG + "\n")
-        self.write("DONE/SPRINT00-PLAN-a.md", LONG + "\n")
-        self.write("DONE/SPRINT00-TASKS-a.md", LONG_TASK + "\n")
+        self.write("SPRINT01-a/SPRINT01-PLAN-a.md", LONG + "\n")
+        self.write("SPRINT12-a/SPRINT12-TASKS-a.md", LONG_TASK + "\n")
+        self.write("SPRINT01-a/SPRINT01-PRD-a.md", LONG + "\n" + LONG_TASK + "\n")
+        self.write("SPRINT01-a/SPRINT01-THOUGHTS-a.md", LONG + "\n")
+        self.write("SPRINT01-a/PLAN-a.md", LONG + "\n")
+        self.write("SPRINT01-a/SPRINT01-PLAN-a.txt", LONG + "\n")
+        self.write("SPRINT01-a/SPRINT01-PLAN-b.md", LONG + "\n")
+        self.write("SPRINT01-a/SPRINT02-PLAN-a.md", LONG + "\n")
+        self.write("DONE/SPRINT00-a/SPRINT00-PLAN-a.md", LONG + "\n")
+        self.write("DONE/SPRINT00-a/SPRINT00-TASKS-a.md", LONG_TASK + "\n")
         self.write("DONE/DEFERRED.md", "nonsense\n")
-        self.assertEqual(self.rules(), [("SPRINT01-PLAN-a.md", 1, "annotation-too-long"),
-                                        ("SPRINT12-TASKS-a.md", 1, "tasks-line-too-long")])
+        self.assertEqual(self.rules(), [("SPRINT01-a/SPRINT01-PLAN-a.md", 1, "annotation-too-long"),
+                                        ("SPRINT12-a/SPRINT12-TASKS-a.md", 1, "tasks-line-too-long")])
 
     def test_a_tasks_line_is_one_that_starts_with_a_box(self):
         self.write(TASKS, f"  {LONG_TASK}\n* [ ] {'x' * 200}\n- {'x' * 200}\n{'x' * 200}\n")
@@ -605,14 +607,15 @@ class PlanAndTasks(Case):
     def test_the_plan_is_the_one_of_the_same_sprint_and_slug(self):
         hard = "### P1.1 — A\n\n> Tag: hard\n"
         line = "- [ ] **P1.1** — A\n"
-        self.write("SPRINT01-PLAN-a.md", hard)
-        self.write("SPRINT02-PLAN-b.md", hard)
-        self.write("SPRINT02-TASKS-a.md", line)
-        self.write("SPRINT01-TASKS-b.md", line)
-        self.write("SPRINT03-TASKS-c.md", line.replace("** —", "** **[hard]** —"))
+        self.write("SPRINT01-a/SPRINT01-PLAN-a.md", hard)
+        self.write("SPRINT02-b/SPRINT02-PLAN-b.md", hard)
+        self.write("SPRINT02-a/SPRINT02-TASKS-a.md", line)
+        self.write("SPRINT01-b/SPRINT01-TASKS-b.md", line)
+        self.write("SPRINT03-c/SPRINT03-TASKS-c.md", line.replace("** —", "** **[hard]** —"))
+        self.write("SPRINT01-a/SPRINT01-TASKS-b.md", line)  # not this directory's slug: not a doc of it
         self.assertEqual(self.rules(), [])
-        self.write("SPRINT01-TASKS-a.md", line)
-        self.assertEqual(self.rules(), [("SPRINT01-TASKS-a.md", 1, "tasks-tag-mismatch")])
+        self.write("SPRINT01-a/SPRINT01-TASKS-a.md", line)
+        self.assertEqual(self.rules(), [("SPRINT01-a/SPRINT01-TASKS-a.md", 1, "tasks-tag-mismatch")])
 
     def test_a_plan_that_was_not_read_is_not_compared_with(self):
         self.write(PLAN, "### P1.1 — A\n\n> Tag: hard\rx\n")
@@ -637,9 +640,107 @@ class PlanAndTasks(Case):
                          [(1, "tasks-line-too-long"), (1, "tasks-tag-mismatch")])
 
 
+class SprintDirectories(Case):
+    """A sprint's docs are in its directory SPRINTNN-<slug>/ of the sprint docs directory."""
+
+    def notes(self):
+        return [(n["file"], n["rule"]) for n in self.run_check()[1]["notes"]]
+
+    def test_another_file_and_a_sub_folder_in_a_sprints_directory_are_not_reported(self):
+        self.write(PLAN, "### P1.1 — A\n")
+        self.write("SPRINT01-sample/research.md", LONG + "\n" + LONG_TASK + "\n[x](SPRINT83-PLAN-x.md)\n")
+        self.write("SPRINT01-sample/evidence/SPRINT01-PLAN-sample.md", LONG + "\n")
+        self.write("SPRINT01-sample/notes.txt", "caf\xe9\n")
+        self.assertClean()
+        self.assertEqual(self.notes(), [])
+
+    def test_a_file_named_as_a_sprint_directory_is_not_a_directory(self):
+        self.write("SPRINT02-other", LONG + "\n")
+        self.assertClean()
+        self.assertEqual(self.notes(), [])
+
+    def test_a_violation_names_the_doc_by_its_path_below_the_docs_directory(self):
+        self.write(PLAN, LONG + "\n")
+        self.assertEqual(self.rules(), [("SPRINT01-sample/SPRINT01-PLAN-sample.md", 1, "annotation-too-long")])
+        self.assertIn("\nSPRINT01-sample/SPRINT01-PLAN-sample.md:1: annotation-too-long: ", check.run(self.arguments())[1])
+
+    def test_a_flat_set_gives_one_note_and_no_violation(self):
+        for kind in ("THOUGHTS", "PRD", "PLAN", "TASKS", "STATE"):
+            self.write(f"SPRINT09-{kind}-sample.md", LONG + "\n" + LONG_TASK + "\n")
+        code, report = self.run_check()
+        self.assertEqual((code, report["violations"]), (0, []))
+        self.assertEqual([(n["file"], n["line"], n["rule"]) for n in report["notes"]],
+                         [("SPRINT09-sample", None, "sprint-docs-flat")])
+        message = report["notes"][0]["message"]
+        self.assertIn("5 sprint docs", message)
+        self.assertIn("not checked", message)
+        self.assertIn("references/layout-conversion.md", message)
+        self.assertIn("on the user's word", message)
+        self.assertEqual(report["summary"]["notes"], 1)
+
+    def test_one_flat_doc_is_one_note_and_one_sprint_is_one_note(self):
+        self.write("SPRINT09-THOUGHTS-sample.md", "# T\n")
+        self.write("SPRINT10-PRD-other.md", "# P\n")
+        self.write("SPRINT10-PLAN-other.md", "# P\n")
+        report = self.run_check()[1]
+        self.assertEqual([(n["file"], n["rule"]) for n in report["notes"]],
+                         [("SPRINT09-sample", "sprint-docs-flat"), ("SPRINT10-other", "sprint-docs-flat")])
+        self.assertIn("1 sprint doc ", report["notes"][0]["message"])
+        self.assertIn("2 sprint docs ", report["notes"][1]["message"])
+
+    def test_a_flat_doc_beside_its_sprints_directory_is_still_noted(self):
+        self.write(PLAN, LONG + "\n")
+        self.write("SPRINT01-THOUGHTS-sample.md", LONG + "\n")
+        code, report = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertEqual([v["file"] for v in report["violations"]], ["SPRINT01-sample/SPRINT01-PLAN-sample.md"])
+        self.assertEqual([(n["file"], n["rule"]) for n in report["notes"]], [("SPRINT01-sample", "sprint-docs-flat")])
+
+    def test_a_flat_note_is_no_reason_for_a_failing_exit(self):
+        self.write("SPRINT09-PLAN-sample.md", LONG + "\n")
+        self.assertEqual(self.run_check()[0], 0)
+
+    def test_done_is_not_read(self):
+        self.write("DONE/SPRINT00-a/SPRINT00-PLAN-a.md", LONG + "\n")
+        self.write("DONE/SPRINT00-PLAN-b.md", LONG + "\n")
+        self.assertClean()
+        self.assertEqual(self.notes(), [])
+
+    def test_a_directory_that_is_a_link_out_is_not_read(self):
+        outside = self.write("SPRINT01-sample/SPRINT01-PLAN-sample.md", LONG + "\n", self.root / "outside").parent
+        try:
+            (self.docs / "SPRINT01-sample").symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"no symbolic links here: {exc}")
+        self.assertEqual(self.rules(), [("SPRINT01-sample", None, "link-outside")])
+
+    def test_a_doc_that_is_a_link_out_is_not_read(self):
+        outside = self.write("plan.md", LONG + "\n", self.root / "outside")
+        (self.docs / "SPRINT01-sample").mkdir()
+        try:
+            (self.docs / PLAN).symlink_to(outside)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"no symbolic links here: {exc}")
+        self.assertEqual(self.rules(), [(PLAN, None, "link-outside")])
+
+    def test_the_function_checks_one_directory_and_names_the_kinds_it_found(self):
+        self.write(PLAN, LONG + "\n")
+        self.write("SPRINT01-sample/SPRINT01-PRD-sample.md", "# PRD\n")
+        self.write("SPRINT01-sample/SPRINT01-PRD-other.md", "# PRD\n")
+        found = []
+
+        def adder(file):
+            return lambda line, rule, message: found.append((file, line, rule))
+        kinds = check.check_sprint_directory(self.docs / "SPRINT01-sample", "labelled", adder, None)
+        self.assertEqual(kinds, ["PRD", "PLAN"])
+        self.assertEqual(found, [("labelled/SPRINT01-PLAN-sample.md", 1, "annotation-too-long")])
+
+
 # --- Links in a sprint's docs -------------------------------------------------
 
-OWN = "SPRINT84-THOUGHTS-sharadar-ingest.md"
+OWN = "SPRINT84-sharadar-ingest/SPRINT84-THOUGHTS-sharadar-ingest.md"
+# Two folders up, from a sprint's directory to the project root: put together, no source line leaves the skill.
+UP = "/".join(("..", ".."))
 
 
 class Links(Case):
@@ -655,21 +756,82 @@ class Links(Case):
         self.assertEqual(self.found(body), [])
         self.assertClean()
 
-    def test_only_a_bare_name_of_the_five_kinds_of_the_same_number_is_in_the_set(self):
+    def test_only_a_bare_name_is_in_the_directory(self):
+        bare = "link it by its bare file name, as the directory holds it: "
         for target, fix in (
-                ("DONE/SPRINT84-PRD-sharadar-ingest.md", "link it by its bare file name, as the set sits in one "
-                                                         "folder: `SPRINT84-PRD-sharadar-ingest.md`"),
-                ("../docs/SPRINT84-PLAN-sharadar-ingest.md", "link it by its bare file name, as the set sits in one "
-                                                             "folder: `SPRINT84-PLAN-sharadar-ingest.md`"),
-                ("SPRINT84-NOTES-sharadar-ingest.md", "name it instead: `SPRINT84-NOTES-sharadar-ingest.md`"),
-                ("SPRINT84-PRD-x.txt", "write the path in backticks instead, from the project root: "
-                                       "`docs/SPRINT84-PRD-x.txt`")):
+                ("DONE/SPRINT84-PRD-sharadar-ingest.md", bare + "`SPRINT84-PRD-sharadar-ingest.md`"),
+                (f"{UP}/docs/SPRINT84-PLAN-sharadar-ingest.md", bare + "`SPRINT84-PLAN-sharadar-ingest.md`"),
+                ("../SPRINT84-PLAN-sharadar-ingest.md", bare + "`SPRINT84-PLAN-sharadar-ingest.md`"),
+                ("notes/SPRINT84-NOTES-sharadar-ingest.md", "name it instead: `SPRINT84-NOTES-sharadar-ingest.md`"),
+                ("assets/SPRINT84-PRD-x.txt", "write the path in backticks instead, from the project root: "
+                                              "`docs/SPRINT84-sharadar-ingest/assets/SPRINT84-PRD-x.txt`"),
+                ("./", "write the path in backticks instead, from the project root: `docs/SPRINT84-sharadar-ingest`"),
+                ("..", "write the path in backticks instead, from the project root: `docs`")):
             with self.subTest(target):
                 self.assertEqual(self.found(f"[x]({target})\n"), [(1, "link-outside-set")])
-                self.assertTrue(self.messages(f"[x]({target})\n")[0].endswith(fix))
+                self.assertTrue(self.messages(f"[x]({target})\n")[0].endswith(fix), self.messages(f"[x]({target})\n"))
+
+    def test_the_message_says_only_what_is_true_of_the_link(self):
+        self.assertEqual(self.messages("[x](research/notes.md)\n"), [
+            "a link to research/notes.md, through a folder: a sprint doc links a file of its own directory by its "
+            "bare file name only; name it instead: `notes.md`"])
+        self.assertEqual(self.messages("[x](../SPRINT84-sharadar-ingest/notes.md)\n"), [
+            "a link to ../SPRINT84-sharadar-ingest/notes.md, through the directory's own name: a sprint doc links a "
+            "file of its own directory by its bare file name only; link it by its bare file name, as the directory "
+            "holds it: `notes.md`"])
+
+    def test_a_bare_name_is_within_the_directory_an_extra_document_included(self):
+        body = ("[a](SPRINT84-NOTES-sharadar-ingest.md) [b](SPRINT84-PRD-x.txt) [c](research.md#top) "
+                "[d](chart.png) [e](./sub.md) [f](BACKLOG.md) [g](SPRINT84-PLAN-sharadar-ingest.md)\n")
+        self.assertEqual(self.found(body), [])
+        self.assertClean()
+
+    def test_a_bare_name_of_another_sprint_or_an_epic_is_reported(self):
+        self.assertEqual(self.found("[a](SPRINT83-NOTES-x.md) [b](EPIC03-NOTES-x.md)\n"),
+                         [(1, "link-other-sprint"), (1, "link-epic-doc")])
+
+    def test_a_link_through_another_sprints_directory(self):
+        for target in (f"{UP}/docs/SPRINT83-macro-rates-ingest/SPRINT83-PLAN-macro-rates-ingest.md",
+                       "../SPRINT83-macro-rates-ingest/SPRINT83-NOTES-x.md#top",
+                       "../SPRINT83-macro-rates-ingest/chart.png", "../SPRINT83-macro-rates-ingest/",
+                       "..\\SPRINT83-macro-rates-ingest\\chart.png", "../DONE/SPRINT83-macro-rates-ingest/a.md"):
+            with self.subTest(target):
+                self.assertEqual(self.found(f"[x]({target})\n"), [(1, "link-other-sprint")])
+        self.assertEqual(self.messages("[x](../SPRINT83-macro-rates-ingest/chart.png)\n"), [
+            "a link to ../SPRINT83-macro-rates-ingest/chart.png, into the directory of sprint 83: a sprint doc links "
+            "only within its own directory, and this link breaks when either sprint is archived; write the path in "
+            "backticks instead, from the project root: `docs/SPRINT83-macro-rates-ingest/chart.png`"])
+        # the sprint's own directory by a path part is no other sprint's
+        self.assertEqual(self.found("[x](../SPRINT84-sharadar-ingest/chart.png)\n"), [(1, "link-outside-set")])
+        # a sprint's directory itself is judged with and without its slash, and in any case
+        for target in ("../SPRINT83-macro-rates-ingest", "../sprint83-macro-rates-ingest/chart.png"):
+            with self.subTest(target):
+                self.assertEqual(self.found(f"[x]({target})\n"), [(1, "link-other-sprint")])
+        self.assertEqual(self.found("[x](../SPRINT84-sharadar-ingest)\n"), [(1, "link-outside-set")])
+
+    def test_a_shared_file_may_not_link_into_any_sprints_directory(self):
+        self.write("BACKLOG.md", "Latest assigned: B9\n\n- **B9** Offline — [notes](BACKLOG/B9-offline.md)\n")
+        self.write("BACKLOG/B9-offline.md",
+                   "# Offline\n\n[a](../SPRINT84-sharadar-ingest/chart.png) [b](../SPRINT84-sharadar-ingest/) "
+                   "[c](../SPRINT84-sharadar-ingest/SPRINT84-NOTES-x.md) [d](../notes.txt) [e](a.md)\n")
+        self.assertEqual(self.rules(), [("BACKLOG/B9-offline.md", 3, "link-other-sprint")] * 3)
+        self.assertEqual(self.messages_of("BACKLOG/B9-offline.md")[0],
+                         "a link to ../SPRINT84-sharadar-ingest/chart.png, into the directory of sprint 84: a file "
+                         "that is not archived with that sprint names its docs and never links them, as the link "
+                         "breaks when the sprint is archived; write the path in backticks instead, from the project "
+                         "root")
+        self.assertTrue(self.messages_of("BACKLOG/B9-offline.md")[2].endswith("name it instead: `SPRINT84-NOTES-x.md`"))
+        # the form of a sprint's directory: with no slash, and in any case
+        self.write("BACKLOG/B9-offline.md",
+                   "# Offline\n\n[a](../SPRINT84-sharadar-ingest) [b](../sprint84-sharadar-ingest/notes.md) "
+                   "[c](SPRINT84-sharadar-ingest)\n")
+        self.assertEqual(self.rules(), [("BACKLOG/B9-offline.md", 3, "link-other-sprint")] * 3)
+
+    def messages_of(self, file: str) -> list[str]:
+        return [v["message"] for v in self.run_check()[1]["violations"] if v["file"] == file]
 
     def test_a_link_to_a_backlog_item_document(self):
-        for target in ("BACKLOG/B9-offline-journal.md", "BACKLOG-B9-offline.md"):
+        for target in ("BACKLOG/B9-offline-journal.md", "../BACKLOG-B9-offline.md"):
             with self.subTest(target):
                 self.assertEqual(self.found(f"See [B9]({target}).\n"), [(1, "link-outside-set")])
         self.assertTrue(self.messages("[B9](BACKLOG/B9-offline-journal.md)\n")[0].endswith(
@@ -692,9 +854,9 @@ class Links(Case):
         self.assertEqual(self.found(f"[x]({drive}\\work\\SPRINT83-PLAN-x.md)\n"), [(1, "link-other-sprint")])
 
     def test_a_readme_or_an_index_is_named_by_its_path(self):
-        for target, fix in (("DONE/README.md", ": `docs/DONE/README.md`"),
-                            ("../deploy/README.md#setup", ": `deploy/README.md`"),
-                            ("../site/Index.md", ": `site/Index.md`"),
+        for target, fix in (("../DONE/README.md", ": `docs/DONE/README.md`"),
+                            (f"{UP}/deploy/README.md#setup", ": `deploy/README.md`"),
+                            (f"{UP}/site/Index.md", ": `site/Index.md`"),
                             ("/srv/README.md", "")):
             with self.subTest(target):
                 messages = self.messages(f"[x]({target})\n")
@@ -709,14 +871,14 @@ class Links(Case):
         self.assertEqual(self.found(body), [])
         body = "\n".join((
             "[a]: SPRINT83-PLAN-x.md \"title\"", "[b]: <EPIC03-PRD-a.md> (title)", "[c]: ../src/a.py 'title'",
-            "[d]: SPRINT83-PRD-x.md", "[e]: <README>",
+            "[d]: SPRINT83-PRD-x.md", "[e]: <../README>",
         )) + "\n"
         self.assertEqual(self.found(body), [(1, "link-other-sprint"), (2, "link-epic-doc"), (3, "link-outside-set"),
                                             (4, "link-other-sprint"), (5, "link-outside-set")])
 
     def test_a_link_to_another_sprints_doc(self):
         for target in ("SPRINT83-PLAN-macro-rates-ingest.md", "DONE/SPRINT83-PLAN-macro-rates-ingest.md",
-                       "./DONE/SPRINT83-PLAN-macro-rates-ingest.md#p3", "../docs/SPRINT83-PLAN-macro-rates-ingest.md",
+                       "./DONE/SPRINT83-PLAN-macro-rates-ingest.md#p3", f"{UP}/docs/SPRINT83-PLAN-macro-rates-ingest.md",
                        "<DONE/SPRINT83-PLAN-macro-rates-ingest.md>", "SPRINT83-PLAN-macro-rates-ingest.md 'title'",
                        "DONE\\SPRINT83-PLAN-macro-rates-ingest.md", "SPRINT85-STATE-x.md", "SPRINT07-PRD-old.md"):
             with self.subTest(target):
@@ -729,7 +891,7 @@ class Links(Case):
         self.assertEqual(report["violations"], [{
             "file": OWN, "line": 3, "rule": "link-other-sprint",
             "message": "a link to DONE/SPRINT83-PLAN-macro-rates-ingest.md#p3, a doc of sprint 83: a sprint doc links "
-                       "only within its own set, and this link breaks when either sprint is archived; "
+                       "only within its own directory, and this link breaks when either sprint is archived; "
                        "name it instead: `SPRINT83-PLAN-macro-rates-ingest.md`"}])
         text = check.run(self.arguments())[1]
         self.assertIn(f"\n{OWN}:3: link-other-sprint: a link to DONE/SPRINT83-PLAN-macro-rates-ingest.md#p3, ", text)
@@ -745,14 +907,14 @@ class Links(Case):
         self.assertTrue(message.endswith("; name it instead: `EPIC03-PRD-reference-data-layer.md`"), message)
 
     def test_a_link_to_any_other_doc(self):
-        for target in ("BACKLOG.md", "DEFERRED.md", "SPRINT-INDEX.md", "DONE/README.md", "EPIC-INDEX.md",
-                       "WORKFLOW-secmaster-nightly.md#steps", "../deploy/RESEARCH-ROLLOUT.md", "../README.MD"):
+        for target in ("../BACKLOG.md", "../DEFERRED.md", "../SPRINT-INDEX.md", "DONE/README.md", "../EPIC-INDEX.md",
+                       "../WORKFLOW-secmaster-nightly.md#steps", f"{UP}/deploy/RESEARCH-ROLLOUT.md", f"{UP}/README.MD"):
             with self.subTest(target):
                 self.assertEqual(self.found(f"- [doc]({target})\n"), [(1, "link-outside-set")])
-        self.write(OWN, "[rollout](../deploy/RESEARCH-ROLLOUT.md)\n")
+        self.write(OWN, f"[rollout]({UP}/deploy/RESEARCH-ROLLOUT.md)\n")
         message = self.run_check()[1]["violations"][0]["message"]
-        self.assertEqual(message, "a link to ../deploy/RESEARCH-ROLLOUT.md, outside the sprint's set: a sprint doc "
-                                  "links only within its own set, and this link breaks when the sprint is archived; "
+        self.assertEqual(message, f"a link to {UP}/deploy/RESEARCH-ROLLOUT.md, outside the sprint's directory: a sprint doc "
+                                  "links only within its own directory, and this link breaks when the sprint is archived; "
                                   "name it instead: `RESEARCH-ROLLOUT.md`")
 
     def messages(self, body: str, *extra: str) -> list[str]:
@@ -761,25 +923,25 @@ class Links(Case):
 
     def test_a_link_to_code_or_an_image_gives_the_path_from_the_root(self):
         cases = {
-            "../secmaster/decisions/sp500-FRC.json": "secmaster/decisions/sp500-FRC.json",
-            "../src/ingest/sharadar.py#L12": "src/ingest/sharadar.py",
-            "img/SPRINT83-chart.png": "docs/img/SPRINT83-chart.png",
-            "./DONE/": "docs/DONE",
-            "..": ".",
-            "..\\tools\\run.ps1": "tools/run.ps1",
+            f"{UP}/secmaster/decisions/sp500-FRC.json": "secmaster/decisions/sp500-FRC.json",
+            f"{UP}/src/ingest/sharadar.py#L12": "src/ingest/sharadar.py",
+            "../img/SPRINT83-chart.png": "docs/img/SPRINT83-chart.png",
+            "../DONE/": "docs/DONE",
+            UP: ".",
+            UP.replace("/", "\\") + "\\tools\\run.ps1": "tools/run.ps1",
         }
         for target, rooted in cases.items():
             with self.subTest(target):
                 self.assertEqual(self.found(f"[x]({target})\n"), [(1, "link-outside-set")])
                 self.assertEqual(self.messages(f"[x]({target})\n"), [
-                    f"a link to {target}, outside the sprint's set: a sprint doc links only within its own set, and "
+                    f"a link to {target}, outside the sprint's directory: a sprint doc links only within its own directory, and "
                     "this link breaks when the sprint is archived; write the path in backticks instead, from the "
                     f"project root: `{rooted}`"])
-        above = "/".join(("..", "..", "elsewhere", "a.py"))  # put together: no source line leaves the skill
+        above = "/".join(("..", "..", "..", "elsewhere", "a.py"))  # put together: no source line leaves the skill
         for target in (above, "/etc/hosts"):
             with self.subTest(target):
                 self.assertEqual(self.messages(f"[x]({target})\n"), [
-                    f"a link to {target}, outside the sprint's set: a sprint doc links only within its own set, and "
+                    f"a link to {target}, outside the sprint's directory: a sprint doc links only within its own directory, and "
                     "this link breaks when the sprint is archived; write the path in backticks instead, from the "
                     "project root"])
 
@@ -819,9 +981,9 @@ class Links(Case):
     def test_every_kind_of_a_sprints_doc_is_checked(self):
         line = "[S83](SPRINT83-PLAN-macro-rates-ingest.md)\n"
         for kind in ("THOUGHTS", "PRD", "PLAN", "TASKS", "STATE"):
-            self.write(f"SPRINT84-{kind}-sharadar-ingest.md", line)
+            self.write(f"SPRINT84-sharadar-ingest/SPRINT84-{kind}-sharadar-ingest.md", line)
         self.assertEqual(sorted(self.rules()), sorted(
-            (f"SPRINT84-{kind}-sharadar-ingest.md", 1, "link-other-sprint")
+            (f"SPRINT84-sharadar-ingest/SPRINT84-{kind}-sharadar-ingest.md", 1, "link-other-sprint")
             for kind in ("THOUGHTS", "PRD", "PLAN", "TASKS", "STATE")))
 
     def test_the_archive_and_other_docs_are_not_checked(self):
@@ -832,6 +994,7 @@ class Links(Case):
         self.assertClean()
 
     def test_a_doc_that_cannot_be_read_is_reported_once(self):
+        (self.docs / OWN).parent.mkdir(parents=True)
         (self.docs / OWN).write_bytes(b"caf\xe9 [S83](SPRINT83-PLAN-x.md)\n")
         self.assertEqual(self.rules(), [(OWN, None, "not-utf8")])
 
@@ -1528,8 +1691,9 @@ class Files(Case):
     def test_a_file_that_is_not_utf8_is_reported_and_the_rest_is_checked(self):
         for name, where in (("DEFERRED.md", self.docs), ("BACKLOG.md", self.docs), (PLAN, self.docs),
                             (TASKS, self.docs), ("AGENTS.md", self.project)):
+            (where / name).parent.mkdir(parents=True, exist_ok=True)
             (where / name).write_bytes(b"# Title\n\nLatin-1: caf\xe9\n")
-        self.write("SPRINT02-PLAN-other.md", LONG + "\n")
+        self.write("SPRINT02-other/SPRINT02-PLAN-other.md", LONG + "\n")
         self.write("BACKLOG/B1-a.md", "\xff\n")
         code, report = self.run_check()
         self.assertEqual(code, 1)
@@ -1537,7 +1701,7 @@ class Files(Case):
         self.assertEqual(found, sorted([
             ("DEFERRED.md", None, "not-utf8"), ("BACKLOG.md", None, "not-utf8"), (PLAN, None, "not-utf8"),
             (TASKS, None, "not-utf8"), ("AGENTS.md", None, "not-utf8"),
-            ("SPRINT02-PLAN-other.md", 1, "annotation-too-long"),
+            ("SPRINT02-other/SPRINT02-PLAN-other.md", 1, "annotation-too-long"),
         ]))
         self.assertIn("byte 21", report["violations"][0]["message"])
 
@@ -1579,7 +1743,7 @@ class Files(Case):
 
     def test_a_directory_in_place_of_a_file(self):
         (self.docs / "DEFERRED.md").mkdir()
-        (self.docs / PLAN).mkdir()
+        (self.docs / PLAN).mkdir(parents=True)
         self.assertEqual(self.rules(), [("DEFERRED.md", None, "not-a-file"), (PLAN, None, "not-a-file")])
 
     def link(self, path: Path, target: Path, directory: bool = False):
@@ -1591,6 +1755,7 @@ class Files(Case):
     def test_a_link_out_of_the_docs_directory_is_not_read(self):
         outside = self.write("secret.md", "Latest assigned: D1\n\n" + item(1, review="2000-01-01"), self.root / "outside")
         long_plan = self.write("plan.md", LONG + "\n", self.root / "outside")
+        (self.docs / PLAN).parent.mkdir(parents=True)
         self.link(self.docs / "DEFERRED.md", outside)
         self.link(self.docs / PLAN, long_plan)
         self.link(self.project / "AGENTS.md", self.write("agents.md", f"{START}\n", self.root / "outside"))
@@ -1602,9 +1767,14 @@ class Files(Case):
         self.assertNotIn("legacy", json.dumps(report))
 
     def test_a_link_that_stays_inside_is_read(self):
-        self.write("real.md", LONG + "\n")
-        self.link(self.docs / PLAN, self.docs / "real.md")
+        self.write("SPRINT01-sample/real.md", LONG + "\n")
+        self.link(self.docs / PLAN, self.docs / "SPRINT01-sample" / "real.md")
         self.assertEqual(self.rules(), [(PLAN, 1, "annotation-too-long")])
+        # The directory is what a doc must stay in: the docs directory's own file is outside it.
+        self.write("real.md", LONG + "\n")
+        (self.docs / PLAN).unlink()
+        self.link(self.docs / PLAN, self.docs / "real.md")
+        self.assertEqual(self.rules(), [(PLAN, None, "link-outside")])
 
     def test_a_link_with_no_target_is_reported(self):
         self.link(self.docs / "BACKLOG.md", self.docs / "gone.md")
@@ -2122,6 +2292,9 @@ def foreign_path(*parts: str) -> str:
     return "/".join(["/srv" if os.name == "nt" else "D" + ":", *parts])
 
 
+SPRINT_DOC = check.SPRINT_DOC_NAME
+
+
 def sprint_docs(number: str, slug: str, *kinds: str) -> dict[str, str]:
     return {f"SPRINT{number}-{kind}-{slug}.md": f"# {kind}\n" for kind in kinds}
 
@@ -2140,8 +2313,9 @@ class SprintWorkspaces(Case):
         self.write(name, HASH + "\n", (git or self.git) / "refs" / "heads" / "sprint")
 
     def worktree(self, name: str, head: str, docs: dict[str, str] | None = None, git: Path | None = None,
-                 gitdir: str | None = None) -> Path:
-        """A worktree as `git worktree add` leaves it; ``head`` is a branch or a commit."""
+                 gitdir: str | None = None, flat: bool = False) -> Path:
+        """A worktree as `git worktree add` leaves it; ``head`` is a branch or a commit.
+        A sprint doc is put in its sprint's directory, or flat in the docs directory with ``flat``."""
         tree = self.root / f"project-{name}"
         admin = (git or self.git) / "worktrees" / name
         self.write("gitdir", (gitdir or str(tree / ".git")) + "\n", admin)
@@ -2149,7 +2323,11 @@ class SprintWorkspaces(Case):
         self.write("commondir", "../..\n", admin)
         self.write(".git", f"gitdir: {admin}\n", tree)
         for file, text in (docs or {}).items():
-            self.write(file, text, tree / "docs")
+            own = SPRINT_DOC.match(file)
+            folder = tree / "docs"
+            if own is not None and not flat:
+                folder = folder / f"SPRINT{own.group(1)}-{file.split('-', 2)[2][:-3]}"
+            self.write(file, text, folder)
         return tree
 
     def report(self, *extra: str) -> tuple[int, dict, str]:
@@ -2169,7 +2347,7 @@ class SprintWorkspaces(Case):
         other = {"SPRINT02-PLAN-other.md": LONG + "\n", "SPRINT01-PLAN-output-format.md": LONG + "\n"}
         tree = self.worktree("project-sprint-01", "sprint/01-output-formats", {**own, **other})
         self.branch("01-output-formats")
-        self.write("SPRINT01-THOUGHTS-output-formats.md", "# THOUGHTS\n")
+        self.write("SPRINT01-output-formats/SPRINT01-THOUGHTS-output-formats.md", "# THOUGHTS\n")
         code, report, text = self.report()
         self.assertEqual(code, 0)
         self.assertEqual(report["violations"], [])
@@ -2199,13 +2377,13 @@ class SprintWorkspaces(Case):
     def test_in_place(self):
         self.write("HEAD", "ref: refs/heads/sprint/02-mobile-layout\n", self.git)
         self.branch("02-mobile-layout")
-        self.write("SPRINT02-PLAN-mobile-layout.md", LONG + "\n")
-        self.write("SPRINT02-THOUGHTS-mobile-layout.md", "# THOUGHTS\n")
+        self.write("SPRINT02-mobile-layout/SPRINT02-PLAN-mobile-layout.md", LONG + "\n")
+        self.write("SPRINT02-mobile-layout/SPRINT02-THOUGHTS-mobile-layout.md", "# THOUGHTS\n")
         code, report, text = self.report()
         self.assertEqual(code, 1)
         # Checked once, as the docs directory's own file.
         self.assertEqual([(v["file"], v["rule"]) for v in report["violations"]],
-                         [("SPRINT02-PLAN-mobile-layout.md", "annotation-too-long")])
+                         [("SPRINT02-mobile-layout/SPRINT02-PLAN-mobile-layout.md", "annotation-too-long")])
         self.assertEqual(report["sprint_workspaces"], [self.entry(
             "sprint/02-mobile-layout", "in-place", self.project, self.docs, "read", ["THOUGHTS", "PLAN"])])
         self.assertIn("\nsprint/02-mobile-layout: in place; docs there: THOUGHTS, PLAN\n", text)
@@ -2315,7 +2493,7 @@ class SprintWorkspaces(Case):
         ])
         # Its docs are read and checked as any worktree's.
         self.assertEqual([(v["file"], v["rule"]) for v in report["violations"]],
-                         [(str(merge / "docs" / tasks), "tasks-tag-mismatch")])
+                         [(str(merge / "docs" / "SPRINT01-merge" / tasks), "tasks-tag-mismatch")])
         self.assertIn(f"sprint/01-merge: worktree {merge} (mid-rebase); docs there: PLAN, TASKS\n", text)
         self.assertIn(f"sprint/03-bisect: worktree {bisect} (mid-bisect); docs there: THOUGHTS\n", text)
         self.assertIn("sprint/04-here: in place (mid-rebase); docs there: none\n", text)
@@ -2455,7 +2633,7 @@ class SprintWorkspaces(Case):
         main = self.root / "main"
         common = main / ".git"
         self.write("HEAD", "ref: refs/heads/sprint/01-main\n", common)
-        self.write("SPRINT01-PLAN-main.md", LONG + "\n", main / "docs")
+        self.write("SPRINT01-main/SPRINT01-PLAN-main.md", LONG + "\n", main / "docs")
         shutil.rmtree(self.git)
         admin = common / "worktrees" / "project"
         self.write("gitdir", str(self.project / ".git") + "\n", admin)
@@ -2469,12 +2647,12 @@ class SprintWorkspaces(Case):
             self.entry("sprint/02-here", "in-place", self.project, self.docs, "read"),
         ])
         self.assertEqual([(v["file"], v["rule"]) for v in report["violations"]],
-                         [(str(main / "docs" / "SPRINT01-PLAN-main.md"), "annotation-too-long")])
+                         [(str(main / "docs" / "SPRINT01-main" / "SPRINT01-PLAN-main.md"), "annotation-too-long")])
         self.assertEqual(code, 1)
 
     def test_docs_outside_the_repository(self):
         shared = self.root / "docs-repository"
-        self.write("SPRINT01-PLAN-a.md", "### P1.1 — A\n", shared)
+        self.write("SPRINT01-a/SPRINT01-PLAN-a.md", "### P1.1 — A\n", shared)
         tree = self.worktree("wt", "sprint/01-a", {"SPRINT01-PLAN-a.md": LONG + "\n"})
         code, report, text = self.report("--docs", str(shared))
         self.assertEqual((code, report["violations"]), (0, []))
@@ -2484,12 +2662,42 @@ class SprintWorkspaces(Case):
 
     def test_docs_named_in_a_worktree_are_checked_once(self):
         tree = self.worktree("wt", "sprint/01-a", {"SPRINT01-PLAN-a.md": LONG + "\n"})
-        self.write("SPRINT01-PLAN-a.md", LONG + "\n")  # the project root's copy is not the one named
+        # The docs directory named is the worktree's: its directory is checked as the docs directory's own.
+        self.write("SPRINT01-a/SPRINT01-PLAN-a.md", LONG + "\n")  # the project root's copy is not the one named
         _, report, text = self.report("--docs", str(tree / "docs"))
         self.assertEqual([(v["file"], v["rule"]) for v in report["violations"]],
-                         [("SPRINT01-PLAN-a.md", "annotation-too-long")])
+                         [("SPRINT01-a/SPRINT01-PLAN-a.md", "annotation-too-long")])
         self.assertEqual(report["sprint_workspaces"], [
             self.entry("sprint/01-a", "worktree", tree, tree / "docs", "read", ["PLAN"])])
+
+    def test_a_worktree_whose_docs_lie_flat_gets_the_note_and_no_check(self):
+        names = sprint_docs("01", "a", "THOUGHTS", "PLAN")
+        tree = self.worktree("wt", "sprint/01-a", {**names, "SPRINT01-PLAN-a.md": LONG + "\n"}, flat=True)
+        code, report, text = self.report()
+        self.assertEqual((code, report["violations"]), (0, []))
+        self.assertEqual([(n["file"], n["rule"]) for n in report["notes"]],
+                         [(str(tree / "docs" / "SPRINT01-a"), "sprint-docs-flat")])
+        self.assertIn("2 sprint docs of this sprint lie flat", report["notes"][0]["message"])
+        self.assertIn("lie flat in the sprint docs directory, where they were not checked", check._flat_message(2))
+        self.assertIn("lies flat in the sprint docs directory, where it was not checked", check._flat_message(1))
+        self.assertEqual(report["sprint_workspaces"], [
+            self.entry("sprint/01-a", "worktree", tree, tree / "docs", "read")])
+
+    def test_a_worktree_flat_with_a_flat_copy_in_the_docs_directory_gets_one_note(self):
+        tree = self.worktree("wt", "sprint/01-a", sprint_docs("01", "a", "THOUGHTS"), flat=True)
+        self.write("SPRINT01-THOUGHTS-a.md", "# THOUGHTS\n")  # the start commit's copy
+        report = self.report()[1]
+        self.assertEqual([(n["file"], n["rule"]) for n in report["notes"]],
+                         [(str(tree / "docs" / "SPRINT01-a"), "sprint-docs-flat")])
+
+    def test_a_flat_copy_beside_a_worktree_on_directories_keeps_its_note(self):
+        tree = self.worktree("wt", "sprint/01-a", sprint_docs("01", "a", "THOUGHTS", "PRD"))
+        self.write("SPRINT01-THOUGHTS-a.md", "# THOUGHTS\n")  # the start commit's, until the procedure moves it
+        code, report, _ = self.report()
+        self.assertEqual((code, report["violations"]), (0, []))
+        self.assertEqual([(n["file"], n["rule"]) for n in report["notes"]], [("SPRINT01-a", "sprint-docs-flat")])
+        self.assertEqual(report["sprint_workspaces"], [
+            self.entry("sprint/01-a", "worktree", tree, tree / "docs", "read", ["THOUGHTS", "PRD"])])
 
     def test_a_violation_in_a_worktree_tasks(self):
         names = sprint_docs("01", "a", "PLAN", "TASKS")
@@ -2499,7 +2707,7 @@ class SprintWorkspaces(Case):
         self.write(tasks, "## Phase 1\n\n- [ ] **P1.1** **[hard]** — A step\n")
         code, report, text = self.report()
         self.assertEqual(code, 1)
-        place = tree / "docs" / tasks
+        place = tree / "docs" / "SPRINT01-a" / tasks
         self.assertEqual([(v["file"], v["line"], v["rule"]) for v in report["violations"]],
                          [(str(place), 3, "tasks-tag-mismatch")])
         self.assertEqual(report["summary"]["violations"], 1)
@@ -2507,21 +2715,21 @@ class SprintWorkspaces(Case):
                       "(line 3); this line has no **[hard]**\n", text)
         self.assertTrue(text.endswith("\nResult: action needed\n"))
         # The worktree's TASKS is compared with the worktree's PLAN, not the project root's.
-        self.write(plan, "### P1.1 — A step\n", tree / "docs")
+        self.write(plan, "### P1.1 — A step\n", tree / "docs" / "SPRINT01-a")
         self.assertEqual(self.report()[1]["violations"], [])
 
     def test_links_in_a_worktrees_own_docs(self):
         link = "[S86](SPRINT86-PRD-macro-releases-ingest.md) [epic](EPIC03-PRD-a.md) [set](SPRINT87-PRD-b.md)\n"
         docs = {
             "SPRINT87-THOUGHTS-b.md": "Sprint: 87\n\n" + link,
-            "SPRINT87-STATE-b.md": "[w](../deploy/RUNBOOK.md) [code](../src/a.py)\n",
+            "SPRINT87-STATE-b.md": "[w](../../deploy/RUNBOOK.md) [code](../../src/a.py)\n",
             "SPRINT88-PRD-c.md": link,  # another sprint's copy in this worktree: stale, not read
             "DONE/SPRINT87-PLAN-b.md": link,
         }
         tree = self.worktree("wt", "sprint/87-b", docs)
         code, report, text = self.report()
         self.assertEqual(code, 1)
-        thoughts, state = (str(tree / "docs" / name) for name in ("SPRINT87-THOUGHTS-b.md", "SPRINT87-STATE-b.md"))
+        thoughts, state = (str(tree / "docs" / "SPRINT87-b" / name) for name in ("SPRINT87-THOUGHTS-b.md", "SPRINT87-STATE-b.md"))
         self.assertEqual([(v["file"], v["line"], v["rule"]) for v in report["violations"]], [
             (thoughts, 3, "link-other-sprint"), (thoughts, 3, "link-epic-doc"), (state, 1, "link-outside-set"),
             (state, 1, "link-outside-set")])
@@ -2534,24 +2742,25 @@ class SprintWorkspaces(Case):
     def test_a_doc_checked_in_the_worktree_is_not_reported_from_the_docs_directory(self):
         link = "[S86](SPRINT86-PRD-macro-releases-ingest.md)\n"
         tree = self.worktree("wt", "sprint/87-b", {"SPRINT87-THOUGHTS-b.md": link})
-        self.write("SPRINT87-THOUGHTS-b.md", link)  # the start commit's copy on the default branch
-        self.write("SPRINT87-PRD-b.md", link)  # not in the worktree: still checked here
-        self.write("SPRINT88-THOUGHTS-c.md", link)  # a sprint with no worktree
+        self.write("SPRINT87-b/SPRINT87-THOUGHTS-b.md", link)  # the start commit's copy on the default branch
+        self.write("SPRINT87-b/SPRINT87-PRD-b.md", link)  # not in the worktree: still checked here
+        self.write("SPRINT88-c/SPRINT88-THOUGHTS-c.md", link)  # a sprint with no worktree
         report = self.report()[1]
         self.assertEqual([(v["file"], v["rule"]) for v in report["violations"]], [
-            ("SPRINT87-PRD-b.md", "link-other-sprint"), ("SPRINT88-THOUGHTS-c.md", "link-other-sprint"),
-            (str(tree / "docs" / "SPRINT87-THOUGHTS-b.md"), "link-other-sprint")])
+            ("SPRINT87-b/SPRINT87-PRD-b.md", "link-other-sprint"),
+            ("SPRINT88-c/SPRINT88-THOUGHTS-c.md", "link-other-sprint"),
+            (str(tree / "docs" / "SPRINT87-b" / "SPRINT87-THOUGHTS-b.md"), "link-other-sprint")])
         # A worktree that is gone checks nothing, so the docs directory's copy is reported.
         shutil.rmtree(tree)
-        self.assertIn("SPRINT87-THOUGHTS-b.md", [v["file"] for v in self.report()[1]["violations"]])
+        self.assertIn("SPRINT87-b/SPRINT87-THOUGHTS-b.md", [v["file"] for v in self.report()[1]["violations"]])
 
     def test_a_worktree_file_that_cannot_be_read_is_a_violation_with_its_path(self):
         tree = self.worktree("wt", "sprint/01-a")
-        (tree / "docs").mkdir()
-        (tree / "docs" / "SPRINT01-TASKS-a.md").write_bytes(b"caf\xe9\n")
+        (tree / "docs" / "SPRINT01-a").mkdir(parents=True)
+        (tree / "docs" / "SPRINT01-a" / "SPRINT01-TASKS-a.md").write_bytes(b"caf\xe9\n")
         report = self.report()[1]
         self.assertEqual([(v["file"], v["rule"]) for v in report["violations"]],
-                         [(str(tree / "docs" / "SPRINT01-TASKS-a.md"), "not-utf8")])
+                         [(str(tree / "docs" / "SPRINT01-a" / "SPRINT01-TASKS-a.md"), "not-utf8")])
 
     def test_shared_files_in_a_worktree_are_not_checked(self):
         stale = {
@@ -2671,7 +2880,7 @@ class SprintWorkspaces(Case):
                             "init.defaultBranch=main", "-c", "commit.gpgsign=false", *arguments],
                            cwd=str(cwd), env=env, check=True, capture_output=True)
 
-        self.write("SPRINT01-THOUGHTS-x.md", "# THOUGHTS\n")
+        self.write("SPRINT01-x/SPRINT01-THOUGHTS-x.md", "# THOUGHTS\n")
         run("init", "-q")
         run("add", ".")
         run("commit", "-q", "-m", "Start sprint 01")
@@ -2680,7 +2889,7 @@ class SprintWorkspaces(Case):
         names = sprint_docs("01", "x", "PRD", "PLAN", "TASKS")
         plan, tasks = list(names)[1:]
         for name, text in {**names, plan: HARD_PLAN, tasks: UNTAGGED_TASKS}.items():
-            self.write(name, text, tree / "docs")  # not committed: the report does not need it
+            self.write(name, text, tree / "docs" / "SPRINT01-x")  # not committed: the report does not need it
         run("branch", "sprint/02-y")
         run("pack-refs", "--all")
         code, report, text = self.report()
@@ -2714,7 +2923,7 @@ class SprintWorkspaces(Case):
         run("commit", "-q", "-m", "Start")
         tree = self.root / "project-sprint-01-rb"
         run("worktree", "add", "-q", str(tree), "-b", "sprint/01-rb")
-        self.write("SPRINT01-PRD-rb.md", "# PRD\n", tree / "docs")
+        self.write("SPRINT01-rb/SPRINT01-PRD-rb.md", "# PRD\n", tree / "docs")
         self.write("f.txt", "b\n", tree)
         run("add", ".", cwd=tree)
         run("commit", "-q", "-m", "Sprint", cwd=tree)

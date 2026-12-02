@@ -28,8 +28,10 @@ What it reads, all as UTF-8:
     directory, and the item documents (*.md) in the folder BACKLOG/ beside
     them; a BACKLOG-B<n>-<slug>.md beside them is a document at its
     earlier place, reported in one note, to be moved into the folder
-    SPRINTNN-THOUGHTS-*.md, SPRINTNN-PRD-*.md, SPRINTNN-PLAN-*.md,
-    SPRINTNN-TASKS-*.md and SPRINTNN-STATE-*.md there; never DONE/
+    each sprint's directory SPRINTNN-<slug>/ there: exactly the five docs
+    SPRINTNN-<KIND>-<slug>.md (THOUGHTS, PRD, PLAN, TASKS, STATE) of its
+    number and slug, any other file or folder in it ignored; a sprint doc
+    lying flat in the docs directory is counted, not read; never DONE/
     HOTFIX-STATE-*.md in the sprint docs directory, each checked as a
     sprint's STATE is and listed by name after the sprint workspaces
     AGENTS.md in the project root, for the lesson index: the block between
@@ -49,18 +51,22 @@ git wrote on the other system, shown as written and not looked at; or
 nowhere. A detached HEAD in a rebase or a bisect of the branch still has it,
 as git counts it, and is marked so. With it go which of the sprint's own
 SPRINTNN-<KIND>-slug.md (THOUGHTS, PRD, PLAN, TASKS, STATE) are in the
-sprint docs directory there: the docs directory's path inside the working
-tree it is in, the deepest, mapped into the other one. A docs directory
-outside every working tree, or in a repository of its own inside one, is
-one for all of them, and nothing is mapped. A worktree's docs of that
-sprint are checked as those of the docs directory are, and a violation
-there names the file by its full path; the docs directory's copy of a doc
-checked there, the start commit's, is not reported as well. Its shared
-files are stale copies and are never read. In place, a note says the
-shared files were read from the sprint branch's copies. Nothing of git's index or objects is read, so
-nothing is said of what is committed. A project root with no .git has no
-sprint section; a git file that cannot be used is a note. Of git's files
-only a regular file of a bounded size is read: never a device or a pipe.
+sprint's directory in the sprint docs directory there: the docs
+directory's path inside the working tree it is in, the deepest, mapped
+into the other one. A docs directory outside every working tree, or in a
+repository of its own inside one, is one for all of them, and nothing is
+mapped. A worktree's docs of that sprint are checked as those of the docs
+directory are, and a violation there names the file by its full path; the
+docs directory's copy of a doc checked there, the start commit's, is not
+reported as well. The sprint's docs lying flat in the docs directory
+there get one note, which names the directory by its full path and
+replaces the docs directory's note for the same sprint. Its shared files
+are stale copies and are never read. In place, a note says the shared
+files were read from the sprint branch's copies. Nothing of git's index
+or objects is read, so nothing is said of what is committed. A project
+root with no .git has no sprint section; a git file that cannot be used
+is a note. Of git's files only a regular file of a bounded size is read:
+never a device or a pipe.
 Refs in the reftable format are not read: a note, and no count of sprints.
 
 The forms it checks are defined in this skill's references: deferred.md,
@@ -77,25 +83,28 @@ sprint number and slug is beside the TASKS file, a line that disagrees with
 its step is reported (tasks-tag-mismatch); a line whose step ID the PLAN
 does not hold is not compared.
 
-A sprint doc links only within its own set: the THOUGHTS, PRD, PLAN, TASKS
-and STATE of the same sprint number, by bare file name. In each of them,
-outside fenced code blocks and code spans, the target of an inline link or
-of a link reference definition is read, percent escapes decoded, and
-reported when it is outside the set: a doc of another sprint,
-SPRINT<NN>-*.md with another NN in any folder, DONE/ included
-(link-other-sprint); an epic doc, EPIC<NN>-*.md (link-epic-doc); or any
-other relative or absolute target: a doc of the same sprint through a
-folder, a backlog item document, a shared file, a project doc, a path into
-the code, an image, a path on a Windows drive (link-outside-set). Not
-reported: a URL and an anchor in the same file. A footnote ([^1]: ...) is
-no definition, and neither is a label followed by words or by a target
-that is a bare word ([P1.2]: done). The fix is to name a doc (a .md file)
+A sprint doc links only within its own directory: a target of one path
+part, a file beside it, by bare file name, an extra document included. In
+the THOUGHTS, PRD, PLAN, TASKS and STATE of a sprint, outside fenced code
+blocks and code spans, the target of an inline link or of a link reference
+definition is read, percent escapes decoded, and judged by its form alone.
+It is reported when it names a doc of another sprint, SPRINT<NN>-*.md with
+another NN, or leads through a folder that is another sprint's directory
+(link-other-sprint); when it names an epic doc, EPIC<NN>-*.md
+(link-epic-doc); or when it leads out of the directory by a folder, an
+absolute path or a Windows drive: the sprint's own doc through a folder,
+a backlog item document, a shared file, a project doc, a path into the
+code, an image (link-outside-set). Not reported: a URL and an anchor in
+the same file. A footnote ([^1]: ...) is no definition, and neither is a
+label followed by words or by a target that is a bare word ([P1.2]:
+done). The fix is to name a doc (a .md file)
 by its file name in backticks; a README.md or index.md by its path from
 the project root; and any other path in backticks from the project root (a
 worktree's own root for its docs), given when the docs directory is below
 it and the target does not leave it. A file that is never archived with a
 sprint, BACKLOG.md, an item document and DEFERRED-context.md, is checked
-for links to sprint and epic docs only, the first two rules: the links of
+for links to sprint and epic docs only, the first two rules, and for a
+link into any sprint's directory (link-other-sprint): the links of
 BACKLOG.md to its item documents stay. The archive, DONE/, is not checked.
 Known limits: an HTML anchor (<a href>), a fence inside a nested list item
 and text such as arr[i](x) are read as markdown is read at the first
@@ -114,8 +123,11 @@ malformed), which is marked so; an item of "Sprint: none" is outside a
 sprint, the checks tied to a sprint skip it, and closed it is reported,
 since it leaves the file when it is closed. The sprint workspaces,
 when the project root holds a .git. The violations. And the notes: facts
-that need no action, such as a BACKLOG.md or a DEFERRED.md still in the
-old form, or item documents at their earlier place. A note is not a
+that need no action by this command, such as a BACKLOG.md or a DEFERRED.md
+still in the old form, or item documents at their earlier place; and a
+sprint whose docs lie flat in the docs directory, one note for the sprint,
+which names references/layout-conversion.md, the procedure that moves
+them, on the user's word. A note is not a
 violation and has no effect on the exit code.
 
 Settings. The process group is read here, and no other group: process.docs_dir,
@@ -198,12 +210,13 @@ AGENTS_FILE = "AGENTS.md"
 INDEX_START = "<!-- project-memory:index:start -->"
 INDEX_END = "<!-- project-memory:index:end -->"
 
-PLAN_NAME = re.compile(r"^SPRINT[0-9]{2,}-PLAN-.+\.md$")
-TASKS_NAME = re.compile(r"^SPRINT[0-9]{2,}-TASKS-.+\.md$")
-STATE_NAME = re.compile(r"^SPRINT[0-9]{2,}-STATE-.+\.md$")
 HOTFIX_STATE_NAME = re.compile(r"^HOTFIX-STATE-.+\.md$")
 # A sprint's own doc in the sprint docs directory: its number and its kind.
 SPRINT_DOC_NAME = re.compile(r"^SPRINT([0-9]{2,})-(THOUGHTS|PRD|PLAN|TASKS|STATE)-.+\.md$")
+# A sprint's directory in the sprint docs directory: its number and its slug.
+SPRINT_DIRECTORY_NAME = re.compile(r"^SPRINT([0-9]{2,})-(.+)$")
+# The same in a link's target, where case does not tell a directory from another.
+LINKED_SPRINT_DIRECTORY = re.compile(SPRINT_DIRECTORY_NAME.pattern, re.IGNORECASE)
 # The last part of a link's target: a doc of a sprint, or of an epic.
 LINKED_SPRINT_DOC = re.compile(r"^SPRINT([0-9]{2,})-.+\.md$", re.IGNORECASE)
 LINKED_EPIC_DOC = re.compile(r"^EPIC([0-9]{2,})-.+\.md$", re.IGNORECASE)
@@ -237,7 +250,6 @@ HARD_MARK = "> Tag: hard"
 # A TASKS line up to the end of its bold step ID; a skipped line has `~~` first.
 TASKS_ID = re.compile(r"^- \[[ ~x]\] (?:~~)?\*\*(P[0-9]+\.[0-9]+)\*\*")
 TASKS_HARD = re.compile(r" \*\*\[hard\]\*\*(?= |$)")
-TASKS_PAIR = re.compile(r"^(SPRINT[0-9]{2,})-TASKS-(.+\.md)$")
 
 B_POINTER = re.compile(r"^Latest assigned: B([1-9][0-9]*)$")
 B_ITEM = re.compile(r"^- \*\*B([1-9][0-9]*)\*\* (?:\*\*\[(?:HIGH|MED|LOW)\]\*\* )?(\S.*)$")
@@ -736,32 +748,72 @@ def _link_fault(target: str, sprint: int | None, base: tuple[str, ...] | None = 
     name = PATH_PARTS.split(path)[-1]
     fix = f"name it instead: `{name}`"
     other = LINKED_SPRINT_DOC.match(name)
-    if other and sprint is None:
-        return ("link-other-sprint",
-                f"a link to {target}, a doc of sprint {other.group(1)}: a file that is not archived with that sprint "
-                f"names its docs and never links them, as the link breaks when the sprint is archived; {fix}")
-    if LINKED_EPIC_DOC.match(name) and sprint is None:
-        return ("link-epic-doc",
-                f"a link to {target}, an epic doc: a file that is not archived with the epic names its docs and "
-                f"never links them, as the link breaks when the epic is archived; {fix}")
-    if sprint is None:
-        return None  # a shared file's other links, its item links among them
-    own = SPRINT_DOC_NAME.match(name)
-    if own and int(own.group(1)) == sprint and len(parts) == 1:
-        return None  # the sprint's own set, which sits in one folder and moves as one
-    why = (f"a link to {target}, outside the sprint's set: a sprint doc links only within its own set, and this "
-           "link breaks when the sprint is archived; ")
-    if own and int(own.group(1)) == sprint:
-        return "link-outside-set", why + f"link it by its bare file name, as the set sits in one folder: `{name}`"
-    if other and int(other.group(1)) != sprint:
-        return ("link-other-sprint",
-                f"a link to {target}, a doc of sprint {other.group(1)}: a sprint doc links only within its own set, "
-                f"and this link breaks when either sprint is archived; {fix}")
-    if LINKED_EPIC_DOC.match(name):
-        return ("link-epic-doc",
-                f"a link to {target}, an epic doc: a sprint doc links only within its own set, and this link breaks "
-                f"when the sprint or the epic is archived; {fix}")
+    epic = LINKED_EPIC_DOC.match(name)
+    absolute = path.startswith(("/", "\\")) or WINDOWS_DRIVE.match(path) is not None
+    # One path part, no folder, nothing above: a file of the linking doc's own directory.
+    # A last part in the form of a sprint's directory name, with no dot, is a directory, with or without
+    # its slash: a file of that form beside the doc is not told from it.
+    directory_last = bool(parts) and name != "" and "." not in name and LINKED_SPRINT_DIRECTORY.match(name) is not None
+    within = (len(parts) == 1 and parts[0] != ".." and not absolute and not path.endswith(("/", "\\"))
+              and not directory_last)
+    folders = parts if not name or directory_last else parts[:-1]  # a trailing slash names a folder last
+    in_sprint = [int(m.group(1)) for m in map(LINKED_SPRINT_DIRECTORY.match, folders) if m]
     rooted = _from_root(base, path)
+    fix_path = name.casefold().endswith(".md") and name.casefold() not in AMBIGUOUS_NAMES
+    if sprint is None:
+        if other or in_sprint:
+            number = other.group(1) if other else f"{in_sprint[0]:02d}"
+            return ("link-other-sprint",
+                    f"a link to {target}, " + (f"a doc of sprint {number}" if other else
+                                               f"into the directory of sprint {number}")
+                    + ": a file that is not archived with that sprint names its docs and never links them, as the "
+                    "link breaks when the sprint is archived; "
+                    + (fix if fix_path else "write the path in backticks instead, from the project root"
+                       + (f": `{rooted}`" if rooted is not None else "")))
+        if epic:
+            return ("link-epic-doc",
+                    f"a link to {target}, an epic doc: a file that is not archived with the epic names its docs and "
+                    f"never links them, as the link breaks when the epic is archived; {fix}")
+        return None  # a shared file's other links, its item links among them
+    foreign = [number for number in in_sprint if number != sprint]
+    if within:
+        if other and int(other.group(1)) != sprint:
+            return ("link-other-sprint",
+                    f"a link to {target}, a doc of sprint {other.group(1)}: a sprint doc links only within its own "
+                    f"directory, and this link breaks when either sprint is archived; {fix}")
+        if epic:
+            return ("link-epic-doc",
+                    f"a link to {target}, an epic doc: a sprint doc links only within its own directory, and this "
+                    f"link breaks when the sprint or the epic is archived; {fix}")
+        return None  # the sprint's own directory, which moves as one
+    inside = not absolute and ".." not in parts  # stays in the directory, through a folder or as the directory itself
+    # The own directory's file, reached back through the directory's own name: ../SPRINT01-sample/notes.md.
+    back = (not inside and bool(name) and not directory_last and len(parts) >= 2
+            and (m := LINKED_SPRINT_DIRECTORY.match(parts[-2])) is not None and int(m.group(1)) == sprint)
+    if inside:
+        why = (f"a link to {target}, " + ("through a folder" if parts else "to the directory itself")
+               + ": a sprint doc links a file of its own directory by its bare file name only; ")
+    elif back:
+        why = (f"a link to {target}, through the directory's own name: a sprint doc links a file of its own "
+               "directory by its bare file name only; ")
+    else:
+        why = (f"a link to {target}, outside the sprint's directory: a sprint doc links only within its own "
+               "directory, and this link breaks when the sprint is archived; ")
+    own = SPRINT_DOC_NAME.match(name)
+    if foreign or other and int(other.group(1)) != sprint:
+        number = other.group(1) if other and int(other.group(1)) != sprint else f"{foreign[0]:02d}"
+        return ("link-other-sprint",
+                f"a link to {target}, " + (f"a doc of sprint {number}" if other and int(other.group(1)) != sprint
+                                           else f"into the directory of sprint {number}")
+                + f": a sprint doc links only within its own directory, and this link breaks when either sprint is "
+                  "archived; " + (fix if fix_path else "write the path in backticks instead, from the project root"
+                                  + (f": `{rooted}`" if rooted is not None else "")))
+    if epic:
+        return ("link-epic-doc",
+                f"a link to {target}, an epic doc: a sprint doc links only within its own directory, and this link "
+                f"breaks when the sprint or the epic is archived; {fix}")
+    if back or own and int(own.group(1)) == sprint:
+        return "link-outside-set", why + f"link it by its bare file name, as the directory holds it: `{name}`"
     if name.casefold() in AMBIGUOUS_NAMES:
         return "link-outside-set", why + "name it by its path from the project root" + (
             f": `{rooted}`" if rooted is not None else "")
@@ -772,7 +824,7 @@ def _link_fault(target: str, sprint: int | None, base: tuple[str, ...] | None = 
 
 
 def check_links(lines: list[str], sprint: int | None, add, base: tuple[str, ...] | None = None) -> None:
-    """Report each link that leads out of the set of a doc of sprint
+    """Report each link that leads out of the directory of a doc of sprint
     ``sprint``, or, for a shared file (``sprint`` None), each link to a
     sprint or epic doc. A fenced code block and a code span hold no link; a
     target is reported once on its line."""
@@ -1509,7 +1561,17 @@ def sprint_workspaces(project: Path, docs: Path, adder, note) -> tuple[str | Non
                 entry["docs_state"] = "unreadable"
                 continue
             entry["docs_state"] = "read"
-            entry["found"] = [kind for name, kind in own.items() if name in listed]
+            directory = there / f"SPRINT{number}-{slug}"
+            flat = sum(1 for name in own if name in listed)
+            if _is_dir(directory):
+                if _same(there, docs):
+                    try:
+                        inner = {item.name for item in directory.iterdir()}
+                    except (OSError, ValueError):
+                        inner = set()
+                    entry["found"] = [kind for name, kind in own.items() if name in inner]
+                else:
+                    entry["found"] = check_sprint_directory(directory, str(directory), adder, mapped.parts, there, True)
             if _same(there, docs):
                 # The docs directory itself, checked above: in place, or named with --docs.
                 if place["where"] == IN_PLACE:
@@ -1517,28 +1579,68 @@ def sprint_workspaces(project: Path, docs: Path, adder, note) -> tuple[str | Non
                          f"the project root has {branch} checked out: the backlog, the deferred items and the "
                          "index were read from that branch's copies, which may be stale; they are current on the "
                          "default branch")
-                continue
-            plan = None
-            for name, kind in own.items():
-                if name not in listed:
-                    continue
-                file = str(there / name)
-                lines, fault = read_lines(there / name, there)
-                if fault is not None:
-                    adder(file)(None, *fault)
-                    continue
-                if kind == "PLAN":
-                    check_plan(lines, adder(file))
-                    plan = plan_steps(lines)
-                elif kind == "TASKS":
-                    check_tasks(lines, adder(file), plan)
-                elif kind == "STATE":
-                    check_state(lines, adder(file))
-                check_links(lines, int(number), adder(file), mapped.parts)
+            elif flat:
+                note(str(directory), "sprint-docs-flat", _flat_message(flat))
     return str(common), entries
 
 
 # --- The report ---------------------------------------------------------------
+
+def _flat_message(count: int) -> str:
+    """The note for a sprint whose docs lie flat in the sprint docs directory."""
+    return (f"{count} sprint doc{'s' if count > 1 else ''} of this sprint lie{'' if count > 1 else 's'} flat in the "
+            f"sprint docs directory, where {'they were' if count > 1 else 'it was'} not checked; the sprint's docs belong in this directory, "
+            "and references/layout-conversion.md in this skill's directory moves them, on the user's word")
+
+
+def check_sprint_directory(directory: Path, label: str, adder, base: tuple[str, ...] | None,
+                           inside: Path | None = None, full: bool = False) -> list[str]:
+    """Check the docs of the sprint's directory ``directory`` (named
+    ``SPRINT<NN>-<slug>``): exactly ``SPRINT<NN>-<KIND>-<slug>.md`` for the
+    five kinds, with the directory's own number and slug, each as a flat one
+    is checked: the PLAN and TASKS limits, the TASKS against the PLAN of the
+    same directory, STATE's size and the links. Every other file or folder in
+    it is ignored. ``label`` is the directory's name in a violation's
+    ``file``, to which ``/`` and the doc's name are added, or, with ``full``,
+    the doc's own path as the system writes it; ``adder`` is
+    ``build_report``'s and takes that file; ``base`` is the parts of the
+    directory that holds ``directory`` below the project root, or None;
+    ``inside`` is the directory ``directory`` must really be in (default: its
+    own). Nothing is read through a link that leads out. Returns the kinds
+    of the sprint's docs found there."""
+    match = SPRINT_DIRECTORY_NAME.match(directory.name)
+    number, slug = match.groups()
+    try:
+        real = directory.resolve(strict=True)
+        if not real.is_relative_to((inside or directory.parent).resolve(strict=True)):
+            adder(label)(None, "link-outside", "a link that leads out of its directory; it was not read")
+            return []
+        listed = {entry.name for entry in real.iterdir()}
+    except (OSError, RuntimeError, ValueError) as exc:
+        adder(label)(None, "unreadable", f"cannot be read: {_reason(exc)}")
+        return []
+    kinds = []
+    plan = None
+    for kind in SPRINT_KINDS:
+        name = f"SPRINT{number}-{kind}-{slug}.md"
+        if name not in listed:
+            continue
+        kinds.append(kind)
+        file = str(directory / name) if full else f"{label}/{name}"
+        lines, fault = read_lines(directory / name, directory)
+        if fault is not None:
+            adder(file)(None, *fault)
+            continue
+        if kind == "PLAN":
+            check_plan(lines, adder(file))
+            plan = plan_steps(lines)
+        elif kind == "TASKS":
+            check_tasks(lines, adder(file), plan)
+        elif kind == "STATE":
+            check_state(lines, adder(file))
+        check_links(lines, int(number), adder(file), None if base is None else base + (directory.name,))
+    return kinds
+
 
 def build_report(project: Path, docs: Path, docs_from: str, settings: dict, today: datetime.date) -> dict:
     try:
@@ -1594,8 +1696,6 @@ def build_report(project: Path, docs: Path, docs_from: str, settings: dict, toda
         lines = lines_of(name, docs)
         if lines is not None:
             check_links(lines, None, adder(name))
-    # A PLAN's name sorts before the name of the TASKS of the same sprint.
-    plans: dict[str, dict] = {}
     base = _below(docs, project)
     hotfix_states = [name for name in names if HOTFIX_STATE_NAME.match(name)]
     for name in hotfix_states:
@@ -1603,20 +1703,16 @@ def build_report(project: Path, docs: Path, docs_from: str, settings: dict, toda
         if lines is not None:
             check_state(lines, adder(name))
     for name in names:
+        if SPRINT_DIRECTORY_NAME.match(name) and _is_dir(docs / name):
+            check_sprint_directory(docs / name, name, adder, base, docs)
+    flat: dict[str, int] = {}
+    for name in names:
         own = SPRINT_DOC_NAME.match(name)
-        if own is None:
-            continue
-        lines = lines_of(name, docs)
-        if lines is None:
-            continue
-        if PLAN_NAME.match(name):
-            check_plan(lines, adder(name))
-            plans[name] = plan_steps(lines)
-        elif TASKS_NAME.match(name):
-            check_tasks(lines, adder(name), plans.get(TASKS_PAIR.sub(r"\1-PLAN-\2", name)))
-        elif STATE_NAME.match(name):
-            check_state(lines, adder(name))
-        check_links(lines, int(own.group(1)), adder(name), base)
+        if own is not None:
+            directory = f"SPRINT{own.group(1)}-{name.split('-', 2)[2][:-3]}"
+            flat[directory] = flat.get(directory, 0) + 1
+    for directory, count in flat.items():
+        adder(directory, notes)(None, "sprint-docs-flat", _flat_message(count))
     if _present(project / AGENTS_FILE):
         lines = lines_of(AGENTS_FILE, project)
         if lines is not None:
@@ -1631,8 +1727,13 @@ def build_report(project: Path, docs: Path, docs_from: str, settings: dict, toda
     for entry in workspaces or ():
         if entry["docs_state"] == "read" and not _same(Path(entry["docs"]), docs):
             number, slug = SPRINT_BRANCH.match(entry["branch"]).groups()
-            checked.update(f"SPRINT{number}-{kind}-{slug}.md" for kind in entry["found"])
+            checked.update(f"SPRINT{number}-{slug}/SPRINT{number}-{kind}-{slug}.md" for kind in entry["found"])
     violations[:] = [violation for violation in violations if violation["file"] not in checked]
+    # A sprint gets one note: the worktree's, when it has one, in place of the docs directory's.
+    worktree_notes = {Path(item["file"]).name for item in notes
+                      if item["rule"] == "sprint-docs-flat" and item["file"] != Path(item["file"]).name}
+    notes[:] = [item for item in notes if item["rule"] != "sprint-docs-flat"
+                or item["file"] != Path(item["file"]).name or item["file"] not in worktree_notes]
 
     # In the order the files were checked, and by line within a file.
     files = list(dict.fromkeys(violation["file"] for violation in violations))

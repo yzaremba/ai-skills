@@ -36,17 +36,17 @@ python scripts/settings.py process --project <project root>
 `scripts/settings.py` is in this skill's directory; run it by its path, with the Python the session has. The project is only the directory named with `--project`, never the working directory. The same run gives `process.questions`, `process.recommend` and `process.density` (see "Questions to the user" below).
 
 - **The project root is the main working tree of the project's repository**, never a sprint's or a group member's worktree: the first entry of `git worktree list`. Name it with `--project` from wherever the session works. The project's own settings files are there and may be absent from a worktree, and `process.docs_dir` resolves against it.
-- **In a sprint's worktree** the sprint's own docs are at that same path inside the worktree, when the directory is inside the repository. A directory outside the repository is one place, the same from every worktree.
+- **In a sprint's worktree** the sprint's own directory is at that same path inside the worktree, when the sprint docs directory is inside the repository. A directory outside the repository is one place, the same from every worktree.
 - **If the script exits with an error, stop and report it**: a settings file is wrong, and the defaults would hide that. The defaults (`docs`, `all-together`, `true`, `brief`) are used only when no Python 3.11 or later can start the script; say so then.
 
-File names below are written without a directory. Each is in the sprint docs directory, and `DONE/` is the archive directory inside it.
+File names below are written without a directory. A sprint's docs are in its directory in the sprint docs directory (see "A sprint's directory" below), and `DONE/` is the archive directory inside the sprint docs directory.
 
 ## Sprint numbering (`SPRINT-INDEX.md`)
 
 - **`SPRINT-INDEX.md` is the preferred source** for which two-digit sprint number `NN` to use next. Read it before creating a new sprint set.
 - **The index is a pointer, not a historical log.** It carries exactly one fact — the latest assigned `NN` — plus the update rules. Assigning a new number **overwrites that value**; it never appends. Do **not** add per-sprint descriptions, slugs, scope summaries, "what `NN` was" history, or a derived "next sprint = `NN+1`" field (a second copy of the same fact drifts from the first). Filenames already map `NN` → slug, each sprint's own docs carry its scope, `DONE/README.md` lists completed work, and `git log` carries the chronology — an index entry is a fourth copy that outlives and contradicts all three.
 - This is a **recurring drift**: sessions keep appending a line about the sprint they just opened. If you find accumulated history here, **delete it in the same change** as whatever else you are doing to the file — do not preserve it "for context" and do not migrate it elsewhere; it is already recorded.
-- If the index is missing, outdated, or contradicts filenames, **reconcile**: set **Latest assigned sprint `NN`** to the maximum `NN` appearing in any `SPRINTNN-*` file in the sprint docs directory and its `DONE/`, then use `NN + 1` (two digits) for a **brand-new** sprint. After creating the first file of a new sprint, update the index.
+- If the index is missing, outdated, or contradicts filenames, **reconcile**: set **Latest assigned sprint `NN`** to the maximum `NN` appearing in any `SPRINTNN-*` file or directory name in the sprint docs directory and its `DONE/`, then use `NN + 1` (two digits) for a **brand-new** sprint. After creating the first file of a new sprint, update the index.
 - If the index is absent, create it when starting or tidying sprint docs.
 - **The whole file is this**, with the number in place of `07`. An index that holds the same one fact in another layout, such as a table, is left in its layout: only the number is overwritten.
 
@@ -62,34 +62,42 @@ Latest assigned sprint `NN`: `07`
 
 All related files for one sprint feature use this pattern:
 
-`SPRINTXX-<TYPE>-<Description>.md`, in the sprint docs directory
+`SPRINTXX-<TYPE>-<Description>.md`, in the sprint's directory, `SPRINTXX-<Description>/`
 
-- **SPRINTXX** — two-digit sprint number (`01`, `02`, …). Take `NN` from **SPRINT-INDEX** (see above); only fall back to scanning the sprint docs directory and its `DONE/` if needed.
+- **SPRINTXX** — two-digit sprint number (`01`, `02`, …). Take `NN` from **SPRINT-INDEX** (see above); only fall back to scanning the sprint docs directory and its `DONE/` for `SPRINTXX-*` names if needed.
 - **TYPE** — one of: `THOUGHTS`, `PRD`, `PLAN`, `TASKS`, `STATE` (uppercase as shown). `STATE` exists only while the sprint is being implemented; its content and rules are in [state.md](state.md).
-- **Description** — short kebab-case slug; **use the same slug** for every file in the set so they group together (e.g. `mobile-layout`). It should match the **Slug** line in THOUGHTS (normalize casing to kebab-case). Prefer **domain-qualified** slugs over generic ones (`mobile-layout`, not bare `layout`) so they stay distinct across the flat sprint docs directory — not enforced globally, but it avoids ambiguous `*-<slug>.md` families. For sprints that belong to an epic, the slug must be unique **within that epic's ROADMAP** (see the `epic-implementation` skill).
+- **Description** — short kebab-case slug; **use the same slug** for every file in the set so they group together (e.g. `mobile-layout`). It should match the **Slug** line in THOUGHTS (normalize casing to kebab-case). Prefer **domain-qualified** slugs over generic ones (`mobile-layout`, not bare `layout`) so they stay distinct across the sprint docs directory — not enforced globally, but it avoids ambiguous `*-<slug>.md` families. For sprints that belong to an epic, the slug must be unique **within that epic's ROADMAP** (see the `epic-implementation` skill).
 
-Examples, with the default directory: `docs/SPRINT01-THOUGHTS-mobile-layout.md`, `docs/SPRINT01-PRD-mobile-layout.md`.
+Examples, with the default directory: `docs/SPRINT01-mobile-layout/SPRINT01-THOUGHTS-mobile-layout.md`, `docs/SPRINT01-mobile-layout/SPRINT01-PRD-mobile-layout.md`.
 
 Legacy files matching `PRD-*.md` without a sprint prefix may still exist; prefer the sprint pattern for new work.
 
+## A sprint's directory
+
+Each sprint has one directory, `SPRINTNN-<slug>/`, in the sprint docs directory. It holds the sprint's THOUGHTS, PRD, PLAN, TASKS and STATE under their full names, as in `SPRINT07-mobile-layout/SPRINT07-PRD-mobile-layout.md`. The start commit makes it, with the THOUGHTS file in it.
+
+- **Any other file may be put there** and is archived with the directory. None is made by default: a role writes one only when a PLAN step or the user asks. No sub-folder and no file name is set aside. The check command checks the five docs and ignores the rest.
+- **What sprints share stays at the root of the sprint docs directory**: `SPRINT-INDEX.md`, `EPIC-INDEX.md`, `BACKLOG.md` with `BACKLOG/`, `DEFERRED.md`, `DEFERRED-context.md`, and `DONE/` with its README. A hotfix's STATE has no sprint and stays there too.
+- This holds for every sprint started from this text, in any project.
+
 ## Links and names
 
-Files carry the names of artifacts, not paths to them. A sprint's own docs sit together and move together: the close moves the set into `DONE/` as one, so a link between two of them survives that move. Any other relative link breaks when either side moves. **A file that is not archived together with its target names it and never links it.**
+Files carry the names of artifacts, not paths to them. A sprint's own docs sit together in its directory and move together: the close moves the directory into `DONE/` as one, so a link between two of them survives that move. Any other relative link breaks when either side moves. **A file that is not archived together with its target names it and never links it.**
 
-- **A sprint doc links only within its own set**: the THOUGHTS, PRD, PLAN, TASKS and STATE of the same sprint, by bare file name, as in `[PRD](SPRINT07-PRD-mobile-layout.md)`.
+- **A sprint doc links only within its own directory**: the THOUGHTS, PRD, PLAN, TASKS and STATE of the same sprint, and any extra document in the directory, by bare file name, as in `[PRD](SPRINT07-PRD-mobile-layout.md)`.
 - **Any other doc is named, never linked**: by its file name in backticks, as in `` `SPRINT83-PLAN-macro-rates-ingest.md` ``. That holds for another sprint's doc, active or archived; an epic doc; a backlog item document, which is deleted when its item is plucked; the shared files (`BACKLOG.md`, `DEFERRED.md`, `SPRINT-INDEX.md`, `DONE/README.md`); and the project's other docs, in the sprint docs directory or outside it. A name survives the archive and is found by searching; a path does not. A name that says nothing on its own, `README.md` or `index.md`, is given with its path from the project root, as in `` `docs/DONE/README.md` ``.
-- **Anything else outside the set, such as code, data or an image, is a path in backticks** from the project root, as in `` `src/ingest/sharadar.py` ``, never a link.
+- **Anything else outside the directory, such as code, data or an image, is a path in backticks** from the project root, as in `` `src/ingest/sharadar.py` ``, never a link.
 - **Files that are never archived with a sprint name its docs too**: `BACKLOG.md` item text, the item documents in `BACKLOG/`, `DEFERRED.md`, `DEFERRED-context.md` and the lessons of the project memory name a sprint's or an epic's doc and do not link it.
 - **Closing a sprint updates no link in another doc.** A doc that names an archived doc stays right as it is.
-- **The exceptions are shared files, which keep their links**: the epic roadmap's Docs column, which the close points into `DONE/` ([completion.md](completion.md)); the rows of `DONE/README.md`, in the same folder as the archived files; the item links of `BACKLOG.md`, into `BACKLOG/`, which is never archived; and the indexes, where they link.
+- **The exceptions are shared files, which keep their links**: the epic roadmap's Docs column, which the close points into `DONE/` ([completion.md](completion.md)); the rows of `DONE/README.md`, which link into the archived directories; the item links of `BACKLOG.md`, into `BACKLOG/`, which is never archived; and the indexes, where they link.
 - A URL and an anchor in the same file are not relative links, and stay links.
 
 The check command reports these links in an active sprint's THOUGHTS, PRD, PLAN, TASKS or STATE, in the sprint docs directory and in the sprint's worktree:
 - a link to a doc of another sprint (`link-other-sprint`);
 - a link to an epic doc (`link-epic-doc`);
-- any other relative link out of the set (`link-outside-set`).
+- any other relative link out of the directory (`link-outside-set`).
 
-Each comes with the name or the path to write in its place. In `BACKLOG.md`, the item documents and `DEFERRED-context.md` it reports links to sprint and epic docs; the item links of `BACKLOG.md` stay. It leaves out the archive: a doc in `DONE/` is not rewritten.
+Each comes with the name or the path to write in its place. In `BACKLOG.md`, the item documents and `DEFERRED-context.md` it reports links to sprint and epic docs and links into any sprint's directory; the item links of `BACKLOG.md` stay. It leaves out the archive: a doc in `DONE/` is not rewritten.
 
 **Whoever next works on a sprint fixes the check's violations in that sprint's docs**, in the sprint's workspace (its worktree or branch) and never in the default branch's copy, each doc by its owner: the Product Manager for THOUGHTS and PRD, the build lead for PLAN, TASKS and STATE. That holds for a sprint still in design, with only THOUGHTS or a PRD, as for one being built ([stage-3-implementation.md](stage-3-implementation.md), "Picking up a sprint in progress").
 
@@ -97,10 +105,11 @@ Each comes with the name or the path to write in its place. In `BACKLOG.md`, the
 
 | Doc | Written on | Commit |
 |-----|------------|--------|
-| The start of a sprint: its first THOUGHTS file and the index bump, with the other changes that belong to starting it: the plucked backlog items, the deleted item documents of those items and, for a sprint of an epic, its roadmap row | The default branch | One local commit, which starting the sprint authorizes |
+| The start of a sprint: its directory with the first THOUGHTS file in it, and the index bump, with the other changes that belong to starting it: the plucked backlog items, the deleted item documents of those items and, for a sprint of an epic, its roadmap row | The default branch | One local commit, which starting the sprint authorizes |
 | Everything later for that sprint: later THOUGHTS edits, more brainstorming included, then PRD, PLAN, TASKS, STATE | The sprint's worktree, or the sprint's branch when it works in place | Each a separate decision of the user; during implementation the commit cadence is that decision, and at the close the word to close |
 | Files shared between sprints: the backlog (`BACKLOG.md`) with its item documents (`BACKLOG/B<n>-<slug>.md`), the deferred file (`DEFERRED.md`) with the context file its conversion makes (`DEFERRED-context.md`), the epic roadmap, the archive index (`DONE/README.md`), the sprint index | The default branch only, at any time, also while a sprint is active | Each a separate decision of the user |
 
+- An extra file in the sprint's directory is one of the sprint's own docs: written in the sprint's workspace, committed with the others, and moved by the archive change.
 - **Starting a sprint authorizes exactly that one local commit.** It holds the changes in the table's first row and nothing else: commit only those files, by name. It is made in the working tree that has the default branch checked out; if none has, ask the user. Pushing it, and every later commit, stay separate decisions.
 - **The sprint's worktree or branch is made right after the start commit**, as "The sprint's workspace" below says, and all further work on the sprint's own docs happens there. A session picking the sprint up finds it with `git worktree list` and `git branch --list 'sprint/*'`, or in the check command's report ([deferred.md](deferred.md)), which names each sprint branch, where it is checked out and which of its docs are there.
 - **A shared file is never changed in a sprint worktree.** The copy there is a stale one. Make the change in the working tree that has the default branch checked out; if none has, ask the user.

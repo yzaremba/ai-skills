@@ -19,9 +19,9 @@ The sprint delivers the user's stated outcome and nothing beyond it: "The outcom
 ## Read before you act
 
 - **Before acting in a stage, read that stage's file** from the table below, in full. This file is only the map: the rules are in the stage files, and they are worded to stop mistakes that keep recurring. Do not act on a stage from memory of an earlier read in another session.
-- **Before creating, renaming or editing any sprint doc, read [references/conventions.md](references/conventions.md).** It holds the sprint docs directory, sprint numbering and the index, file naming, which docs are linked and which only named, where each doc is written, the task lifecycle, TASKS-line discipline, the format limits, "Last updated" hygiene, that no doc records an approval, and how questions are put to the user. They apply in every stage.
+- **Before creating, renaming or editing any sprint doc, read [references/conventions.md](references/conventions.md).** It holds the sprint docs directory, a sprint's directory and what it holds, sprint numbering and the index, file naming, which docs are linked and which only named, where each doc is written, the task lifecycle, TASKS-line discipline, the format limits, "Last updated" hygiene, that no doc records an approval, and how questions are put to the user. They apply in every stage.
 - When a gate opens, read the next stage's file before doing anything in it.
-- **Picking up a sprint that is being implemented, read its STATE file first** (`SPRINTNN-STATE-slug.md`), then compare it with git as [references/state.md](references/state.md) says. A mismatch goes to the user; it is never resolved silently.
+- **Picking up a sprint that is being implemented, read its STATE file first** (`SPRINTNN-STATE-slug.md`, in the sprint's directory), then compare it with git as [references/state.md](references/state.md) says. A mismatch goes to the user; it is never resolved silently.
 
 ## Stages and their files
 
@@ -30,6 +30,7 @@ All files are in `references/` in this skill's directory.
 | Stage | Read | When |
 |-------|------|------|
 | All stages | [conventions.md](references/conventions.md) | Before creating, renaming or editing any sprint doc |
+| A project's layout | [layout-conversion.md](references/layout-conversion.md) | The check command reports a sprint's docs lying flat, or the user asks to move a project to directories |
 | 0. Backlog | [stage-0-backlog.md](references/stage-0-backlog.md) | An idea, bug or wish is captured outside a sprint; `BACKLOG.md` is read or edited; a sprint is about to start |
 | 0. Backlog | [backlog-conversion.md](references/backlog-conversion.md) | The user agrees to convert a `BACKLOG.md` in the old form, or to move item documents out of their earlier place |
 | 1. THOUGHTS | [stage-1-thoughts.md](references/stage-1-thoughts.md) | Starting or brainstorming a sprint |
