@@ -15,8 +15,8 @@ A role gives one definition, or two when it has ``[profile.hard]``: the
 second is named ``<name>-hard`` and has a tier and an effort of its own.
 ``high_stakes_tier`` belongs to ``[profile]`` only. ``roles/README.md`` gives
 ``[profile.hard]`` a tier and an effort and nothing else, and the framework
-document raises only the Product Manager and the Architect for high-stakes
-work, so the hard definition has no high-stakes tier and does not take the
+document names a high-stakes tier only for the Product Manager and the
+Architect, so the hard definition has no high-stakes tier and does not take the
 one of ``[profile]``. ``cache`` belongs to ``[profile]`` only in the same
 way: it is for a role that waits between its turns, and the hard definition
 is a Coder's, which does not.

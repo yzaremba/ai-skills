@@ -500,19 +500,19 @@ What works in a project that keeps no sprint docs:
 
 What does not: everything before the code. An idea or a feature goes to the Product
 Manager, which writes THOUGHTS and a PRD; a plan is the Architect's PLAN and TASKS, once
-the PRD has passed its gate; the reviewers review those documents. The Manager writes no
-file, and does not do work whose role is not installed. The settings change how the
-process runs, not what it is: where its docs live (`process.docs_dir`), how questions are
-put (`process.questions`, `process.recommend` with its `"accept"` value,
+the PRD has passed its gate; the reviewers review those documents. The Manager authors no
+gated document, and does not do work whose role is not installed. The settings change how
+the process runs, not what it is: where its docs live (`process.docs_dir`), how questions
+are put (`process.questions`, `process.recommend` with its `"accept"` value,
 `process.density`), each role's tier and effort (`[roles.<id>]`, `roles.high_stakes`), how
 many Coders work at once (`roles.max_parallel_coders`), whether a project's sessions start
-as the Manager, and where lessons go (`memory.dir`). Fitting the roles to another
-workflow is a fork: a process skill of your own (one `references/stage-*.md` makes a
-skill a process skill, and then every
-`.md` file directly in its `references/` but `conventions.md`, `claude-code.md` and
-`codex.md` is a stage file that `validate.py` requires a row for); rows in
-`roles/bindings.toml` that give each stage file to a role; and the role texts, the Manager's routing table among them, rewritten where they
-name this process's documents and skills. Then `validate.py` and `setup.py`.
+as the Manager, and where lessons go (`memory.dir`). Fitting the roles to another workflow
+is a fork: a process skill of your own (one `references/stage-*.md` makes a skill a process
+skill, and then every `.md` file directly in its `references/` but `conventions.md`,
+`claude-code.md` and `codex.md` is a stage file that `validate.py` requires a row for); rows
+in `roles/bindings.toml` that give each stage file to a role; and the role texts, the
+Manager's routing table among them, rewritten where they name this process's documents and
+skills. Then `validate.py` and `setup.py`.
 
 **Project memory.** The `project-memory` skill keeps a project's lessons: one line each
 in a marked block of the project's `AGENTS.md`, one file each under `memory.dir`
@@ -853,11 +853,12 @@ and each skill's `SKILL.md`.
   follow-up re-writes its context: set `promptCacheTtl` to `1h`, or expect the re-write.
   The dispatched agents' side is under "Prompt cache" in `providers/claude-code/actions.md`.
 
-- **When does a review run on the frontier tier (Fable)?** Only when you choose it:
-  `[roles.<id>] tier = "frontier"` in `~/.agents/workflow.toml` or the project's
-  `.agents/workflow.toml`, then `setup.py`. No brief names a model. Not the default because
-  the frontier quota runs out before the normal limits (the user's experience, 2026-10-20),
-  and the reviewers' default has been deep at high effort since sprint 02.
+- **Which roles run on the frontier tier (Fable)?** By default the Manager, the Product
+  Manager, the Architect and the three reviewers. To lower one, set
+  `[roles.<id>] tier = "deep"` in `~/.agents/workflow.toml` or the project's
+  `.agents/workflow.toml`, then `setup.py`. No brief names a model. The frontier quota
+  runs out before the normal limits (the user's experience, 2026-10-20), which is the
+  reason to lower a role.
 
 - **The Manager now writes files. What can it still not do?** It does what needs no
   separate judgement: deferred items, a backlog line, the sprint index, the archive

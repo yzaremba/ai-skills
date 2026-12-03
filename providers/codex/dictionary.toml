@@ -57,9 +57,9 @@ note = "Read with a debug command that Codex marks experimental; it can change w
 
 # Standard is `gpt-6.1-terra`, half the price of `gpt-6.1-sol` in API prices and
 # plan credits (both read 2026-11-02, not read again on 2026-11-30). Deep stays on
-# `gpt-6.1-sol`, for the hard steps and the reviewers. Frontier is `gpt-6.2-astra`
-# since 2026-11-30. The catalog also offers `gpt-6.2-sol` and `gpt-6-sol`, which a
-# settings file can map to either tier.
+# `gpt-6.1-sol`, for the hard steps and the Implementation Manager. Frontier is
+# `gpt-6.2-astra` since 2026-11-30. The catalog also offers `gpt-6.2-sol` and
+# `gpt-6-sol`, which a settings file can map to either tier.
 [tiers]
 fast = "gpt-6-luna"
 standard = "gpt-6.1-terra"

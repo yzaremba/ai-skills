@@ -5,7 +5,7 @@ includes = ["gates.md", "hand-back-reading.md", "brief-writing.md", "questions.m
 actions = ["session", "dispatch", "dialogue", "commands", "files", "commit"]
 
 [profile]
-tier = "deep"
+tier = "frontier"
 effort = "medium"
 
 [limits]

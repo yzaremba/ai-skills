@@ -1,7 +1,7 @@
 # Agent roles framework for the sprint and epic workflows
 
 **Status:** Agreed and built: the framework, the build mechanics and the settings model are decided, and sprint 01 shipped them as the roles under [`roles/`](../roles/README.md) and the setup tool; the items under [Not yet exercised](#not-yet-exercised) remain to be tried in practice.
-**Last updated:** 2026-10-20 — sprint 02: the Manager is hands-on on Deep/Medium with a can't-list, writes a close's deferred items, archive change and approved lessons; the one-hour rule for a waiting Implementation Manager; the reviewers run Deep/High, with the frontier tier by setting only; the five-minute rule, the step size and the reading rules. Before that, 2026-10-16 — the Manager runs a mechanical step itself, the Codex entry point adds `--no-daemon`, and the 5,000-token limit on a loaded role's skill applies on Claude Code only (decision of 2026-10-16: Codex documents no such cut, and there the size is reported). Before that, 2026-10-15: brought in line with what sprint 01 built: decision U (the Manager relays, gates pass where the user speaks, one word closes a sprint), the install model, and each provider statement with the version it was checked on.
+**Last updated:** 2026-12-03 — the shipped tier of the Manager, the Product Manager, the Architect and the three reviewers is Frontier (the sprint 02 entries below record what was decided then). Before that, 2026-10-20 — sprint 02: the Manager is hands-on on Deep/Medium with a can't-list, writes a close's deferred items, archive change and approved lessons; the one-hour rule for a waiting Implementation Manager; the reviewers run Deep/High, with the frontier tier by setting only; the five-minute rule, the step size and the reading rules. Before that, 2026-10-16 — the Manager runs a mechanical step itself, the Codex entry point adds `--no-daemon`, and the 5,000-token limit on a loaded role's skill applies on Claude Code only (decision of 2026-10-16: Codex documents no such cut, and there the size is reported). Before that, 2026-10-15: brought in line with what sprint 01 built: decision U (the Manager relays, gates pass where the user speaks, one word closes a sprint), the install model, and each provider statement with the version it was checked on.
 **Applies to:** the skills [`prd-implementation`](../prd-implementation/SKILL.md) and [`epic-implementation`](../epic-implementation/SKILL.md) and the roles under [`roles/`](../roles/README.md); where this document and the role or skill text differ, that text stands. [`v1-to-v2.md`](v1-to-v2.md) says where each rule of the v1 files went.
 **Provider versions:** every provider statement names the version it was checked on. At this update the four homes run Claude Code 2.1.296 and Codex CLI 0.160.0 on Windows (`--check --only versions`, 2026-10-15) and Codex CLI 0.162.1 on WSL; Claude Code on WSL ran 2.1.300 in the last recorded run and prints 2.1.301 now; the shipped dictionaries were checked on Claude Code 2.1.332 and on Codex CLI 0.172.0, both on 2026-11-30 (Claude Code: the model configuration page and the CLI reference; the other pages it cites keep their older dates). A statement checked on an older version was not checked again unless it says so.
 
@@ -263,7 +263,7 @@ Tiers and effort levels are named by role so the framework maps onto any provide
 |---|---|
 | **Fast** | Fully specified work whose output a script or a glance can check |
 | **Standard** | Well-specified work needing local judgment |
-| **Deep** | Ambiguity, cross-file design, adversarial reasoning |
+| **Deep** | Ambiguity, cross-file design |
 | **Frontier** | A miss propagates downstream and no later gate catches it |
 
 | Effort | Meaning |
@@ -273,24 +273,24 @@ Tiers and effort levels are named by role so the framework maps onto any provide
 | **High** | Many constraints held at once |
 | **Max** | Exhaustive; a missed finding is expensive |
 
-Profile per role, as each `role.toml` states it. "High-stakes" means live money or production state, irreversible operations, external contracts, or concurrency; the setting `roles.high_stakes` marks it.
+Profile per role, as each `role.toml` states it. "High-stakes" means live money or production state, irreversible operations, external contracts, or concurrency; the setting `roles.high_stakes` marks it. The Product Manager and the Architect name Frontier as their high-stakes tier, which as shipped is already their tier, so the setting changes no model; a tier set for a role in `[roles.<id>]` wins over it.
 
 | Role | Tier | Effort | Cache |
 |---|---|---|---|
-| Manager | Deep | Medium | |
-| Product Manager | Deep; Frontier when high-stakes | High | Long |
+| Manager | Frontier | Medium | |
+| Product Manager | Frontier | High | Long |
 | Investigator | Standard | High | |
-| Architect | Deep; Frontier when high-stakes | High | Long |
+| Architect | Frontier | High | Long |
 | Implementation Manager | Deep | Medium | Long |
 | Coder | Standard | Medium | |
 | Hard Coder (`coder-hard`), for a step tagged `hard` | Deep | High | |
-| Idea and Plan Reviewers | Deep | High | Long |
-| Code Reviewer | Deep | High | |
+| Idea and Plan Reviewers | Frontier | High | Long |
+| Code Reviewer | Frontier | High | |
 | Specialists | Set per agent | Set per agent | |
 
-The Manager is thin, not weak (rewritten 2026-10-20). It does the small work itself, routes the rest and holds the gates, so it runs at Deep. A routing miss was observed on Standard in a 110K context; the Manager's volume is low (5% of weighted cost over eight sessions), so the tier is cheap.
+The Manager is thin, not weak (rewritten 2026-10-20). It does the small work itself, routes the rest and holds the gates. It ran at Deep from 2026-10-20: a routing miss was observed on Standard in a 110K context, and its volume is low (5% of weighted cost over eight sessions, measured before 2026-10-20). It ships at Frontier since 2026-12-03, to match the setup the user runs; the cost is the frontier quota, below.
 
-**The frontier tier is used for a review when the user chooses it** (2026-10-20), through the setting `[roles.<id>] tier = "frontier"` in the user's or the project's settings, followed by `setup.py`. No brief carries a model, and both providers' dispatch notes forbid passing one. The reason is the quota: the frontier quota is exhausted before the normal limits.
+**The frontier tier is the shipped default of the Manager, the Product Manager, the Architect and the three reviewers** (changed 2026-12-03 to match the setup the user runs; from 2026-10-20 to then a review ran on it only when the user chose it). A user lowers a role with `[roles.<id>] tier = "deep"` in the user's or the project's settings, followed by `setup.py`. No brief carries a model, and both providers' dispatch notes forbid passing one. The cost is the quota: the frontier quota is exhausted before the normal limits, which is why a user may lower a role.
 
 **Three rules keep an agent's context from costing more than the work** (2026-10-20), each in the text of the roles it binds:
 

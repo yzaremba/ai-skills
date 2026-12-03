@@ -5,7 +5,7 @@ includes = ["outcome.md", "hand-back-writing.md", "gates-owning.md", "brief-writ
 actions = ["session", "dispatch", "in-dialogue", "commands", "files", "commit"]
 
 [profile]
-tier = "deep"
+tier = "frontier"
 effort = "high"
 high_stakes_tier = "frontier"
 cache = "long"
