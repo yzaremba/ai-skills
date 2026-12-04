@@ -37,6 +37,7 @@ What differs on this provider for the four actions the stage files leave open. R
 ## Other
 
 - "The project's instruction file" is `AGENTS.md`.
+- The user's own instruction file is the `AGENTS.md` in the Codex home, `~/.codex` unless `CODEX_HOME` names another, or the `AGENTS.override.md` there. It comes first in the one block of instructions, before the line `--- project-doc ---`, and what follows that line is the project's. A dispatched agent is given it too (checked 2026-12-04 on Codex CLI 0.173.0 with `codex debug prompt-input`; the `project-memory` skill's loading.md agrees).
 - Commits, by the build lead and by a member of a parallel group: `git add -- <file>` for each new file, never `git add -A`, `git add .` or `git commit -a`; then `git commit -m "<message>" -- <file> <file>` naming every file of the change. Use `git -C <dir>`.
 
 ## Waiting on a long command

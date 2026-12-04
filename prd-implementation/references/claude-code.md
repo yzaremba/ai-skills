@@ -34,6 +34,7 @@ What differs on this provider for the four actions the stage files leave open. R
 ## Other
 
 - "The project's instruction file" is `AGENTS.md`, or `CLAUDE.md` where the project has one: Claude Code reads `AGENTS.md` only when no `CLAUDE.md` is in or above the working directory.
+- The user's own instruction file is the `CLAUDE.md` in the Claude Code home, `~/.claude` unless `CLAUDE_CONFIG_DIR` names another: a session is given it as the user's own, apart from the project's, and a dispatched agent is given it too (checked 2026-12-04 on Claude Code 2.1.336 in a session's own context; the `project-memory` skill's loading.md agrees).
 - Commits, by the build lead and by a member of a parallel group: `git add -- <file>` for each new file, never `git add -A`, `git add .` or `git commit -a`; then `git commit -m "<message>" -- <file> <file>` naming every file of the change.
 
 ## Waiting on a dispatched agent
