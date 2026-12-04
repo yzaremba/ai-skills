@@ -38,7 +38,7 @@ The brief quotes the user's words as the spec and names the docs; a new sprint o
 
 A PRD or a charter back ready goes to the Idea Reviewer with its THOUGHTS; a PLAN, to the Plan Reviewer with the PRD. Once per document before its gate, unless the user waives it. The reviewers run on the frontier tier as shipped; a user lowers one with the setting `[roles.<id>] tier = "deep"` plus `setup.py`.
 
-Findings on a PRD or charter: `blocking` to the user, decisions and `minor` to the Product Manager. On a PLAN: to the Architect; decisions, to the user.
+Findings go to the document's author. First to the user, for a decision: on a PRD or charter the `blocking` ones, on a PLAN the decisions; under `accept` a sprint's only as conventions.md says.
 
 ## Building
 

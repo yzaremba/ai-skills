@@ -45,7 +45,7 @@ All files are in `references/` in this skill's directory.
 
 ## Gates
 
-Each gate needs the user's explicit signal, and no sprint doc records it. An agent's own statement, and your own judgment that a doc looks ready, do not open a gate. A change to a document's substance after its gate opened is a new change, put to the user; a status line, a "Last updated" line or a link is not substance. Where roles are installed, the roles' gate rules say when the user's words said to a role, or quoted by one, count. A question put at a gate follows the settings below.
+Each gate needs the user's explicit signal, and no sprint doc records it. An agent's own statement, and your own judgment that a doc looks ready, do not open a gate. A change to a document's substance after its gate opened is a new change, put to the user, but for an S gap's step added under `accept`; a status line, a "Last updated" line or a link is not substance. Where roles are installed, the roles' gate rules say when the user's words said to a role, or quoted by one, count. A question put at a gate follows the settings below.
 
 | Before | The user must have |
 |--------|--------------------|
@@ -81,7 +81,7 @@ The process reads four settings, all in the `process` group:
 
 - `process.docs_dir` — **the sprint docs directory**, which is what the stage files call it: a path relative to the project root, `docs/` by default.
 - `process.questions` — `all-together` (default) or `one-at-a-time`: how open questions are put to the user.
-- `process.recommend` — `true` (default): each question comes with a recommendation; `false`: the options only; `accept`: a clear choice is taken for the user and listed at the next stop.
+- `process.recommend` — `true` (default): each question comes with a recommendation; `false`: the options only; `accept`: a choice that is cheap to reverse is taken for the user and listed at the next stop.
 - `process.density` — `brief` (default) or `full`: how much a question and a report say.
 
 Read them with `python scripts/settings.py process --project <project root>`, the script being in this skill's directory. The project root is the main working tree of the project's repository, never a sprint's or a group member's worktree. [references/conventions.md](references/conventions.md) says what each means.

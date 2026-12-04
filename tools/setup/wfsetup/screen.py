@@ -68,7 +68,7 @@ HELP = {
     "roles.manager_default": "On: sessions here start as the Manager. Off: load a role, /<role> or $<role>.",
     "process.docs_dir": "Where the sprint and epic docs live (relative to the project unless absolute).",
     "process.questions": "How open questions are put to you: one-at-a-time or all-together.",
-    "process.recommend": "Whether each question has a recommendation; \"accept\" also takes clear choices.",
+    "process.recommend": "Whether each question has a recommendation; \"accept\" also takes some for you.",
     "memory.dir": "Where the project's lessons are kept: a path inside the project.",
     "roles.high_stakes": "Marks the work high-stakes: a role with a high-stakes tier uses it.",
     "roles.max_parallel_coders": "How many Coders may work at the same time (1 or more).",

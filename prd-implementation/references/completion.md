@@ -14,7 +14,7 @@ Its epic roadmap row becomes `Done`, like a finished sprint's: the code has land
 
 ## Integration
 
-The close starts only when, where the sprint gets a convergence pass, the pass has run and each of its gaps is built or declined by the user, or the user's word skipped the pass ("The convergence pass" in [stage-3-implementation.md](stage-3-implementation.md)); STATE records which holds.
+The close starts only when, where the sprint gets a convergence pass, the pass has run and each of its gaps is built, declined by the user or, as that section says, kept, or the user's word skipped the pass ("The convergence pass" in [stage-3-implementation.md](stage-3-implementation.md)); STATE records which holds.
 
 When no TASKS checkbox is open, the sprint's work is brought to the default branch before its docs are archived.
 
