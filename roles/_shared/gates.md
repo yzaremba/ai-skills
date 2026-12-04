@@ -1,7 +1,7 @@
 ## Gates
 
 - **Document gates** approve a finished document so the next can be written: a PRD, a PLAN with its TASKS, an epic charter.
-- **Action gates** start what changes more than documents: implementation, a push, merge to trunk, tag or deploy. Approving the PLAN starts no implementation; that has its own word, given with the choices.
+- **Action gates** start what changes more than documents: implementation, a push, merge to trunk, tag or deploy. Approving the PLAN starts no implementation; that has its own word.
 
 **Every gate:**
 

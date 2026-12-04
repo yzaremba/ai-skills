@@ -1,6 +1,6 @@
 # STATE — where a sprint in progress stands
 
-`SPRINTXX-STATE-<Description>.md` is the fifth sprint doc, in the sprint's directory. It lets a session that saw none of the work, on either provider, pick a sprint up from the sprint docs alone. It holds what the other docs and git do not: the workspace, the choices the user made, who holds the work, an open parallel group, and what comes next. Read [conventions.md](conventions.md) for its name and for where it is written.
+`SPRINTXX-STATE-<Description>.md` is the fifth sprint doc, in the sprint's directory. It lets a session that saw none of the work, on either provider, pick a sprint up from the sprint docs alone. It holds what the other docs and git do not: the workspace, the resolved choices, who holds the work, an open parallel group, and what comes next. Read [conventions.md](conventions.md) for its name and for where it is written.
 
 ## Rules
 
@@ -17,7 +17,7 @@
 - **While a parallel group is open, it records the group**: the base commit, and each member's worktree, branch and step, from the moment the worktrees are made until the last one is removed ([stage-3-implementation.md](stage-3-implementation.md), "Parallel groups"). On pickup, compare that with `git worktree list` too. A member worktree that stays because it could not be removed without force stays listed, with its reason.
 - **It carries the lesson candidates to the close.** When it writes STATE, the build lead records under "Lesson candidates" each candidate an implementer's report named, one line with its step, and its own; a report's `none` adds nothing. This one section is kept from write to write, not overwritten. At the close the lessons are proposed from it ([completion.md](completion.md), "Lessons"). A STATE written after the user has answered holds there only the approved lessons not yet written, one line each, `approved, to write: <lesson>`; the rejected ones are dropped. A session that picks up a stopped close then loses no approval and proposes nothing again.
 - **It records the convergence pass.** The build lead writes the "Convergence" section, which gives the number of the latest pass and every gap still open from any pass, each by its id, when the pass reports and again after the re-review, and "skipped on the user's word" when the user says to close without the pass. A session that picks the sprint up reads it and runs no pass that STATE records as run, unless the user asks.
-- **The recorded choices stand across runs.** When the recorded target is exhausted, for instance after a run of one task, only the target is asked again; the other recorded choices stand unless the user changes them.
+- **The recorded choices stand across runs.** When the recorded target is exhausted, for instance after a run of one task, only the target is resolved again; the other recorded choices stand unless the user changes them.
 - A sprint in implementation with no STATE is itself a mismatch: ask the user before continuing, then create it.
 - **It is deleted when the sprint closes**, completed ([completion.md](completion.md)) or abandoned ([abandon.md](abandon.md)), and not before every worktree it lists has been dealt with or, for an abandoned sprint, taken into the report to the user. It is never moved to the archive.
 

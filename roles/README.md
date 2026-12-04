@@ -103,7 +103,7 @@ note = "<optional: what the part covers>"
   |---|---|
   | `implementer` | The implementer's part of the implementation stage. |
   | `build-lead` | The build lead's part of the implementation stage, and of the file on a sprint's STATE. |
-  | `choices` | Of the implementation stage: resolves the implementation choices with the user and prints their summary. |
+  | `choices` | Of the implementation stage: resolves the implementation choices and prints their summary. |
   | `critical-pass` | Of a PRD or charter stage: makes the tests of the critical pass and none of the stage's changes. |
   | `reviews` | Reads what the stage's documents must hold, to check a document against it. Writes nothing. |
   | `decomposes` | Of the roadmap stage: writes the roadmap, all but the seam. |

@@ -52,8 +52,8 @@ Each gate needs the user's explicit signal, and no sprint doc records it. An age
 | Starting a sprint (the THOUGHTS file) | Said which backlog items to pluck, or that the theme comes from outside the backlog. This also authorizes the one local commit of the changes that belong to starting it, listed in [conventions.md](references/conventions.md): only those files, committed by name, and no other commit |
 | Writing the PRD | Confirmed that THOUGHTS are ready to turn into requirements |
 | Creating PLAN or TASKS | Said the PRD is final enough to proceed |
-| Writing any code | Given the word to implement, with the implementation choices. That word is the gate. The summary of the choices is printed before any code, and the session proceeds without waiting for a reply: the summary is the user's chance to stop it |
-| Each later commit | Before implementation: said so, for that commit. During implementation: chosen a commit cadence other than "don't commit". The cadence authorizes the build lead's commits on the sprint's branch and the one commit of each member of a parallel group |
+| Writing any code | Given the word to implement; the choices they do not state take the recommended option. That word is the gate. The summary of the choices is printed before any code, and the session proceeds without waiting for a reply: the summary is the user's chance to stop it |
+| Each later commit | Before implementation: said so, for that commit. During implementation: a commit cadence other than "don't commit", chosen or taken as the recommended one. The cadence authorizes the build lead's commits on the sprint's branch and the one commit of each member of a parallel group |
 | Closing a sprint as code-complete; abandoning or superseding a sprint; resolving, re-dating or dropping a deferred item | Decided it. Each is put to them; none is settled for them |
 | Closing a sprint: the Ready commit, the merge to the default branch, the full suite there, the removal of the merged worktree and branch, the archive change and its commit | Said to close it, finished or, as decided above, code-complete. That one word covers the whole close, which stops only on trouble: a merge conflict, a failing suite, a removal that needs force |
 | Any push; removing unmerged work | Authorized that action. Each needs a word that names it ("A word given ahead" in conventions.md), and neither the commit cadence nor the word to close covers it |
@@ -63,7 +63,7 @@ Each gate needs the user's explicit signal, and no sprint doc records it. An age
 
 The text speaks of three parts, and names no agent:
 
-- **The build lead** runs a sprint's implementation: resolves the choices with the user, hands each unit to the implementer, runs the independent review, commits, and keeps STATE.
+- **The build lead** runs a sprint's implementation: resolves the choices, hands each unit to the implementer, runs the independent review, commits, and keeps STATE.
 - **The implementer** writes the code for a step, verifies it, and moves its TASKS checkbox. The implementer does not commit, with one exception: as a member of a parallel group it makes exactly one commit, in its own worktree.
 - **An independent review** is an adversarial pass over the code just written, by a reviewer who did not write it.
 
