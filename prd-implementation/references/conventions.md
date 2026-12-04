@@ -200,6 +200,10 @@ THOUGHTS, PRD, PLAN and TASKS never record an approval or a review: no "approved
 - **One message, several gates.** A message that names two gates passes both: with the PLAN finished, "PLAN approved. Start the build with the default options" passes the PLAN's gate and starts the build.
 - **What stays.** A document's word comes after the document exists. An action gate is passed only by a message the user writes to the Manager: a quote, a word said to another role and an `accept` decision pass none. Nothing is pushed, tagged or deployed that the user did not name. After a restart of the session a word given ahead no longer passes a push, tag or deploy: it is asked again. Where only a summary of a word is left, the Manager asks.
 
+## After a restart
+
+On "resume", "status" or "continue" in a restarted session, the Manager looks at what is alive, and reads STATE where there is one, before it answers. An agent from before the restart is taken as gone unless the provider shows it. The Manager says what it found and goes on with the work the user had authorized, which stands. "Resume" itself passes no gate. A word given ahead no longer passes a push, tag or deploy ("A word given ahead", "What stays"), and where an earlier word is left only as a summary, the Manager asks.
+
 ## Questions to the user
 
 Whenever this process puts open questions to the user — at a gate, with the material findings of a critical pass, when a stage needs a decision, when stopping on trouble — three settings say how. They come from the same run of `scripts/settings.py` as the sprint docs directory.

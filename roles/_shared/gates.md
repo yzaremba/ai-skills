@@ -1,14 +1,12 @@
 ## Gates
 
-A gate is a point where work goes on only on the user's word.
-
 - **Document gates** approve a finished document so the next can be written: a PRD, a PLAN with its TASKS, an epic charter.
 - **Action gates** start what changes more than documents: implementation, a push, merge to trunk, tag or deploy. Approving the PLAN starts no implementation; that has its own word, given with the choices.
 
 **Every gate:**
 
 - **A document's word comes after the document exists**; one given ahead for an action passes its gate as conventions.md says under "A word given ahead".
-- **Only the user's words pass a gate.** An agent's statement that something is ready, done or approved passes nothing, nor an `accept` decision relayed labelled so; no document but STATE records an approval. A quote counts only as set out below.
+- **Only the user's words pass a gate.** An agent's statement that something is ready, done or approved passes nothing, nor an `accept` decision relayed labelled so; no document but STATE records an approval.
 - **A word passes each gate it names, once.** "The PRD is good" passes the PRD gate, not a push; the word to close a sprint covers what its stage file lists.
 - **Ambiguous words pass no gate.** "Resume", "continue", "go on" and the like pass no gate: ask.
 - **When in doubt, ask** before anything moves: whether the words pass a gate, which, or whether a condition below holds.

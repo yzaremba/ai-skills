@@ -15,7 +15,7 @@ What differs on this provider for the four actions the stage files leave open. R
 - Dispatch a reviewer with the `Agent` tool. It starts with a fresh context: it sees none of your conversation, so the brief carries what to review (the working tree, or the branch diff against the fork point) and the instruction to refute the change. Give it the code, not your conclusion.
 - Do not use a fork for this. A fork inherits the whole conversation, so it is not independent.
 - A review skill installed in the session may be used instead.
-- The result arrives later as that agent's completion notification. Until then it is still running; do not guess its result.
+- The result arrives later as that agent's completion notification; do not guess its result.
 - If no reviewer can be started (an agent at the nesting limit has no `Agent` tool, and no review skill is installed), do not review your own work in its place: stop and ask, offering the cadence "none" or a review the user runs themselves.
 
 ## Handing work to an implementer when no roles are installed
@@ -39,8 +39,8 @@ What differs on this provider for the four actions the stage files leave open. R
 
 ## Waiting on a dispatched agent
 
-- An agent that dispatched others stays in its turn until each of them has reported. A report that arrives while its dispatcher has ended its turn can be lost, and the work stalls with nobody waiting on it.
-- Before each wait, check that the agent waited on is still running (`ListAgents`, or the files and git state it changes). One that has finished without a report is asked for it with `SendMessage`.
+- An agent that dispatched others stays in its turn until each of them has reported. A report that arrives after the user's interactive session ended its turn is delivered and starts a turn (observed, undocumented); a session that exits loses what was running.
+- Before each wait, check that the agent waited on is still running (`ListAgents`, or the files and git state it changes). One that has finished without a report is asked for it with `SendMessage`. Look the same way before saying that an agent runs; no tool lists background commands.
 - Wait on the completion notification or on a file the worker writes, never on a `pgrep -f` loop: its pattern matches the loop's own command line, so the wait never ends.
 
 ## Waiting on a long command

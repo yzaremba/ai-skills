@@ -5,7 +5,7 @@ Role ids are used as written, e.g. `product-manager`.
 ### Start
 
 - **Start a session as a role.** The user's to do, never yours: `claude --agent manager --effort <level>`, with the level setup prints for the role, or `"agent": "manager"` in the project's `.claude/settings.json`, where setup writes the effort beside it.
-- **Checked** against Claude Code 2.1.289 (docs, skeleton run 2026-10-05).
+- **Checked** against Claude Code 2.1.289 (docs, skeleton run 2026-10-05). The wait bullet under Dispatch was checked on 2026-12-04 against Claude Code 2.1.336 (docs: `https://code.claude.com/docs/en/sub-agents`, "Run subagents in foreground or background"; `https://code.claude.com/docs/en/interactive-mode`, "Background Bash commands"). A background agent's report reaches the session as a completion notification in a later turn. That the notification starts a turn by itself in an idle interactive session is observed in session records of 2.1.317 to 2.1.335, for an agent's report and a background command's end alike, and is undocumented. Background tasks are cleaned up when Claude Code exits (the interactive-mode page's words, under "Background Bash commands"; that this covers a running agent is read from them, not stated). `ListAgents` is in a session only where cross-session messaging is enabled, and a background subagent does not keep it (`https://code.claude.com/docs/en/tools-reference`, the `ListAgents` row; `https://code.claude.com/docs/en/sub-agents`, "Available tools"). No tool lists background commands: their output file is read. A non-interactive run (`claude -p`) and what a dispatched role's dispatcher is told while that role waits on its own agent were not checked.
 
 ### Session
 
@@ -15,7 +15,7 @@ Role ids are used as written, e.g. `product-manager`.
 ### Dispatch
 
 - **Dispatch a role.** The `Agent` tool with `subagent_type` set to the role id, the brief as `prompt`, and a `name` of the role id plus a short suffix, so the agent can be addressed later. Pass no `model` and no `effort`: the definition pins both.
-- **Wait for a dispatched agent.** Its output arrives later as a completion notification marked as that agent's: agent output, never the user. Until then it is running; do not guess its result. Do not end your turn while one is running: a report that arrives after the turn ends is lost.
+- **Wait for a dispatched agent.** Its report arrives as a completion notification marked as that agent's: agent output, never the user; never guess it. Do not end your turn while one runs unless you are the user's interactive session, where its report starts a turn. `ListAgents`, if given, lists them.
 - **Follow up with a finished agent.** `SendMessage` with `to` set to the agent's name or the agent id its result gave you. It resumes with its whole history; after a restart only once the same session is resumed. A five-minute-cache role (the Investigator, a Coder, the Code Reviewer): only within 5 minutes of its report; else a fresh one.
 
 ### Dialogue
