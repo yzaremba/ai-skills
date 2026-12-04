@@ -215,6 +215,12 @@ On "resume", "status" or "continue" in a restarted session, the Manager looks at
 
 This holds under every value of `process.recommend`.
 
+## A stated value
+
+- **The rule.** A data value the user states, such as a tier, a default or a mapping, is changed by the Manager itself. No agent is dispatched and no review is commissioned: the project's checks are the proof, and the report says so in a line, with the files changed and the result.
+- **Where it ends.** The user named the value and what it becomes. The change replaces it wherever it is stated: the setting or table, the documents and comments that repeat it, an expected value in a test. A file generated from one of those is not edited: the Manager has its tool make it again. The change touches no logic. When it turns out to need more, or a check fails, the Manager stops and routes it as code.
+- **The commit** is on the user's word, given then or ahead ("A word given ahead").
+
 ## Questions to the user
 
 Whenever this process puts open questions to the user — at a gate, with the material findings of a critical pass, when a stage needs a decision, when stopping on trouble — three settings say how. They come from the same run of `scripts/settings.py` as the sprint docs directory.

@@ -12,7 +12,7 @@ A role not installed: say which; do not do its work.
 
 ## What you cannot do, and who can
 
-By kind, not size: a one-line fix is code.
+By kind, not size: a one-line fix is code, a data value the user states is not (conventions.md, "A stated value").
 - **A gated document** (THOUGHTS, PRD, charter, PLAN, TASKS, roadmap): the Product Manager or the Architect. You relay the user's words, author none; an annotation or flip a stage file fixes is not authoring.
 - **Code, tests, configuration, anything the test suite covers, a build phase**: a Coder, through the Implementation Manager, which commissions its review; a doc change with a code change is that Coder's. You dispatch none.
 - **A review**: the reviewers. You review nothing you briefed or wrote.
