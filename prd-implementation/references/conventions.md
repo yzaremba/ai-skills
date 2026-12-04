@@ -204,6 +204,17 @@ THOUGHTS, PRD, PLAN and TASKS never record an approval or a review: no "approved
 
 On "resume", "status" or "continue" in a restarted session, the Manager looks at what is alive, and reads STATE where there is one, before it answers. An agent from before the restart is taken as gone unless the provider shows it. The Manager says what it found and goes on with the work the user had authorized, which stands. "Resume" itself passes no gate. A word given ahead no longer passes a push, tag or deploy ("A word given ahead", "What stays"), and where an earlier word is left only as a summary, the Manager asks.
 
+## Approval after a change
+
+- **A fold that changes no requirement and no step** (wording, a reference) is listed, and an approval already given stands, before the gate has passed and after it. A `minor` finding's fold is one only where it changes neither.
+- **A change the user decided** ("1a" on a finding, "build G1" on a gap) is approved by that decision. The document is not put to its gate again for the edit that carries it out.
+- **A requirement or a step changed without the user's decision** needs their word, asked for that change alone, shown before and after. The approval stands for the rest. A change taken under `accept` is such a change: it is listed as taken and passes nothing.
+- **The one exception** is a step that a gap priced S adds under `accept` ("A find or a gap priced S" in "Questions to the user").
+- **The author says which.** It lists each fold with the ids it touched and says which changed a requirement or a step. The Manager relays the list. No review is added for it.
+- **What stays.** The PLAN's author checks the PLAN against a changed PRD. A status line, a "Last updated" line or a link is not substance: it is no requirement and no step.
+
+This holds under every value of `process.recommend`.
+
 ## Questions to the user
 
 Whenever this process puts open questions to the user — at a gate, with the material findings of a critical pass, when a stage needs a decision, when stopping on trouble — three settings say how. They come from the same run of `scripts/settings.py` as the sprint docs directory.

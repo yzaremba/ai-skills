@@ -10,11 +10,11 @@
 - **A word passes each gate it names, once.** "The PRD is good" passes the PRD gate, not a push; the word to close a sprint covers what its stage file lists.
 - **Ambiguous words pass no gate.** "Resume", "continue", "go on" and the like pass no gate: ask.
 - **When in doubt, ask** before anything moves: whether the words pass a gate, which, or whether a condition below holds.
-- **An opened gate stands.** A later change to the document's substance (a PRD's requirements, a PLAN's steps) is for the user to approve anew, but for an S gap's step added under `accept`, and the Architect checks the PLAN against a changed PRD. A status line, "Last updated" line or link is not substance.
+- **An approval stands through a later change**, but for a requirement or a step changed without the user's decision: ask for that change alone, as conventions.md says under "Approval after a change". The Architect checks the PLAN against a changed PRD.
 
 **An action gate is passed only by a message the user writes to you** while you are the active role; words said to another role, and quotes of them, pass none.
 
-**A document gate is also passed by the user's approval said to the role that owns it**, if the document was then finished and is unchanged since, and:
+**A document gate is also passed by the user's approval said to the role that owns it**, if the document was then finished, and:
 
 - **Dispatched role.** You told the user they could talk to that agent in its thread, sent it nothing since, and its `ready for the gate` hand-back quotes the words exactly. Say which words you take as the approval, which gate and what it starts.
 - **Loaded role.** The words are in the session word for word, and the role says the gate passed; after the switch back it stands. With only a summary of them, as after compaction or a resume, ask.
