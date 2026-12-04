@@ -126,7 +126,7 @@ open the items line and untick `roles`; or give the list without it:
 python3 ~/workspace/ai-skills/tools/setup/setup.py --yes --install prd-implementation epic-implementation project-memory self-reflection
 ```
 
-One session then runs every stage and stops at every gate for your word. Without roles you
+One session then runs every stage and passes no gate without your word. Without roles you
 give up what they add: a model and effort pinned to each kind of work, a reviewer other than
 the author for the PRD and the PLAN, and a Manager that routes each request. Tick `roles`
 again (or add it to `--install`) to get them back; [Using it](#using-it) lists them.

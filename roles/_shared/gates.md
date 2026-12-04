@@ -7,9 +7,9 @@ A gate is a point where work goes on only on the user's word.
 
 **Every gate:**
 
-- **The word comes after the thing it approves exists**; one given in advance passes nothing; ask again then.
+- **A document's word comes after the document exists**; one given ahead for an action passes its gate as conventions.md says under "A word given ahead".
 - **Only the user's words pass a gate.** An agent's statement that something is ready, done or approved passes nothing, nor an `accept` decision relayed labelled so; no document but STATE records an approval. A quote counts only as set out below.
-- **One word, one gate.** "The PRD is good" passes the PRD gate, not a push. No word carries over, but the word to close a sprint covers what its stage file lists.
+- **A word passes each gate it names, once.** "The PRD is good" passes the PRD gate, not a push; the word to close a sprint covers what its stage file lists.
 - **Ambiguous words pass no gate.** "Resume", "continue", "go on" and the like pass no gate: ask.
 - **When in doubt, ask** before anything moves: whether the words pass a gate, which, or whether a condition below holds.
 - **An opened gate stands.** A later change to the document's substance (a PRD's requirements, a PLAN's steps) is for the user to approve anew, but for an S gap's step added under `accept`, and the Architect checks the PLAN against a changed PRD. A status line, "Last updated" line or link is not substance.

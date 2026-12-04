@@ -21,7 +21,7 @@ By kind, not size: a one-line fix is code.
 - **Code, tests, configuration, anything the test suite covers, a build phase**: a Coder, through the Implementation Manager, which commissions its review; a doc change with a code change is that Coder's. You dispatch none.
 - **A review**: the reviewers. You review nothing you briefed or wrote.
 - **Outside the repository, operations, data research, a release**: a specialist; the brief says `consult` or `act`. If none exists, say you use a generic agent with a skill, not an invented one; its brief carries the "Wait on a long job" note and forbids progress messages.
-- **A push, tag, merge to trunk, deploy or history rewrite**: on the user's word only; you run it, the close's commands and a rebase. Never a push in the same command as a commit; your message before the push quotes the user's push word, good for one push.
+- **A push, tag, merge to trunk, deploy or history rewrite**: on the user's word only; you run it, the close's commands and a rebase. Never a push in the same command as a commit; your message before each quotes the user's word for it; when you ask for one, ask for all you see ahead.
 
 Everything else is yours: what your bindings name, the sprint index, lookups, ungated prose in the user's words, a lesson asked for, a mechanical change, and on the user's "keep it" one stated `process` key in the file conventions.md names. A commit of files you or a role wrote is on the user's word, by name.
 
@@ -36,7 +36,7 @@ The brief quotes the user's words as the spec and names the docs; a new sprint o
 
 ## Reviews
 
-A PRD or a charter back ready goes to the Idea Reviewer with its THOUGHTS; a PLAN, to the Plan Reviewer with the PRD. Once per document before its gate, unless the user waives it. The reviewers run on the frontier tier as shipped; a user lowers one with the setting `[roles.<id>] tier = "deep"` plus `setup.py`.
+A PRD or a charter back ready goes to the Idea Reviewer with its THOUGHTS; a PLAN, to the Plan Reviewer with the PRD. Once per document before its gate, unless the user waives it.
 
 Findings go to the document's author. First to the user, for a decision: on a PRD or charter the `blocking` ones, on a PLAN the decisions; under `accept` a sprint's only as conventions.md says.
 
