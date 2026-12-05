@@ -738,7 +738,7 @@ class SprintDirectories(Case):
 
 # --- Links in a sprint's docs -------------------------------------------------
 
-OWN = "SPRINT84-sharadar-ingest/SPRINT84-THOUGHTS-sharadar-ingest.md"
+OWN = "SPRINT84-csv-import/SPRINT84-THOUGHTS-csv-import.md"
 # Two folders up, from a sprint's directory to the project root: put together, no source line leaves the skill.
 UP = "/".join(("..", ".."))
 
@@ -749,27 +749,27 @@ class Links(Case):
         return [(line, rule) for file, line, rule in self.rules() if file == name]
 
     def test_links_within_the_set_are_clean(self):
-        body = ("Sprint: 84\nSlug: sharadar-ingest\n\n"
-                "[PRD](SPRINT84-PRD-sharadar-ingest.md) · [PLAN](SPRINT84-PLAN-sharadar-ingest.md#p12) · "
-                "[TASKS](<SPRINT84-TASKS-sharadar-ingest.md>) · [STATE](./SPRINT84-STATE-sharadar-ingest.md \"now\")\n"
-                "[encoded](SPRINT84%2DPRD-sharadar-ingest.md)\n")
+        body = ("Sprint: 84\nSlug: csv-import\n\n"
+                "[PRD](SPRINT84-PRD-csv-import.md) · [PLAN](SPRINT84-PLAN-csv-import.md#p12) · "
+                "[TASKS](<SPRINT84-TASKS-csv-import.md>) · [STATE](./SPRINT84-STATE-csv-import.md \"now\")\n"
+                "[encoded](SPRINT84%2DPRD-csv-import.md)\n")
         self.assertEqual(self.found(body), [])
         self.assertClean()
 
     def test_only_a_target_that_stays_in_the_directory_may_stay(self):
         bare = "link it by its bare file name, as the directory holds it: "
         for target, fix in (
-                (f"{UP}/docs/SPRINT84-PLAN-sharadar-ingest.md", bare + "`SPRINT84-PLAN-sharadar-ingest.md`"),
-                ("../SPRINT84-PLAN-sharadar-ingest.md", bare + "`SPRINT84-PLAN-sharadar-ingest.md`"),
-                ("../notes/SPRINT84-NOTES-sharadar-ingest.md", "name it instead: `SPRINT84-NOTES-sharadar-ingest.md`"),
+                (f"{UP}/docs/SPRINT84-PLAN-csv-import.md", bare + "`SPRINT84-PLAN-csv-import.md`"),
+                ("../SPRINT84-PLAN-csv-import.md", bare + "`SPRINT84-PLAN-csv-import.md`"),
+                ("../notes/SPRINT84-NOTES-csv-import.md", "name it instead: `SPRINT84-NOTES-csv-import.md`"),
                 ("../assets/SPRINT84-PRD-x.txt", "write the path in backticks instead, from the project root: "
                                                  "`docs/assets/SPRINT84-PRD-x.txt`"),
-                ("./", "write the path in backticks instead, from the project root: `docs/SPRINT84-sharadar-ingest`"),
+                ("./", "write the path in backticks instead, from the project root: `docs/SPRINT84-csv-import`"),
                 ("..", "write the path in backticks instead, from the project root: `docs`")):
             with self.subTest(target):
                 self.assertEqual(self.found(f"[x]({target})\n"), [(1, "link-outside-set")])
                 self.assertTrue(self.messages(f"[x]({target})\n")[0].endswith(fix), self.messages(f"[x]({target})\n"))
-        for target in ("DONE/SPRINT84-PRD-sharadar-ingest.md", "notes/SPRINT84-NOTES-sharadar-ingest.md",
+        for target in ("DONE/SPRINT84-PRD-csv-import.md", "notes/SPRINT84-NOTES-csv-import.md",
                        "assets/SPRINT84-PRD-x.txt"):
             with self.subTest(target):
                 self.assertEqual(self.found(f"[x]({target})\n"), [])
@@ -784,13 +784,13 @@ class Links(Case):
     def test_a_link_into_a_sub_folder_of_another_sprint_or_an_epic_is_reported(self):
         for target, rule in (("research/SPRINT83-PLAN-x.md", "link-other-sprint"),
                              ("research/EPIC03-PRD-x.md", "link-epic-doc"),
-                             ("research/SPRINT83-macro-rates-ingest/a.md", "link-other-sprint"),
-                             ("research/SPRINT84-sharadar-ingest/a.md", "link-outside-set"),
-                             ("research/SPRINT84-sharadar-ingest/", "link-outside-set"),
+                             ("research/SPRINT83-export-formats/a.md", "link-other-sprint"),
+                             ("research/SPRINT84-csv-import/a.md", "link-outside-set"),
+                             ("research/SPRINT84-csv-import/", "link-outside-set"),
                              ("research/SPRINT84-notes", "link-outside-set"),
                              ("research/EPIC01-sample/a.md", "link-epic-doc"),
-                             ("SPRINT83-macro-rates-ingest", "link-other-sprint"),
-                             ("research/SPRINT83-macro-rates-ingest", "link-other-sprint"),
+                             ("SPRINT83-export-formats", "link-other-sprint"),
+                             ("research/SPRINT83-export-formats", "link-other-sprint"),
                              ("EPIC01-sample", "link-epic-doc"),
                              ("research/EPIC01-sample", "link-epic-doc"),
                              ("research/../../notes.md", "link-outside-set")):
@@ -799,11 +799,11 @@ class Links(Case):
         self.assertTrue(self.messages("[x](research/SPRINT83-PLAN-x.md)\n")[0].endswith("name it instead: "
                                                                                        "`SPRINT83-PLAN-x.md`"))
         self.write("BACKLOG.md", "Latest assigned: B9\n\n- **B9** Offline — [notes](BACKLOG/B9-offline.md)\n")
-        self.write("BACKLOG/B9-offline.md", "# Offline\n\n[a](../SPRINT84-sharadar-ingest/research/notes.md)\n")
+        self.write("BACKLOG/B9-offline.md", "# Offline\n\n[a](../SPRINT84-csv-import/research/notes.md)\n")
         self.assertEqual([r for r in self.rules() if r[0] == "BACKLOG/B9-offline.md"],
                          [("BACKLOG/B9-offline.md", 3, "link-other-sprint")])
         self.write("BACKLOG.md", "Latest assigned: B9\n\n- **B9** Offline — [notes](BACKLOG/B9-offline.md)\n"
-                                 "- **B8** Offline — [a](SPRINT84-sharadar-ingest/research/notes.md)\n")
+                                 "- **B8** Offline — [a](SPRINT84-csv-import/research/notes.md)\n")
         self.assertEqual([r for r in self.rules() if r[0] == "BACKLOG.md"], [("BACKLOG.md", 4, "link-other-sprint")])
 
     def test_the_message_says_only_what_is_true_of_the_link(self):
@@ -819,8 +819,8 @@ class Links(Case):
                                 self.messages(f"[x]({target})\n"))
         for message in (self.messages("[x](../SPRINT84-s/sub/notes.md)\n")[0], self.messages("[x](./)\n")[0]):
             self.assertNotIn("bare file name only", message)
-        self.assertEqual(self.messages("[x](../SPRINT84-sharadar-ingest/notes.md)\n"), [
-            "a link to ../SPRINT84-sharadar-ingest/notes.md, through the directory's own name: a sprint doc links a "
+        self.assertEqual(self.messages("[x](../SPRINT84-csv-import/notes.md)\n"), [
+            "a link to ../SPRINT84-csv-import/notes.md, through the directory's own name: a sprint doc links a "
             "file of its own directory by its bare file name, and a file in a sub-folder by its path below the "
             "directory; link it by its path below the directory: `notes.md`"])
         self.assertTrue(self.messages("[x](../SPRINT84-s/sub/notes.md)\n")[0].endswith(
@@ -850,8 +850,8 @@ class Links(Case):
         self.assertIn("is not told from the directory itself", self.messages("[x](research/SPRINT84-s/)\n")[0])
 
     def test_a_bare_name_is_within_the_directory_an_extra_document_included(self):
-        body = ("[a](SPRINT84-NOTES-sharadar-ingest.md) [b](SPRINT84-PRD-x.txt) [c](research.md#top) "
-                "[d](chart.png) [e](./sub.md) [f](BACKLOG.md) [g](SPRINT84-PLAN-sharadar-ingest.md)\n")
+        body = ("[a](SPRINT84-NOTES-csv-import.md) [b](SPRINT84-PRD-x.txt) [c](research.md#top) "
+                "[d](chart.png) [e](./sub.md) [f](BACKLOG.md) [g](SPRINT84-PLAN-csv-import.md)\n")
         self.assertEqual(self.found(body), [])
         self.assertClean()
 
@@ -860,40 +860,40 @@ class Links(Case):
                          [(1, "link-other-sprint"), (1, "link-epic-doc")])
 
     def test_a_link_through_another_sprints_directory(self):
-        for target in (f"{UP}/docs/SPRINT83-macro-rates-ingest/SPRINT83-PLAN-macro-rates-ingest.md",
-                       "../SPRINT83-macro-rates-ingest/SPRINT83-NOTES-x.md#top",
-                       "../SPRINT83-macro-rates-ingest/chart.png", "../SPRINT83-macro-rates-ingest/",
-                       "..\\SPRINT83-macro-rates-ingest\\chart.png", "../DONE/SPRINT83-macro-rates-ingest/a.md"):
+        for target in (f"{UP}/docs/SPRINT83-export-formats/SPRINT83-PLAN-export-formats.md",
+                       "../SPRINT83-export-formats/SPRINT83-NOTES-x.md#top",
+                       "../SPRINT83-export-formats/chart.png", "../SPRINT83-export-formats/",
+                       "..\\SPRINT83-export-formats\\chart.png", "../DONE/SPRINT83-export-formats/a.md"):
             with self.subTest(target):
                 self.assertEqual(self.found(f"[x]({target})\n"), [(1, "link-other-sprint")])
-        self.assertEqual(self.messages("[x](../SPRINT83-macro-rates-ingest/chart.png)\n"), [
-            "a link to ../SPRINT83-macro-rates-ingest/chart.png, into the directory of sprint 83: a sprint doc links "
+        self.assertEqual(self.messages("[x](../SPRINT83-export-formats/chart.png)\n"), [
+            "a link to ../SPRINT83-export-formats/chart.png, into the directory of sprint 83: a sprint doc links "
             "only within its own directory, and this link breaks when either sprint is archived; write the path in "
-            "backticks instead, from the project root: `docs/SPRINT83-macro-rates-ingest/chart.png`"])
+            "backticks instead, from the project root: `docs/SPRINT83-export-formats/chart.png`"])
         # the sprint's own directory by a path part is no other sprint's
-        self.assertEqual(self.found("[x](../SPRINT84-sharadar-ingest/chart.png)\n"), [(1, "link-outside-set")])
+        self.assertEqual(self.found("[x](../SPRINT84-csv-import/chart.png)\n"), [(1, "link-outside-set")])
         # a sprint's directory itself is judged with and without its slash, and in any case
-        for target in ("../SPRINT83-macro-rates-ingest", "../sprint83-macro-rates-ingest/chart.png"):
+        for target in ("../SPRINT83-export-formats", "../sprint83-export-formats/chart.png"):
             with self.subTest(target):
                 self.assertEqual(self.found(f"[x]({target})\n"), [(1, "link-other-sprint")])
-        self.assertEqual(self.found("[x](../SPRINT84-sharadar-ingest)\n"), [(1, "link-outside-set")])
+        self.assertEqual(self.found("[x](../SPRINT84-csv-import)\n"), [(1, "link-outside-set")])
 
     def test_a_shared_file_may_not_link_into_any_sprints_directory(self):
         self.write("BACKLOG.md", "Latest assigned: B9\n\n- **B9** Offline — [notes](BACKLOG/B9-offline.md)\n")
         self.write("BACKLOG/B9-offline.md",
-                   "# Offline\n\n[a](../SPRINT84-sharadar-ingest/chart.png) [b](../SPRINT84-sharadar-ingest/) "
-                   "[c](../SPRINT84-sharadar-ingest/SPRINT84-NOTES-x.md) [d](../notes.txt) [e](a.md)\n")
+                   "# Offline\n\n[a](../SPRINT84-csv-import/chart.png) [b](../SPRINT84-csv-import/) "
+                   "[c](../SPRINT84-csv-import/SPRINT84-NOTES-x.md) [d](../notes.txt) [e](a.md)\n")
         self.assertEqual(self.rules(), [("BACKLOG/B9-offline.md", 3, "link-other-sprint")] * 3)
         self.assertEqual(self.messages_of("BACKLOG/B9-offline.md")[0],
-                         "a link to ../SPRINT84-sharadar-ingest/chart.png, into the directory of sprint 84: a file "
+                         "a link to ../SPRINT84-csv-import/chart.png, into the directory of sprint 84: a file "
                          "that is not archived with that sprint names its docs and never links them, as the link "
                          "breaks when the sprint is archived; write the path in backticks instead, from the project "
                          "root")
         self.assertTrue(self.messages_of("BACKLOG/B9-offline.md")[2].endswith("name it instead: `SPRINT84-NOTES-x.md`"))
         # the form of a sprint's directory: with no slash, and in any case
         self.write("BACKLOG/B9-offline.md",
-                   "# Offline\n\n[a](../SPRINT84-sharadar-ingest) [b](../sprint84-sharadar-ingest/notes.md) "
-                   "[c](SPRINT84-sharadar-ingest)\n")
+                   "# Offline\n\n[a](../SPRINT84-csv-import) [b](../sprint84-csv-import/notes.md) "
+                   "[c](SPRINT84-csv-import)\n")
         self.assertEqual(self.rules(), [("BACKLOG/B9-offline.md", 3, "link-other-sprint")] * 3)
 
     def test_a_link_into_an_epics_directory(self):
@@ -972,34 +972,34 @@ class Links(Case):
                                             (4, "link-other-sprint"), (5, "link-outside-set")])
 
     def test_a_link_to_another_sprints_doc(self):
-        for target in ("SPRINT83-PLAN-macro-rates-ingest.md", "DONE/SPRINT83-PLAN-macro-rates-ingest.md",
-                       "./DONE/SPRINT83-PLAN-macro-rates-ingest.md#p3", f"{UP}/docs/SPRINT83-PLAN-macro-rates-ingest.md",
-                       "<DONE/SPRINT83-PLAN-macro-rates-ingest.md>", "SPRINT83-PLAN-macro-rates-ingest.md 'title'",
-                       "DONE\\SPRINT83-PLAN-macro-rates-ingest.md", "SPRINT85-STATE-x.md", "SPRINT07-PRD-old.md"):
+        for target in ("SPRINT83-PLAN-export-formats.md", "DONE/SPRINT83-PLAN-export-formats.md",
+                       "./DONE/SPRINT83-PLAN-export-formats.md#p3", f"{UP}/docs/SPRINT83-PLAN-export-formats.md",
+                       "<DONE/SPRINT83-PLAN-export-formats.md>", "SPRINT83-PLAN-export-formats.md 'title'",
+                       "DONE\\SPRINT83-PLAN-export-formats.md", "SPRINT85-STATE-x.md", "SPRINT07-PRD-old.md"):
             with self.subTest(target):
                 self.assertEqual(self.found(f"See [it]({target}) for the plan.\n"), [(1, "link-other-sprint")])
 
     def test_the_message_names_the_fix(self):
-        self.write(OWN, "Sprint: 84\n\nBuilt on [S83](DONE/SPRINT83-PLAN-macro-rates-ingest.md#p3).\n")
+        self.write(OWN, "Sprint: 84\n\nBuilt on [S83](DONE/SPRINT83-PLAN-export-formats.md#p3).\n")
         code, report = self.run_check()
         self.assertEqual(code, 1)
         self.assertEqual(report["violations"], [{
             "file": OWN, "line": 3, "rule": "link-other-sprint",
-            "message": "a link to DONE/SPRINT83-PLAN-macro-rates-ingest.md#p3, a doc of sprint 83: a sprint doc links "
+            "message": "a link to DONE/SPRINT83-PLAN-export-formats.md#p3, a doc of sprint 83: a sprint doc links "
                        "only within its own directory, and this link breaks when either sprint is archived; "
-                       "name it instead: `SPRINT83-PLAN-macro-rates-ingest.md`"}])
+                       "name it instead: `SPRINT83-PLAN-export-formats.md`"}])
         text = check.run(self.arguments())[1]
-        self.assertIn(f"\n{OWN}:3: link-other-sprint: a link to DONE/SPRINT83-PLAN-macro-rates-ingest.md#p3, ", text)
+        self.assertIn(f"\n{OWN}:3: link-other-sprint: a link to DONE/SPRINT83-PLAN-export-formats.md#p3, ", text)
         self.assertTrue(text.endswith("\nResult: action needed\n"))
 
     def test_a_link_to_an_epic_doc(self):
-        for target in ("EPIC03-PRD-reference-data-layer.md", "EPIC03-ROADMAP-reference-data-layer.md#sprints",
+        for target in ("EPIC03-PRD-payments-platform.md", "EPIC03-ROADMAP-payments-platform.md#sprints",
                        "DONE/EPIC02-THOUGHTS-index-membership.md"):
             with self.subTest(target):
                 self.assertEqual(self.found(f"Epic: 03\n\n[charter]({target})\n"), [(3, "link-epic-doc")])
-        self.write(OWN, "[charter](EPIC03-PRD-reference-data-layer.md)\n")
+        self.write(OWN, "[charter](EPIC03-PRD-payments-platform.md)\n")
         message = self.run_check()[1]["violations"][0]["message"]
-        self.assertTrue(message.endswith("; name it instead: `EPIC03-PRD-reference-data-layer.md`"), message)
+        self.assertTrue(message.endswith("; name it instead: `EPIC03-PRD-payments-platform.md`"), message)
 
     def test_a_link_to_any_other_doc(self):
         for target in ("../BACKLOG.md", "../DEFERRED.md", "../SPRINT-INDEX.md", "../DONE/README.md", "../EPIC-INDEX.md",
@@ -1019,7 +1019,7 @@ class Links(Case):
     def test_a_link_to_code_or_an_image_gives_the_path_from_the_root(self):
         cases = {
             f"{UP}/secmaster/decisions/sp500-FRC.json": "secmaster/decisions/sp500-FRC.json",
-            f"{UP}/src/ingest/sharadar.py#L12": "src/ingest/sharadar.py",
+            f"{UP}/src/export/csv_writer.py#L12": "src/export/csv_writer.py",
             "../img/SPRINT83-chart.png": "docs/img/SPRINT83-chart.png",
             "../DONE/": "docs/DONE",
             UP: ".",
@@ -1051,7 +1051,7 @@ class Links(Case):
         body = "\n".join((
             "[a URL](https://example.com/docs/SPRINT83-PLAN-x.md) and [mail](mailto:a@example.com)",
             "[an anchor](#non-goals) and [a URL to code](https://github.com/o/r/blob/main/src/a.py)",
-            "Named, as it should be: `SPRINT83-PLAN-macro-rates-ingest.md` and `EPIC03-PRD-reference-data-layer.md`",
+            "Named, as it should be: `SPRINT83-PLAN-export-formats.md` and `EPIC03-PRD-payments-platform.md`",
             "In a code span: `[x](SPRINT83-PLAN-x.md)` and ``[y](EPIC03-PRD-y.md)``",
             "```markdown",
             "[in a fence](SPRINT83-PLAN-x.md)",
@@ -1064,7 +1064,7 @@ class Links(Case):
         self.assertEqual(self.found("a ` b [x](SPRINT83-PLAN-x.md)\n"), [(1, "link-other-sprint")])
 
     def test_a_link_reference_definition(self):
-        body = "Built on [the plan][s83].\n\n[s83]: DONE/SPRINT83-PLAN-macro-rates-ingest.md\n   [e]: <EPIC03-PRD-a.md>\n"
+        body = "Built on [the plan][s83].\n\n[s83]: DONE/SPRINT83-PLAN-export-formats.md\n   [e]: <EPIC03-PRD-a.md>\n"
         self.assertEqual(self.found(body), [(3, "link-other-sprint"), (4, "link-epic-doc")])
 
     def test_a_target_is_reported_once_on_its_line(self):
@@ -1074,16 +1074,16 @@ class Links(Case):
                                             (2, "link-other-sprint")])
 
     def test_every_kind_of_a_sprints_doc_is_checked(self):
-        line = "[S83](SPRINT83-PLAN-macro-rates-ingest.md)\n"
+        line = "[S83](SPRINT83-PLAN-export-formats.md)\n"
         for kind in ("THOUGHTS", "PRD", "PLAN", "TASKS", "STATE"):
-            self.write(f"SPRINT84-sharadar-ingest/SPRINT84-{kind}-sharadar-ingest.md", line)
+            self.write(f"SPRINT84-csv-import/SPRINT84-{kind}-csv-import.md", line)
         self.assertEqual(sorted(self.rules()), sorted(
-            (f"SPRINT84-sharadar-ingest/SPRINT84-{kind}-sharadar-ingest.md", 1, "link-other-sprint")
+            (f"SPRINT84-csv-import/SPRINT84-{kind}-csv-import.md", 1, "link-other-sprint")
             for kind in ("THOUGHTS", "PRD", "PLAN", "TASKS", "STATE")))
 
     def test_the_archive_and_other_docs_are_not_checked(self):
-        line = "[S83](SPRINT83-PLAN-macro-rates-ingest.md) [epic](EPIC03-PRD-a.md) [w](WORKFLOW-a.md)\n"
-        for name in ("DONE/SPRINT84-PRD-sharadar-ingest.md", "DONE/README.md", "EPIC03-ROADMAP-a.md",
+        line = "[S83](SPRINT83-PLAN-export-formats.md) [epic](EPIC03-PRD-a.md) [w](WORKFLOW-a.md)\n"
+        for name in ("DONE/SPRINT84-PRD-csv-import.md", "DONE/README.md", "EPIC03-ROADMAP-a.md",
                      "WORKFLOW-a.md", "INCIDENTS.md", "SPRINT84-NOTES-a.md"):
             self.write(name, line)
         self.assertClean()
@@ -1139,12 +1139,12 @@ class Deferred(Case):
         self.assertEqual(third["sprint"], "07 P3.4")
         self.assertEqual(third["trigger"], "the export log of the last 30 days: no line with `path=legacy`")
         self.assertEqual(third["review_by"], "2026-12-01")
-        self.assertEqual(third["check"], "python tools/checks/legacy_export_calls.py --days 30")
+        self.assertEqual(third["check"], "python checks/legacy_export_calls.py --days 30")
         self.assertIsNone(fifth["check"])
         self.assertEqual(fifth["review_by"], "2027-03-01 (re-dated 2026-12-01: two months of reports so far, no mismatch)")
         code, text = check.run(self.arguments(today="2026-12-01"))
         self.assertEqual(code, 0)
-        self.assertIn("  check: python tools/checks/legacy_export_calls.py --days 30\n", text)
+        self.assertIn("  check: python checks/legacy_export_calls.py --days 30\n", text)
         self.assertIn("  no check named\n", text)
 
     def test_the_lines_of_the_reference_keep_their_limits(self):
@@ -2814,7 +2814,7 @@ class SprintWorkspaces(Case):
         self.assertEqual(self.report()[1]["violations"], [])
 
     def test_links_in_a_worktrees_own_docs(self):
-        link = "[S86](SPRINT86-PRD-macro-releases-ingest.md) [epic](EPIC03-PRD-a.md) [set](SPRINT87-PRD-b.md)\n"
+        link = "[S86](SPRINT86-PRD-pdf-reports.md) [epic](EPIC03-PRD-a.md) [set](SPRINT87-PRD-b.md)\n"
         docs = {
             "SPRINT87-THOUGHTS-b.md": "Sprint: 87\n\n" + link,
             "SPRINT87-STATE-b.md": "[w](../../deploy/RUNBOOK.md) [code](../../src/a.py)\n",
@@ -2828,14 +2828,14 @@ class SprintWorkspaces(Case):
         self.assertEqual([(v["file"], v["line"], v["rule"]) for v in report["violations"]], [
             (thoughts, 3, "link-other-sprint"), (thoughts, 3, "link-epic-doc"), (state, 1, "link-outside-set"),
             (state, 1, "link-outside-set")])
-        self.assertIn(f"\n{thoughts}:3: link-other-sprint: a link to SPRINT86-PRD-macro-releases-ingest.md, a doc of "
+        self.assertIn(f"\n{thoughts}:3: link-other-sprint: a link to SPRINT86-PRD-pdf-reports.md, a doc of "
                       "sprint 86: ", text)
         # The path from the root is the worktree's: its docs directory is docs/ there too.
         self.assertTrue(report["violations"][3]["message"].endswith("from the project root: `src/a.py`"))
         self.assertEqual(report["sprint_workspaces"][0]["found"], ["THOUGHTS", "STATE"])
 
     def test_a_doc_checked_in_the_worktree_is_not_reported_from_the_docs_directory(self):
-        link = "[S86](SPRINT86-PRD-macro-releases-ingest.md)\n"
+        link = "[S86](SPRINT86-PRD-pdf-reports.md)\n"
         tree = self.worktree("wt", "sprint/87-b", {"SPRINT87-THOUGHTS-b.md": link})
         self.write("SPRINT87-b/SPRINT87-THOUGHTS-b.md", link)  # the start commit's copy on the default branch
         self.write("SPRINT87-b/SPRINT87-PRD-b.md", link)  # not in the worktree: still checked here

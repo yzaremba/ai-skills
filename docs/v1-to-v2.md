@@ -15,9 +15,10 @@ How to read the tables:
 - **v2 location** names the file and, in quotes, the section.
 - **Status** is one of: `carried` (the same words, or the same words with more beside
   them, which the last section lists); `carried, reworded` and what changed;
-  `changed by R<id>` and what changed; `dropped under R<id>` and why. The ids are
-  requirements of the sprint that made v2; a lettered decision, such as decision U, is
-  one of that sprint's PRD decisions.
+  `changed by R<id>` and what changed; `changed since v2` and what changed, for a rule a
+  later sprint changed; `dropped under R<id>` and why. The ids are requirements of the
+  sprint that made v2; a lettered decision, such as decision U, is one of that sprint's
+  PRD decisions.
 - Two rewordings run through every file and are not repeated in each row. `docs/`
   became "the sprint docs directory", a setting whose default is `docs/` (R3.3). A
   reference to a v1 file became a reference to the skill by name (R3.1). A row that
@@ -57,9 +58,9 @@ How to read the tables:
 | TASKS-line discipline: git log is the record (L100) | [conventions.md][p-conv], "TASKS-line discipline" | carried, reworded: directory and names only |
 | TASKS-line discipline: the ~150 characters rule of thumb (L101) | [conventions.md][p-conv], "TASKS-line discipline", "Format limits" | changed by R3.12: an exact limit of 150 |
 | "Last updated" hygiene (L103-108) | [conventions.md][p-conv], "Last updated hygiene" | carried |
-| Implementation: opening (L110-112) | [stage-3-implementation.md][p-s3i], opening, "Resolve the choices" | changed by R5.4: the single consolidated prompt stays one prompt under either question setting |
+| Implementation: opening (L110-112) | [stage-3-implementation.md][p-s3i], opening, "Resolve the choices" | changed since v2: each choice the user does not state takes its recommended option, and no prompt is put |
 | Choice 1, target (L114) | [stage-3-implementation.md][p-s3i], "Resolve the choices" | changed by R3.5: a next implementable task that is a member of a parallel group means the whole group |
-| Choice 2, workspace (L115) | [conventions.md][p-conv], "The sprint's workspace"; [stage-3-implementation.md][p-s3i], "Resolve the choices"; [claude-code.md][p-cc], "The sprint worktree" | changed by R3.9: the worktree or branch is made right after the start commit, where the question is put once; the implementation choice states it and asks only a sprint that has none. "Orchestrator" is the build lead; the provider's throwaway worktree is named in the provider note (R3.2) |
+| Choice 2, workspace (L115) | [conventions.md][p-conv], "The sprint's workspace"; [stage-3-implementation.md][p-s3i], "Resolve the choices"; [claude-code.md][p-cc], "The sprint worktree" | changed by R3.9 and since v2: the worktree or branch is made right after the start commit, and the question of which is put only where neither the user nor the project's guidance has said; the implementation choice states it, and a sprint that has none gets the one the guidance gives or, where it gives none, is asked. "Orchestrator" is the build lead; the provider's throwaway worktree is named in the provider note (R3.2) |
 | Choice 3, adversarial pass (L116) | [stage-3-implementation.md][p-s3i], "Resolve the choices" | changed by R3.2: "a separate reviewer" for "a reviewer agent", and where no reviewer can be started the session stops and asks instead of reviewing its own work |
 | Choice 4, commit cadence (L117) | [stage-3-implementation.md][p-s3i], "Resolve the choices" | changed by R3.5 and decision U: the cadence also authorizes a parallel group's commits, and "don't commit" makes a group serial. The Ready commit of the close is covered by the user's word to close the sprint, under every cadence |
 | Choice 5, implementer (L118) | [stage-3-implementation.md][p-s3i], "Resolve the choices", "Which implementer a step gets" | changed by R3.2: the default is a separate implementer, not the `sprint-coder` agent, and where none can be started the build lead's own session is the implementer |

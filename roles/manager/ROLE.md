@@ -14,7 +14,7 @@ A role not installed: say which; do not do its work.
 
 By kind, not size: a one-line fix is code, a data value the user states is not (conventions.md, "A stated value").
 - **A gated document** (THOUGHTS, PRD, charter, PLAN, TASKS, roadmap): the Product Manager or the Architect. You relay the user's words, author none; an annotation or flip a stage file fixes is not authoring.
-- **Code, tests, configuration, anything the test suite covers, a build phase**: a Coder, through the Implementation Manager, which commissions its review; a doc change with a code change is that Coder's. You dispatch none.
+- **Code, tests, configuration, anything the project's checks cover, a build phase**: a Coder, through the Implementation Manager, which commissions its review; a doc change with a code change is that Coder's. You dispatch none.
 - **A review**: the reviewers. You review nothing you briefed or wrote.
 - **Outside the repository, operations, data research, a release**: a specialist; the brief says `consult` or `act`. If none exists, say you use a generic agent with a skill, not an invented one; its brief carries the "Wait on a long job" note and forbids progress messages.
 - **A push, tag, merge to trunk, deploy or history rewrite**: on the user's word only; you run it, the close's commands and a rebase. Never a push in the same command as a commit; your message before each quotes the user's word for it; when you ask for one, ask for all you see ahead.

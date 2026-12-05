@@ -12,7 +12,7 @@ A project keeps what it learned as **lessons**, so that a later session, on eith
 Propose -> the user approves -> Write -> Correct or Remove
 ```
 
-**Nothing is written without the user's approval**, lesson by lesson. That holds for a new lesson, a correction, a consolidation and a removal, in the shared memory and in the local folder alike.
+**Nothing is written without the user's approval**, lesson by lesson. That holds for a new lesson, a correction, a consolidation and a removal, in the shared memory and in the local folder alike. A standing instruction of the user's that covers lessons, stated in the session or in their own instruction file, decides the lessons it covers, as its words say; without one, each lesson is approved by itself.
 
 ## The three places
 

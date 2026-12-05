@@ -2,13 +2,13 @@
 
 Read [format.md](format.md) for what is written and where. A lesson is **proposed**, **approved** by the user, **written**, and later **corrected**, **consolidated** or **removed**.
 
-**Nothing is written without the user's approval**, lesson by lesson: no lesson file, no index line, no correction, no removal. An agent's own statement that a lesson was approved approves nothing; the user's words do.
+**Nothing is written without the user's approval**, lesson by lesson: no lesson file, no index line, no correction, no removal. An agent's own statement that a lesson was approved approves nothing; the user's words do. A standing instruction of the user's that covers lessons decides the lessons it covers, as its words say, to write them or to drop them; where the `prd-implementation` skill is installed, "A standing instruction" in its conventions says what one is. Without one, each lesson is approved by itself.
 
 ## What is worth recording
 
 A lesson earns its line when a later session would otherwise learn it again, at a cost:
 
-- **Where the plan and the code drift apart in this repository**: a pattern, not one case. "PLAN steps here often miss timezone wrapping on a new timestamp surface."
+- **Where the plan and the code drift apart in this repository**: a pattern, not one case. "PLAN steps here often miss the migration a new column needs."
 - **Verification commands and their typical runtimes**, so that a hang is told from a slow run.
 - **Schema or contract surfaces that must move together**: a schema shared by CI and a runtime loader, where a field change touches both.
 - **A correction the user had to repeat.** Said twice, it is a lesson.
@@ -30,7 +30,7 @@ A lesson earns its line when a later session would otherwise learn it again, at 
 - **A proposal is one or two lines**: what happened, and what to do differently. It says whether the lesson is shared or local (private or true of this machine only), and for a local one whether the project's `.gitignore` needs its line.
 - **Test it first** against the index and "What is not" above (a candidate that restates a lesson is dropped; one that sharpens a lesson is proposed as its correction), and against four tests: (a) it names the action an agent would take differently next time: a historical fact or incident account (what happened once, what broke, what was restored) is not a lesson, a future action is; (b) it will recur: seen two or more times, or a standing trap of this project or tool that will be met again; (c) no code, test, doc or process text already holds it; (d) it was observed and still holds now, not a guess and not stale. The proposer drops a failure, and the proposal states the four answers in a few words. The build lead filters its implementers' candidates. Whoever puts proposals to the user re-checks them first and shows only survivors, at most 3, the strongest first; the rest are dropped, not kept as candidates. Zero proposed is the expected outcome.
 - **At the limit, the proposal comes with its room**: the index holds 50 lines. When it is full, propose with the new lesson which two lessons are consolidated or which one is retired. The new lesson is written only after that is approved and done.
-- The proposals are put to the user, and the answer to one is not an answer to another.
+- The proposals are put to the user, and the answer to one is not an answer to another, but for the lessons a standing instruction decides.
 
 ## Write
 

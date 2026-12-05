@@ -452,7 +452,7 @@ says how a project defines one.
 
 | Role | What it does | Claude Code | Codex |
 |------|--------------|-------------|-------|
-| Manager | The session the user starts: routes requests, holds the gates, runs the commands of a sprint's close and, on the user's word, a move, rename or deletion of a whole file that a stage file gives as a command, writes no file. | `claude --agent manager --effort medium`, or `/manager` in a session | `codex --profile manager --no-daemon`, or `$manager` in a session |
+| Manager | The session the user starts: does what needs no separate judgement itself, a data value the user states included, routes the rest and holds the gates. Authors no gated document and writes no code. | `claude --agent manager --effort medium`, or `/manager` in a session | `codex --profile manager --no-daemon`, or `$manager` in a session |
 | Product Manager | Keeps the backlog and develops one idea with the user into THOUGHTS and a PRD, or an epic's charter. | Dispatched by the Manager, which relays its questions; the user may also type in its thread. Or loaded: `/product-manager` | Dispatched by the Manager, which relays its questions. Or loaded: `$product-manager` |
 | Idea Reviewer | The critical pass on THOUGHTS and a PRD or a charter. Reads, and changes nothing. | Dispatched by the Manager | Dispatched by the Manager |
 | Architect | Turns a final PRD into PLAN and TASKS, and a final charter into the epic's roadmap. | Dispatched by the Manager, which relays its questions; the user may also type in its thread. Or loaded: `/architect` | Dispatched by the Manager, which relays its questions. Or loaded: `$architect` |
@@ -862,10 +862,11 @@ and each skill's `SKILL.md`.
 
 - **The Manager now writes files. What can it still not do?** It does what needs no
   separate judgement: deferred items, a backlog line, the sprint index, the archive
-  change, commits of named files on the user's word, a rebase. It cannot author a gated
-  document, write code or tests, dispatch a Coder, review what it briefed, or change state
-  outside the repository; a push, tag, merge to trunk, deploy or history rewrite needs the
-  user's word. The list and the reasons are in
+  change, commits of named files on the user's word, a rebase, a data value the user
+  states. It cannot author a gated document, write code or tests but for such a value,
+  dispatch a Coder, review what it briefed, or change state outside the repository; a
+  push, tag, merge to trunk, deploy or history rewrite needs the user's word. The list
+  and the reasons are in
   [`docs/agent-roles-framework.md`](docs/agent-roles-framework.md).
 
 - **`--check` warns that the dictionary was checked on an older version. What do I do?**

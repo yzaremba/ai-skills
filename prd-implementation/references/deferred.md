@@ -84,7 +84,7 @@ Status: <open | resolved YYYY-MM-DD: how | dropped YYYY-MM-DD: why>
 `Check:` names a script kept in the project, with its arguments, written as the command line someone would run **from the project root**.
 
 ```text
-Check: python tools/checks/legacy_export_calls.py --days 30
+Check: python checks/legacy_export_calls.py --days 30
 ```
 
 - The script is a file in the project's repository, named by its path from the project root. It is written and reviewed like any other code of the project. One script with its arguments: no pipe, no chain of commands. Logic belongs in the script.
@@ -145,7 +145,7 @@ Status: resolved 2026-10-28: switched in 4e19c0a
 Sprint: 07 P3.4
 Trigger: the export log of the last 30 days: no line with `path=legacy`
 Review by: 2026-12-01
-Check: python tools/checks/legacy_export_calls.py --days 30
+Check: python checks/legacy_export_calls.py --days 30
 Status: open
 
 ### D5 — Decide whether the nightly reconciliation stays on

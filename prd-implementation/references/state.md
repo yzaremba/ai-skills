@@ -73,7 +73,7 @@
 
 ## Lesson candidates
 
-<none | one line per candidate, with the step it came from: "P2.3: the suite needs the system Python" | after the user's answer at the close, one line per approved lesson not yet written: "approved, to write: <lesson>">
+<none | one line per candidate, with the step it came from: "P2.3: the tests need a seeded database" | after the user's answer at the close, one line per approved lesson not yet written: "approved, to write: <lesson>">
 ```
 
 ## A hotfix's STATE

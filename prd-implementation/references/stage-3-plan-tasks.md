@@ -91,12 +91,12 @@ The task lifecycle, TASKS-line discipline, the format limits and "Last updated" 
 PLAN:
 
 ```markdown
-### P2.3 — Add `getTradesByPosition()` to `MariaDbTradeRepositoryApi`
+### P2.3 — Add `trades_for_position()` to `TradeRepository`
 
 > Covers: R2.1
 > Depends on: P2.1
 
-In `trading_assistant_api/lib/src/repositories/mariadb_repositories.dart`:
+In `src/repositories/trade_repository.py`:
 - New method returning trades for a given accountId + symbol, ordered by trade_date ASC
 
 ### P2.4 — Add the `position_id` column to `trades` and its migration
@@ -109,7 +109,7 @@ In `trading_assistant_api/lib/src/repositories/mariadb_repositories.dart`:
 TASKS:
 
 ```markdown
-- [ ] **P2.3** — Add `getTradesByPosition()` to `MariaDbTradeRepositoryApi`
+- [ ] **P2.3** — Add `trades_for_position()` to `TradeRepository`
 - [ ] **P2.4** **[hard]** — Add the `position_id` column to `trades` and its migration
 ```
 

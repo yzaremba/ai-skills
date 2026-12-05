@@ -24,7 +24,7 @@ The index is a block in the project's `AGENTS.md`, in the project root, between 
 Lessons of this project, one line each. Before work a line applies to, read its file.
 
 <!-- project-memory:index:start -->
-- [Run the suite with the system Python](<memory dir>/system-python-for-tests.md): before any test run; `python` is another project's venv here
+- [Seed the test database first](<memory dir>/seed-test-database.md): before a test run on a fresh checkout; run the seed script
 - Local lessons, private or of this machine: read `<memory dir>/local/INDEX.md` if it exists.
 <!-- project-memory:index:end -->
 ```
@@ -39,10 +39,10 @@ Lessons of this project, one line each. Before work a line applies to, read its 
 
 ## A lesson file
 
-One file per lesson, `<memory dir>/<slug>.md`. The slug is short kebab-case and names the subject, not the date or the sprint: `system-python-for-tests.md`.
+One file per lesson, `<memory dir>/<slug>.md`. The slug is short kebab-case and names the subject, not the date or the sprint: `seed-test-database.md`.
 
 ```markdown
-# Run the suite with the system Python
+# Seed the test database first
 
 **Recorded:** YYYY-MM-DD, <sprint NN | outside a sprint>
 **Roles:** <all | who it concerns: the implementer, a reviewer, whoever commits, or the project's own names for them>
@@ -63,7 +63,7 @@ One file per lesson, `<memory dir>/<slug>.md`. The slug is short kebab-case and 
 - **All four are stated**: what, why, when it applies, which roles. A lesson that cannot say when it applies is not ready to be written.
 - **One lesson, one file, one screen.** A file that grows a second lesson is split; two files that say one thing are consolidated.
 - **No machine path** in a shared lesson: no home directory, user name or drive letter. Such a lesson is a local one.
-- **A sprint or epic doc is named, never linked**: by its file name in backticks, such as `` `SPRINT83-PLAN-macro-rates-ingest.md` ``. A sprint's or epic's close moves its directory into the archive, and a link to a doc in it would break.
+- **A sprint or epic doc is named, never linked**: by its file name in backticks, such as `` `SPRINT06-PLAN-export-formats.md` ``. A sprint's or epic's close moves its directory into the archive, and a link to a doc in it would break.
 - A correction overwrites the text and changes the `Recorded` date. The file keeps no history of itself: `git log` has it.
 
 ## The local folder
