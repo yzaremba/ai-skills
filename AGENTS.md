@@ -136,11 +136,12 @@ Lessons of this project, one line each. Before work a line applies to, read its 
 - [A subagent spawn costs ~40K tokens](docs/memory/subagent-spawn-cost.md): before spawning for small work or writing role text; prefer a follow-up
 - [Acceptance as a user](docs/memory/acceptance-as-a-user.md): planning or running an acceptance run; drive it as a user, friction is a finding
 - [Outcome over apparatus](docs/memory/outcome-over-apparatus.md): before adding a check, tool, document, proof or review; only when the user asks
-- [Edit every byte-identical copy](docs/memory/edit-every-identical-copy.md): a step changing a file kept identical in several units; edit every copy
+- [Edit every copy of a file or a rule](docs/memory/edit-every-identical-copy.md): a step changes a file or rule kept in several places; edit all
 - [Ask how the user does it today](docs/memory/ask-how-it-runs-today.md): before investigating the user's own environment; ask and look first
 - [Windows suite in every phase](docs/memory/windows-suite-every-phase.md): a phase changes cross-platform code; run the Windows suite then, not last
 - [Slide previews: 87px taller, then crop](docs/memory/slide-preview-render.md): re-rendering a slide preview; render 87px taller and crop
-- [Stop a suite run by process id](docs/memory/stop-suite-by-pid.md): stopping the setup suite; kill by pid, workers too, never `pkill -f`
+- [Stop or wait on a suite by pid](docs/memory/stop-suite-by-pid.md): stopping or waiting on the setup suite; by pid or log, never `pkill`/`pgrep -f`
 - [A step names what stays](docs/memory/step-names-what-stays.md): a step rewrites text or loosens a check; name what stays, test each kept report
+- [Measure what pays for a size limit](docs/memory/measure-size-payers.md): a PRD or PLAN adds loaded role text; measure the cuts before the gate
 - Local lessons, private or of this machine: read `docs/memory/local/INDEX.md` if it exists.
 <!-- project-memory:index:end -->
