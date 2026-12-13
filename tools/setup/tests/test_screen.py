@@ -22,7 +22,7 @@ from wfsetup import screen
 
 CLAUDE = {
     "tiers": {"fast": "haiku", "standard": "sonnet", "deep": "opus", "frontier": "fable"},
-    "efforts": {"low": "low", "medium": "medium", "high": "high", "max": "max"},
+    "efforts": {"low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max"},
 }
 
 

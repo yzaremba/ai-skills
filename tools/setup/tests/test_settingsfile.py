@@ -35,7 +35,7 @@ NEW = "model-list-new-model.json"
 
 CLAUDE_TIERS = {"fast": "haiku", "standard": "sonnet", "deep": "opus", "frontier": "fable"}
 CODEX_TIERS = {"fast": "gpt-6-luna", "standard": "gpt-6.1-sol", "deep": "gpt-6.1-sol", "frontier": "gpt-6-astra"}
-EFFORTS = {"low": "low", "medium": "medium", "high": "high", "max": "max"}
+EFFORTS = {"low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max"}
 PINNED = {
     "claude-code": {"tiers": CLAUDE_TIERS, "efforts": EFFORTS},
     "codex": {"tiers": CODEX_TIERS, "efforts": EFFORTS},
@@ -144,7 +144,7 @@ class ProposalTests(SettingsCase):
             "  standard  gpt-6.1-sol  low, medium, high, xhigh, max, ultra\n"
             "  deep      gpt-6.1-sol  low, medium, high, xhigh, max, ultra\n"
             "  frontier  gpt-6-astra  low, medium, high, xhigh, max, ultra\n"
-            "  effort names: low = low, medium = medium, high = high, max = max\n",
+            "  effort names: low = low, medium = medium, high = high, xhigh = xhigh, max = max\n",
             out,
         )
         self.assertIn("  fast      haiku   none: the model takes no effort setting\n", out)
@@ -225,7 +225,7 @@ class FlagTests(SettingsCase):
             (["--tier", "codex:deep="], "--tier codex:deep=: providers.codex.tiers.deep: must not be empty"),
             (["--effort", "codex:extreme=max"],
              "--effort codex:extreme=max: providers.codex.efforts.extreme: unknown key; known here: low, medium, "
-             "high, max"),
+             "high, xhigh, max"),
             (["--role-model", "codex:Not_A_Role=gpt-6-sol"],
              "--role-model codex:Not_A_Role=gpt-6-sol: providers.codex.role_models.Not_A_Role: unknown key; "
              "known here: <role id>"),

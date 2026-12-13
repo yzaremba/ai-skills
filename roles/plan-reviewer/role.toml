@@ -6,7 +6,7 @@ actions = ["read"]
 
 [profile]
 tier = "frontier"
-effort = "high"
+effort = "xhigh"
 cache = "long"
 
 [limits]

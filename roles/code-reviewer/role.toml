@@ -6,7 +6,7 @@ actions = ["commands"]
 
 [profile]
 tier = "frontier"
-effort = "high"
+effort = "xhigh"
 
 [limits]
 edits = false

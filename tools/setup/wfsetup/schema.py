@@ -18,7 +18,7 @@ SCHEMA_VERSION = 1
 VERSION_KEY = "schema_version"
 
 TIERS = ("fast", "standard", "deep", "frontier")
-EFFORTS = ("low", "medium", "high", "max")
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 # How long a role's context stays cached between its turns, where a provider
 # lets a definition say: ``long`` for a role that waits on the user or on
 # other agents. A role without the key takes the provider's own lifetime.

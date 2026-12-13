@@ -99,6 +99,7 @@ frontier = "fable"
 low = "low"
 medium = "medium"
 high = "high"
+xhigh = "xhigh"
 max = "max"
 
 [skills]
@@ -137,6 +138,7 @@ frontier = "gpt-6-astra"
 low = "low"
 medium = "medium"
 high = "high"
+xhigh = "xhigh"
 max = "max"
 
 [models."gpt-6.1-sol"]
@@ -228,6 +230,7 @@ SHIPPED_PROVIDERS = {
     "providers.claude-code.efforts.low": "low",
     "providers.claude-code.efforts.medium": "medium",
     "providers.claude-code.efforts.high": "high",
+    "providers.claude-code.efforts.xhigh": "xhigh",
     "providers.claude-code.efforts.max": "max",
     "providers.codex.tiers.fast": "gpt-6-luna",
     "providers.codex.tiers.standard": "gpt-6.1-sol",
@@ -236,6 +239,7 @@ SHIPPED_PROVIDERS = {
     "providers.codex.efforts.low": "low",
     "providers.codex.efforts.medium": "medium",
     "providers.codex.efforts.high": "high",
+    "providers.codex.efforts.xhigh": "xhigh",
     "providers.codex.efforts.max": "max",
 }
 SHIPPED_PROVIDERS_TEXT = "".join(f'{key} = "{value}"  (shipped)\n' for key, value in SHIPPED_PROVIDERS.items())
@@ -262,6 +266,7 @@ frontier = "a.large"
 low = "minimal"
 medium = "medium"
 high = "high"
+xhigh = "high"
 max = "extreme"
 
 [models.a-small]

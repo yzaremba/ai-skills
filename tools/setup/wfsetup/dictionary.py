@@ -17,7 +17,7 @@ A dictionary records what was checked about one provider on one day:
                               without notice
         note                  optional: a sentence for the user
     [tiers]                   tier -> model; all four tiers
-    [efforts]                 effort name -> the provider's value; all four
+    [efforts]                 effort name -> the provider's value; all five
     [role_models]             optional: role id -> model
     [cache]                   optional: cache name (``schema.CACHES``) -> the
                               provider's value for a definition; a provider

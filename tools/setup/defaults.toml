@@ -53,7 +53,7 @@ max_parallel_coders = 3
 # A role's tier or effort is overridden in a table of its id, for example:
 #   [roles.coder]
 #   tier = "deep"        # fast | standard | deep | frontier
-#   effort = "high"      # low | medium | high | max
+#   effort = "high"      # low | medium | high | xhigh | max
 
 [memory]
 # Where the project memory lives: a path relative to the project and inside

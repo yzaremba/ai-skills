@@ -424,13 +424,13 @@
             <p class="stage-eyebrow">Writes</p>
             <h2>Architect</h2>
             <p class="desc">PLAN and TASKS from a final PRD, with parallel groups and <code>light</code>/<code>hard</code> tags; an epic's roadmap.</p>
-            <div class="prof"><span class="tag">frontier · high</span><span class="tag flag">1h</span><span class="tag flag">load</span></div>
+            <div class="prof"><span class="tag">frontier · xhigh</span><span class="tag flag">1h</span><span class="tag flag">load</span></div>
           </div>
           <div class="card review">
             <p class="stage-eyebrow">Review · by the Manager</p>
             <h2>Plan Reviewer</h2>
             <p class="desc">Checks the PLAN against the PRD and the code, and every parallel claim in it. Runs no command.</p>
-            <div class="prof"><span class="tag">frontier · high</span><span class="tag flag">1h</span></div>
+            <div class="prof"><span class="tag">frontier · xhigh</span><span class="tag flag">1h</span></div>
           </div>
         </div>
 
@@ -449,13 +449,13 @@
               <h2>Coder</h2>
               <p class="desc">One brief, implemented and self-verified. Commits only when the brief asks; never pushes.</p>
               <div class="prof"><span class="tag">standard · medium</span></div>
-              <p class="note"><b>Hard Coder</b> <span class="mono">coder-hard</span>, same text, for steps tagged <code>**[hard]**</code> · <span class="mono">deep · high</span></p>
+              <p class="note"><b>Hard Coder</b> <span class="mono">coder-hard</span>, same text, for steps tagged <code>**[hard]**</code> · <span class="mono">deep · xhigh</span></p>
             </div>
             <div class="card review">
               <p class="stage-eyebrow">Review · by the IM</p>
               <h2>Code Reviewer</h2>
               <p class="desc">Adversarial pass on the diff against PLAN and PRD, then a convergence pass; runs the tests; changes nothing.</p>
-              <div class="prof"><span class="tag">frontier · high</span></div>
+              <div class="prof"><span class="tag">frontier · xhigh</span></div>
             </div>
           </div>
         </div>
@@ -535,9 +535,9 @@
         <table class="tiers">
           <thead><tr><th>Tier</th><th>Claude Code</th><th>Codex</th></tr></thead>
           <tbody>
-            <tr><td>standard</td><td>sonnet</td><td>gpt-6.1-terra</td></tr>
-            <tr><td>deep</td><td>opus</td><td>gpt-6.1-sol</td></tr>
-            <tr><td>frontier</td><td>fable</td><td>gpt-6.2-astra</td></tr>
+            <tr><td>standard</td><td>opus</td><td>gpt-6.2-sol</td></tr>
+            <tr><td>deep</td><td>opus</td><td>gpt-6.2-astra</td></tr>
+            <tr><td>frontier</td><td>fable</td><td>gpt-6.3-astra</td></tr>
           </tbody>
         </table>
         <p class="small">Shipped mapping in <code>providers/&lt;name&gt;/dictionary.toml</code>; <code>fast</code> (haiku · gpt-6-luna) is used by no shipped role. Claude Code enforces a role's tool limits; on Codex they are instructions.</p>

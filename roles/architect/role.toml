@@ -6,7 +6,7 @@ actions = ["session", "dispatch", "in-dialogue", "commands", "files", "commit"]
 
 [profile]
 tier = "frontier"
-effort = "high"
+effort = "xhigh"
 high_stakes_tier = "frontier"
 cache = "long"
 

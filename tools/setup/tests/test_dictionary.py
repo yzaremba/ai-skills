@@ -94,8 +94,8 @@ class FixtureDictionaryTests(support.ScratchCase):
         self.assertIsNone(claude.model("claude-opus-5-5"))
 
     def test_the_values_reached_only_by_an_override(self) -> None:
-        """`xhigh` and `ultra` are accepted values and not framework names."""
-        for name, extra in (("claude-code", {"xhigh"}), ("codex", {"xhigh", "ultra"})):
+        """`ultra` is an accepted value and not a framework name."""
+        for name, extra in (("claude-code", set()), ("codex", {"ultra"})):
             with self.subTest(provider=name):
                 loaded = self.all[name]
                 accepted = {value for model in loaded.models.values() for value in model.efforts}
@@ -204,7 +204,7 @@ class RepositoryDictionaryTests(support.ScratchCase):
         codex = " ".join(self.files["codex"].read_text(encoding="utf-8").replace("#", " ").split())
         self.assertNotIn("three current models", codex)
         self.assertNotIn("share a model by choice", codex)
-        self.assertIn("Deep stays on `gpt-6.1-sol`", codex)
+        self.assertIn("Deep serves the hard steps", codex)
         claude = " ".join(self.files["claude-code"].read_text(encoding="utf-8").replace("#", " ").split())
         self.assertNotIn("every kind of session", claude)
         self.assertIn("`agents-md` plugin is disabled", claude)
@@ -496,7 +496,7 @@ class FaultTests(support.CloneCase):
         )
         self.assertEqual(
             self.changed('max = "extreme"', 'max = "extreme"\nultra = "beyond"'),
-            ["efforts.ultra: unknown key; known here: low, medium, high, max"],
+            ["efforts.ultra: unknown key; known here: low, medium, high, xhigh, max"],
         )
         self.assertEqual(
             self.changed('visibility = "hide"', 'visibility = "hide"\ncontext = 1'),
@@ -577,8 +577,8 @@ class FaultTests(support.CloneCase):
             ["tiers.standard: missing; a dictionary maps every one of fast, standard, deep, frontier"],
         )
         self.assertEqual(
-            self.changed('high = "high"\n', ""),
-            ["efforts.high: missing; a dictionary maps every one of low, medium, high, max"],
+            self.changed('\nhigh = "high"\n', "\n"),
+            ["efforts.high: missing; a dictionary maps every one of low, medium, high, xhigh, max"],
         )
         self.assertEqual(
             self.changed("[models.a-plain]\nefforts = []\n", "[models.a-plain]\n"),

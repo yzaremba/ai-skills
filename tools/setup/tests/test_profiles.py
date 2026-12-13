@@ -465,7 +465,7 @@ class RoleFileTests(support.CloneCase):
     def test_faults_name_the_file_and_the_key(self) -> None:
         cases = {
             'tier = "huge"\neffort = "low"\n': 'profile.tier: "huge" is not allowed; allowed values: fast, standard, deep, frontier',
-            'tier = "fast"\neffort = "xhigh"\n': 'profile.effort: "xhigh" is not allowed; allowed values: low, medium, high, max',
+            'tier = "fast"\neffort = "extreme"\n': 'profile.effort: "extreme" is not allowed; allowed values: low, medium, high, xhigh, max',
             'tier = "fast"\n': "profile.effort: missing; a profile names a tier and an effort",
             'tier = "fast"\neffort = "low"\nmodel = "x"\n': "profile.model: unknown key; known here: tier, effort, high_stakes_tier, cache, hard",
             'tier = "fast"\neffort = "low"\ncache = "forever"\n': 'profile.cache: "forever" is not allowed; allowed values: long',

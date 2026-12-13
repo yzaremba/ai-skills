@@ -10,7 +10,7 @@ effort = "medium"
 
 [profile.hard]
 tier = "deep"
-effort = "high"
+effort = "xhigh"
 
 [limits]
 edits = true

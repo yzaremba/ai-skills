@@ -236,7 +236,7 @@ class ValidationTests(support.ScratchCase):
         )
         self.assertEqual(
             self.problems('[providers.codex.efforts]\nultra = "x"\n'),
-            ["providers.codex.efforts.ultra: unknown key; known here: low, medium, high, max"],
+            ["providers.codex.efforts.ultra: unknown key; known here: low, medium, high, xhigh, max"],
         )
 
     def test_a_wrong_type_names_the_file_and_the_key(self) -> None:
@@ -272,8 +272,8 @@ class ValidationTests(support.ScratchCase):
                 'process.questions: "in-bulk" is not allowed; allowed values: one-at-a-time, all-together',
             '[roles.coder]\ntier = "huge"\n':
                 'roles.coder.tier: "huge" is not allowed; allowed values: fast, standard, deep, frontier',
-            '[roles.coder]\neffort = "xhigh"\n':
-                'roles.coder.effort: "xhigh" is not allowed; allowed values: low, medium, high, max',
+            '[roles.coder]\neffort = "extreme"\n':
+                'roles.coder.effort: "extreme" is not allowed; allowed values: low, medium, high, xhigh, max',
         }
         for text, expected in cases.items():
             with self.subTest(text=text):
@@ -575,6 +575,7 @@ class DictionarySeamTests(support.CloneCase):
                 "providers.acme.efforts.low": ("minimal", "shipped", self.dictionary),
                 "providers.acme.efforts.medium": ("medium", "shipped", self.dictionary),
                 "providers.acme.efforts.high": ("high", "shipped", self.dictionary),
+                "providers.acme.efforts.xhigh": ("high", "shipped", self.dictionary),
                 "providers.acme.efforts.max": ("extreme", "shipped", self.dictionary),
                 "providers.acme.role_models.coder": ("x", "user", self.user_file),
             },
