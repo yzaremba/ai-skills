@@ -818,6 +818,296 @@ class UnsetTests(SettingsCase):
         self.assertEqual(self.data(self.project_file)["providers"]["codex"]["tiers"], {"deep": "gpt-6.1-sol"})
 
 
+class ResetMappingTests(SettingsCase):
+    """--reset-mapping: the tiers and efforts go back to the shipped dictionaries."""
+
+    CHANGED = ("--tier", "codex:deep=gpt-6-astra", "--effort", "codex:max=ultra", "--tier", "claude-code:fast=opus")
+
+    def test_the_users_file_gets_the_shipped_mapping_and_keeps_the_rest(self) -> None:
+        self.ok("--yes", *self.CHANGED, "--role-model", "codex:coder=gpt-6-sol", "--docs-dir", "sprints")
+        was = self.user_file.read_bytes()
+        out = self.ok("--yes", "--reset-mapping")
+        self.assertIn(
+            "--reset-mapping: the tiers and efforts of claude-code, codex are written as the shipped dictionaries "
+            "give them\n", out,
+        )
+        self.assertIn(
+            f"changes to {self.user_file}:\n"
+            '  providers.claude-code.tiers.fast: "opus" -> "haiku"\n'
+            '  providers.codex.tiers.deep: "gpt-6-astra" -> "gpt-6.1-sol"\n'
+            '  providers.codex.efforts.max: "ultra" -> "max"\n'
+            "replace file home:.agents/workflow.toml (backup)\n",
+            out,
+        )
+        self.assertEqual(self.data(), {
+            "schema_version": 1,
+            "process": {"docs_dir": "sprints"},
+            "providers": {
+                "claude-code": PINNED["claude-code"],
+                "codex": {**PINNED["codex"], "role_models": {"coder": "gpt-6-sol"}},
+            },
+        })
+        (saved,) = list(self.backups.glob("*/home/.agents/workflow.toml"))
+        self.assertEqual(saved.read_bytes(), was)
+        self.assertIn(f"the file as it was is in {saved.parents[2]}\n", out)
+        before = self.tree()
+        self.assertIn("nothing to write", self.ok("--yes", "--reset-mapping"))
+        self.assertEqual(self.tree(), before)
+
+    def test_provider_narrows_it(self) -> None:
+        self.ok("--yes", *self.CHANGED)
+        out = self.ok("--yes", "--reset-mapping", "--provider", "codex")
+        self.assertIn("the tiers and efforts of codex are written as", out)
+        self.assertEqual(self.data()["providers"]["codex"], PINNED["codex"])
+        self.assertEqual(self.data()["providers"]["claude-code"]["tiers"], {**CLAUDE_TIERS, "fast": "opus"})
+
+    def test_a_tier_or_an_effort_given_with_it_is_written_after_it(self) -> None:
+        self.ok("--yes", *self.CHANGED)
+        self.ok("--yes", "--reset-mapping", "--tier", "codex:fast=gpt-6-sol", "--effort", "codex:low=medium")
+        self.assertEqual(self.data()["providers"], {
+            "claude-code": PINNED["claude-code"],
+            "codex": {"tiers": {**CODEX_TIERS, "fast": "gpt-6-sol"}, "efforts": {**EFFORTS, "low": "medium"}},
+        })
+
+    def test_a_key_of_the_users_mapping_is_still_refused_by_reset(self) -> None:
+        self.assertIn("holds the tiers mapping in full",
+                      self.refused("--yes", "--reset-mapping", "--reset", "providers.codex.tiers.deep"))
+
+    def test_a_projects_file_has_its_mapping_taken_out(self) -> None:
+        self.ok("--yes")
+        self.ok("--yes", *self.CHANGED, "--role-model", "codex:coder=gpt-6-sol", "--docs-dir", "sprints", project=True)
+        was = self.project_file.read_bytes()
+        out = self.ok("--yes", "--reset-mapping", project=True)
+        self.assertIn(
+            f"--reset-mapping: the tiers and efforts of claude-code, codex are taken out of {self.project_file}; "
+            "the layers below give them\n", out,
+        )
+        self.assertIn(
+            '  providers.codex.tiers.deep: "gpt-6-astra" -> (taken out; the value is then "gpt-6.1-sol" from the '
+            "user layer)\n", out,
+        )
+        self.assertEqual(self.data(self.project_file), {
+            "schema_version": 1, "process": {"docs_dir": "sprints"},
+            "providers": {"codex": {"role_models": {"coder": "gpt-6-sol"}}},
+        })
+        (saved,) = list(self.root.glob("**/backups/*/project/.agents/workflow.toml"))
+        self.assertEqual(saved.read_bytes(), was)
+        self.assertEqual(self.data()["providers"], PINNED)   # the user's file is not the run's
+
+    def test_a_dry_run_shows_the_change_and_writes_nothing(self) -> None:
+        self.ok("--yes", *self.CHANGED)
+        before = self.tree()
+        out = self.ok("--yes", "--dry-run", "--reset-mapping")
+        self.assertIn('  providers.codex.tiers.deep: "gpt-6-astra" -> "gpt-6.1-sol"\n', out)
+        self.assertIn("replace file home:.agents/workflow.toml (backup)\n", out)
+        self.assertEqual(self.tree(), before)
+
+    def test_a_file_written_by_hand_needs_the_option(self) -> None:
+        text = AgainTests.HAND_WRITTEN + '\n[providers.codex.tiers]\ndeep = "gpt-6-astra"\n'
+        self.write(self.user_file, text)
+        out = self.ok("--yes", "--dry-run", "--reset-mapping")
+        self.assertIn("was written or edited by hand; a run that writes it needs --yes --rewrite-settings", out)
+        err = self.refused("--yes", "--reset-mapping")
+        self.assertIn("Setup rewrites the file from its values: every key is kept", err)
+        self.assertIn("Give --rewrite-settings with --yes to rewrite it", err)
+        # One that lacks the mapping is not given it at its end either: the reset is a change of the file.
+        self.write(self.user_file, AgainTests.HAND_WRITTEN)
+        self.assertIn("--rewrite-settings", self.refused("--yes", "--reset-mapping"))
+        self.write(self.user_file, text)
+        self.ok("--yes", "--rewrite-settings", "--reset-mapping")
+        self.assertEqual(self.data(), {"schema_version": 1, "process": {"docs_dir": "sprints"}, "providers": PINNED})
+        self.assertEqual([file.read_text(encoding="utf-8") for file in self.backups.rglob("workflow.toml")], [text])
+
+    def test_a_dry_run_of_a_projects_file_shows_the_change_and_writes_nothing(self) -> None:
+        self.ok("--yes")
+        self.ok("--yes", *self.CHANGED, "--docs-dir", "sprints", project=True)
+        before = self.tree()
+        out = self.ok("--yes", "--dry-run", "--reset-mapping", project=True)
+        self.assertIn(
+            '  providers.codex.tiers.deep: "gpt-6-astra" -> (taken out; the value is then "gpt-6.1-sol" from the '
+            "user layer)\n", out,
+        )
+        self.assertIn("replace file project:.agents/workflow.toml (backup)\n", out)
+        self.assertEqual(self.tree(), before)
+
+    def test_a_projects_file_written_by_hand_needs_the_option(self) -> None:
+        self.ok("--yes")
+        text = AgainTests.HAND_WRITTEN + '\n[providers.codex.tiers]\ndeep = "gpt-6-astra"\n'
+        self.write(self.project_file, text)
+        out = self.ok("--yes", "--dry-run", "--reset-mapping", project=True)
+        self.assertIn("was written or edited by hand; a run that writes it needs --yes --rewrite-settings", out)
+        err = self.refused("--yes", "--reset-mapping", project=True)
+        self.assertIn("Setup rewrites the file from its values: every key is kept", err)
+        self.assertIn("Give --rewrite-settings with --yes to rewrite it", err)
+        self.ok("--yes", "--rewrite-settings", "--reset-mapping", project=True)
+        self.assertEqual(self.data(self.project_file), {"schema_version": 1, "process": {"docs_dir": "sprints"}})
+        (saved,) = list(self.root.glob("**/backups/*/project/.agents/workflow.toml"))
+        self.assertEqual(saved.read_text(encoding="utf-8"), text)
+
+    def test_a_projects_file_without_a_providers_mapping_has_nothing_of_it_to_take_out(self) -> None:
+        self.ok("--yes")
+        self.ok("--yes", "--tier", "codex:deep=gpt-6-astra", project=True)
+        out = self.ok("--yes", "--reset-mapping", project=True)
+        self.assertIn(
+            f"--reset-mapping: the tiers and efforts of codex are taken out of {self.project_file}; the layers below "
+            "give them\n", out,
+        )
+        self.assertIn(
+            f"--reset-mapping: {self.project_file} holds no tier or effort of claude-code; nothing to take out\n", out,
+        )
+        before = self.tree()
+        out = self.ok("--yes", "--reset-mapping", project=True)
+        self.assertIn(
+            f"--reset-mapping: {self.project_file} holds no tier or effort of claude-code, codex; nothing to take "
+            "out\n", out,
+        )
+        self.assertNotIn("are taken out of", out)
+        self.assertIn("nothing to write", out)
+        self.assertEqual(self.tree(), before)
+
+    def test_it_is_refused_with_reset_all(self) -> None:
+        err = self.refused("--yes", "--reset-mapping", "--reset-all")
+        self.assertIn("--reset-all puts the mapping back as well: give --reset-mapping or --reset-all, not both", err)
+
+
+class ResetAllTests(SettingsCase):
+    """--reset-all: the file goes back to what a first run writes."""
+
+    FULL = ("--tier", "codex:deep=gpt-6-astra", "--role-model", "codex:coder=gpt-6-sol", "--docs-dir", "sprints",
+            "--install", "alpha", "--no-recommend")
+
+    def test_the_users_file_holds_the_shipped_mapping_alone(self) -> None:
+        self.ok("--yes", *self.FULL)
+        was = self.user_file.read_bytes()
+        out = self.ok("--yes", "--reset-all")
+        self.assertIn(
+            f"--reset-all: {self.user_file} goes back to what a first run writes; every key no flag of this run "
+            "gives is taken out\n", out,
+        )
+        self.assertIn(
+            '  process.docs_dir: "sprints" -> (taken out; the value is then "docs" from the shipped layer)\n', out,
+        )
+        self.assertIn('  providers.codex.tiers.deep: "gpt-6-astra" -> "gpt-6.1-sol"\n', out)
+        self.assertEqual(self.data(), {"schema_version": 1, "providers": PINNED})
+        (saved,) = list(self.backups.glob("*/home/.agents/workflow.toml"))
+        self.assertEqual(saved.read_bytes(), was)
+        self.assertIn(f"the file as it was is in {saved.parents[2]}\n", out)
+        # It is what a first run writes.
+        first = self.user_file.read_bytes()
+        self.user_file.unlink()
+        self.ok("--yes")
+        self.assertEqual(self.user_file.read_bytes(), first)
+
+    def test_a_value_given_with_it_is_written_after_it(self) -> None:
+        self.ok("--yes", *self.FULL)
+        self.ok("--yes", "--reset-all", "--docs-dir", "plans", "--tier", "codex:fast=gpt-6-sol")
+        self.assertEqual(self.data(), {
+            "schema_version": 1, "process": {"docs_dir": "plans"},
+            "providers": {**PINNED, "codex": {**PINNED["codex"], "tiers": {**CODEX_TIERS, "fast": "gpt-6-sol"}}},
+        })
+
+    def test_a_projects_file_is_removed(self) -> None:
+        self.ok("--yes")
+        self.ok("--yes", *self.FULL, "--manager-default", project=True)
+        was = self.project_file.read_bytes()
+        out = self.ok("--yes", "--reset-all", project=True)
+        self.assertIn(
+            "  roles.manager_default: true -> (taken out; the value is then false from the shipped layer)\n", out,
+        )
+        self.assertIn("  the file is removed: a first run with these flags writes none\n", out)
+        self.assertIn("remove file project:.agents/workflow.toml (backup)\n", out)
+        self.assertIn(f"removed: {self.project_file}\n", out)
+        self.assertFalse(self.project_file.exists())
+        (saved,) = list(self.root.glob("**/backups/*/project/.agents/workflow.toml"))
+        self.assertEqual(saved.read_bytes(), was)
+        self.assertEqual(self.data()["providers"], PINNED)   # the user's file is not the run's
+        # One that holds nothing but the version goes too; then there is nothing to do.
+        self.write(self.project_file, "schema_version = 1\n")
+        self.ok("--yes", "--rewrite-settings", "--reset-all", project=True)
+        self.assertFalse(self.project_file.exists())
+        before = self.tree()
+        self.assertIn("nothing to write: no value is given", self.ok("--yes", "--reset-all", project=True))
+        self.assertEqual(self.tree(), before)
+
+    def test_a_projects_file_keeps_a_value_given_with_it(self) -> None:
+        self.ok("--yes", *self.FULL, project=True)
+        self.ok("--yes", "--reset-all", "--memory-dir", "notes", project=True)
+        self.assertEqual(self.data(self.project_file), {"schema_version": 1, "memory": {"dir": "notes"}})
+
+    def test_a_dry_run_shows_the_change_and_writes_nothing(self) -> None:
+        self.ok("--yes", *self.FULL)
+        self.ok("--yes", *self.FULL, project=True)
+        before = self.tree()
+        out = self.ok("--yes", "--dry-run", "--reset-all")
+        self.assertIn('  process.docs_dir: "sprints" -> (taken out;', out)
+        self.assertIn("replace file home:.agents/workflow.toml (backup)\n", out)
+        out = self.ok("--yes", "--dry-run", "--reset-all", project=True)
+        self.assertIn("remove file project:.agents/workflow.toml (backup)\n", out)
+        self.assertEqual(self.tree(), before)
+
+    def test_a_file_written_by_hand_needs_the_option(self) -> None:
+        self.write(self.user_file, AgainTests.HAND_WRITTEN)
+        self.write(self.project_file, AgainTests.HAND_WRITTEN)
+        out = self.ok("--yes", "--dry-run", "--reset-all")
+        self.assertIn("was written or edited by hand; a run that writes it needs --yes --rewrite-settings", out)
+        out = self.ok("--yes", "--dry-run", "--reset-all", project=True)
+        self.assertIn("was written or edited by hand; a run that removes it needs --yes --rewrite-settings", out)
+        for project in (False, True):
+            err = self.refused("--yes", "--reset-all", project=project)
+            self.assertIn("--reset-all puts it back to what a first run writes: its keys, its comments and its "
+                          "layout go, and --yes alone does not confirm that. Give --rewrite-settings with --yes to "
+                          "go on;", err)
+            self.assertIn("Nothing was written", err)
+        self.ok("--yes", "--rewrite-settings", "--reset-all")
+        self.assertEqual(self.data(), {"schema_version": 1, "providers": PINNED})
+        self.ok("--yes", "--rewrite-settings", "--reset-all", project=True)
+        self.assertFalse(self.project_file.exists())
+        saved = sorted(self.root.glob("**/backups/*/*/.agents/workflow.toml"))
+        self.assertEqual([file.read_text(encoding="utf-8") for file in saved], [AgainTests.HAND_WRITTEN] * 2)
+
+    def test_a_file_put_back_after_a_projects_file_of_yours_was_removed_is_written_again(self) -> None:
+        # Review finding: the record held the path as removed-file, and a write over it was refused.
+        self.ok("--yes")
+        self.write(self.project_file, AgainTests.HAND_WRITTEN)
+        self.ok("--yes", "--rewrite-settings", "--reset-all", project=True)
+        self.assertFalse(self.project_file.exists())
+        self.write(self.project_file, AgainTests.HAND_WRITTEN)     # the same bytes, as `git checkout` puts back
+        self.assertIn("--rewrite-settings", self.refused("--yes", "--docs-dir", "x", project=True))
+        self.ok("--yes", "--rewrite-settings", "--docs-dir", "x", project=True)
+        self.assertEqual(self.data(self.project_file), {"schema_version": 1, "process": {"docs_dir": "x"}})
+        # The file of yours setup first removed is the one --uninstall puts back.
+        code, out, err = support.setup("--home", str(self.home), "--uninstall", str(self.project))
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertEqual(self.project_file.read_text(encoding="utf-8"), AgainTests.HAND_WRITTEN)
+
+    def test_a_different_file_put_back_after_a_projects_file_of_yours_was_removed_is_removed_again(self) -> None:
+        self.ok("--yes")
+        self.write(self.project_file, AgainTests.HAND_WRITTEN)
+        self.ok("--yes", "--rewrite-settings", "--reset-all", project=True)
+        other = '[memory]\ndir = "notes"\n'
+        self.write(self.project_file, other)
+        self.assertIn("--rewrite-settings", self.refused("--yes", "--reset-all", project=True))
+        out = self.ok("--yes", "--rewrite-settings", "--reset-all", project=True)
+        self.assertIn("remove file project:.agents/workflow.toml (backup)\n", out)
+        self.assertFalse(self.project_file.exists())
+        saved = sorted(self.root.glob("**/backups/*/project/.agents/workflow.toml"))
+        self.assertEqual([file.read_text(encoding="utf-8") for file in saved], [AgainTests.HAND_WRITTEN, other])
+        self.write(self.project_file, other)
+        self.ok("--yes", "--rewrite-settings", "--docs-dir", "x", project=True)
+        self.assertEqual(self.data(self.project_file), {
+            "schema_version": 1, "process": {"docs_dir": "x"}, "memory": {"dir": "notes"},
+        })
+        # The file of yours setup first removed is the one --uninstall puts back.
+        code, out, err = support.setup("--home", str(self.home), "--uninstall", str(self.project))
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertEqual(self.project_file.read_text(encoding="utf-8"), AgainTests.HAND_WRITTEN)
+
+    def test_a_kept_key_of_the_file_goes_too(self) -> None:
+        self.write(self.user_file, '[process]\ndensity = "full"\n\n[roles.coder]\ntier = "deep"\n')
+        self.ok("--yes", "--rewrite-settings", "--reset-all", "--reset", "process.density")
+        self.assertEqual(self.data(), {"schema_version": 1, "providers": PINNED})
+
+
 class InstalledTests(SettingsCase):
 
     CLAUDE = False
@@ -834,6 +1124,15 @@ class InstalledTests(SettingsCase):
             out = self.ok("--yes", "--docs-dir", "sprints")
         self.assertNotIn(": the mapping\n", out)
         self.assertEqual(self.data(), {"schema_version": 1, "process": {"docs_dir": "sprints"}})
+
+    def test_with_no_provider_reset_mapping_has_nothing_to_put_back(self) -> None:
+        with mock.patch.dict(os.environ, {"PATH": str(self.root / "nowhere")}):
+            self.ok("--yes", "--docs-dir", "sprints")
+            before = self.tree()
+            out = self.ok("--yes", "--reset-mapping")
+        self.assertIn("--reset-mapping: no provider this run sets up; nothing to put back\n", out)
+        self.assertIn("nothing to write", out)
+        self.assertEqual(self.tree(), before)
 
     def test_the_users_environment_reaches_the_program(self) -> None:
         with mock.patch.dict(os.environ, {provider_stub.MARK: "mine"}):

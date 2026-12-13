@@ -101,6 +101,42 @@ class ScreenTests(ScreenCase):
         self.assertEqual(self.written()["providers"]["claude-code"]["tiers"]["fast"], "sonnet")
         self.assertEqual(self.written()["providers"]["claude-code"]["efforts"], CLAUDE["efforts"])
 
+    def test_the_rows_show_reset_mapping_and_reset_all_given_on_the_command_line(self) -> None:
+        argv = ("--provider", "claude-code")
+        self.assertEqual(self.setup("--yes", "--tier", "claude-code:fast=sonnet", "--docs-dir", "sprints", *argv)[0], 0)
+        code, out, err = self.typed("", "", argv=(*argv, "--reset-mapping"))
+        self.assertEqual((code, err), (0, ""), out)
+        row = next(line for line in out.splitlines() if "claude-code tiers" in line)
+        self.assertIn("fast=haiku", row)
+        self.assertIn(f"this run: written to {self.user_file}, as shipped: ", row)
+        row = next(line for line in out.splitlines() if "process.docs_dir" in line)
+        self.assertIn(f'"sprints"  (user: {self.user_file})', row)
+        self.assertEqual(self.written()["providers"]["claude-code"], CLAUDE)
+        self.assertEqual(self.written()["process"], {"docs_dir": "sprints"})
+        code, out, err = self.typed("", "", argv=(*argv, "--reset-all"))
+        self.assertEqual((code, err), (0, ""), out)
+        row = next(line for line in out.splitlines() if "process.docs_dir" in line)
+        self.assertIn(f'"docs"  (taken out of {self.user_file}; shipped: ', row)
+        self.assertEqual(self.written(), {"schema_version": 1, "providers": {"claude-code": CLAUDE}})
+
+    def test_a_row_the_run_takes_back_opens_at_the_value_it_shows(self) -> None:
+        # Review finding: the opened row offered the file's value, the row the reset one.
+        argv = ("--provider", "claude-code")
+        self.assertEqual(self.setup("--yes", "--tier", "claude-code:fast=sonnet", "--docs-dir", "sprints", *argv)[0], 0)
+        tiers = next(line.split()[0] for line in self.typed("", "n")[1].splitlines() if "claude-code tiers" in line)
+        code, out, err = self.typed("3", "", tiers, "", "", "n", argv=(*argv, "--reset-all"))
+        self.assertEqual((code, err), (1, ""), out)
+        self.assertIn('process.docs_dir ["docs"] (--docs-dir): ', out)
+        self.assertIn("claude-code tiers: fast=haiku  standard=sonnet", out)
+        code, out, err = self.typed("3", "", tiers, "", "", "n", argv=(*argv, "--reset-mapping"))
+        self.assertEqual((code, err), (1, ""), out)
+        self.assertIn('process.docs_dir ["sprints"] (--docs-dir): ', out)
+        self.assertIn("claude-code tiers: fast=haiku  standard=sonnet", out)
+        code, out, err = self.typed("3", "", tiers, "", "", "n", argv=(*argv, "--reset", "process.docs_dir"))
+        self.assertEqual((code, err), (1, ""), out)
+        self.assertIn('process.docs_dir ["docs"] (--docs-dir): ', out)
+        self.assertIn("claude-code tiers: fast=sonnet  standard=sonnet", out)
+
     def test_a_re_run_shows_the_values_as_they_stand_and_writes_nothing(self) -> None:
         self.assertEqual(self.typed("", "")[0], 0)
         before = self.settled()
@@ -234,6 +270,12 @@ class ItemsTests(ScreenCase):
         self.assertEqual((code, err), (0, ""), out)
         self.assertNotIn("untick that first", out)
         self.assertEqual(self.written()["install"], ["solo"])
+
+    def test_reset_all_opens_the_checklist_at_the_list_it_shows(self) -> None:
+        self.seed("solo")
+        out = self.typed("2", "", "", "n", argv=("--provider", "claude-code", "--reset-all"))[1]
+        for name in ("beta", "sample"):          # the shipped list's, not the file's
+            self.assertRegex(out, rf"\[x\] {name}")
 
     def test_a_projects_checklist_shows_the_homes_items_locked(self) -> None:
         self.seed("roles", "solo")
@@ -391,6 +433,27 @@ class HandWrittenFileTests(ScreenCase):
         self.assertNotIn("starting-role", between)
         self.assertNotIn("everything is up to date", out)
         self.assertFalse((self.project / ".claude" / "settings.json").exists())
+
+    def test_a_project_file_reset_all_removes_is_asked_about_as_removed(self) -> None:
+        file = self.project / ".agents" / "workflow.toml"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(b'# mine\n[process]\ndocs_dir = "sprints"\n')
+        argv = ("--provider", "claude-code", "--reset-all", str(self.project))
+        code, out, err = self.typed("", "y", "", argv=argv)
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn(
+            f"{file}: written or edited by hand; a first run writes no such file. Remove it, after a backup? [y/N]",
+            out,
+        )
+        self.assertNotIn(self.ASK, out)
+        self.assertFalse(file.exists())
+        # The home's is rewritten as a first run writes it.
+        self.hand_file()
+        code, out, err = self.typed("", "y", "", argv=("--provider", "claude-code", "--reset-all"))
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn(f"{self.user_file}: written or edited by hand. Rewrite it as a first run writes it, after a "
+                      "backup? [y/N]", out)
+        self.assertEqual(self.written(), {"schema_version": 1, "providers": {"claude-code": CLAUDE}})
 
     def test_nothing_changed_asks_nothing(self) -> None:
         self.hand_file()

@@ -11,7 +11,8 @@ which drive letter each has), ``cmd.exe`` there says where the Windows
 temporary directory is, and ``where`` says where a Windows Python is. A
 test asks with ``need``, which skips it, with the reason, on a Linux that
 is not WSL, in a WSL that starts no Windows program, and where no Windows
-Python of the version setup needs is installed.
+Python of the version setup needs is installed; a test that needs Windows to
+read a ``../``-relative link made from WSL as a link also where it does not.
 
 Every scratch directory is made below the Windows temporary directory and
 is removed when the test ends.
@@ -157,17 +158,59 @@ def _find() -> tuple[Windows | None, str]:
     return found, ""
 
 
+def _relative_links(found: Windows) -> str:
+    """Why a link made here with a ``../``-relative text, on a Windows
+    drive, does not read as a link from the Windows Python; "" where it
+    does. Some WSL builds store such a link as one of WSL's own, which
+    Windows takes for a file of its own, while a relative link without
+    ``..`` becomes a Windows symlink."""
+    try:
+        with tempfile.TemporaryDirectory(prefix="wfsetup-two-sides-", dir=found.here(found.temp)) as made:
+            top = Path(made)
+            (top / "unit").mkdir()
+            (top / "place").mkdir()
+            os.symlink("../unit", top / "place" / "link")
+            done = found.run(
+                str(found.python), "-c", "import os, sys; print(os.path.islink(sys.argv[1]))",
+                found.there(top / "place" / "link"),
+            )
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return f"a `../`-relative link could not be made from WSL and read from Windows: {exc}"
+    said = _said(done)
+    if said == ["True"]:
+        return ""
+    if done.returncode != 0 or said != ["False"]:
+        error = done.stderr.decode("utf-8", "replace").strip().splitlines()
+        return (
+            f"the Windows Python could not say whether a `../`-relative link made from WSL is a link (exit code "
+            f"{done.returncode}{': ' + error[-1] if error else ''}; it printed {' '.join(said) or 'nothing'})"
+        )
+    return (
+        "on this machine a `../`-relative link made from WSL on a Windows drive does not read as a link from "
+        "Windows (WSL stores it as a link of its own, which Windows takes for a file), and setup's project links "
+        "hold `..`"
+    )
+
+
 _FOUND: tuple[Windows | None, str] | None = None
+_RELATIVE: str | None = None
 
 
-def need(test: unittest.TestCase, python: bool = False) -> Windows:
-    """The Windows side, or the test is skipped with the reason."""
-    global _FOUND
+def need(test: unittest.TestCase, python: bool = False, relative_links: bool = False) -> Windows:
+    """The Windows side, or the test is skipped with the reason. With
+    ``relative_links``, also where Windows does not read a ``../``-relative
+    link made from WSL as a link (probed once, with the Windows Python)."""
+    global _FOUND, _RELATIVE
     if _FOUND is None:
         _FOUND = _find()
     found, why = _FOUND
     if found is None:
         test.skipTest(why)
-    if python and found.python is None:
+    if (python or relative_links) and found.python is None:
         test.skipTest("no Windows Python 3.11 or later is installed on the Windows side (`where python.exe py.exe`)")
+    if relative_links:
+        if _RELATIVE is None:
+            _RELATIVE = _relative_links(found)
+        if _RELATIVE:
+            test.skipTest(_RELATIVE)
     return found

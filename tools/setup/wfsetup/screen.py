@@ -192,9 +192,12 @@ class Screen:
             if (row.provider, name) in given:
                 parts.append(f"{name}={given[(row.provider, name)]}")
                 origin = f"this run: written to {self.target}"
-            elif key in self.state.reset and key in below:
+            elif self._taken_back(key) and key in below:
                 parts.append(f"{name}={below[key].value}")
-                origin = f"taken out of {self.target}; {self._origin(below[key])}"
+                origin = (
+                    f"taken out of {self.target}; {self._origin(below[key])}" if self.project
+                    else f"this run: written to {self.target}, as {self._origin(below[key])} gives it"
+                )
             elif key in entries:
                 parts.append(f"{name}={entries[key].value}")
                 origin = self._origin(entries[key])
@@ -207,13 +210,25 @@ class Screen:
     def _single(self, key: str, given: Any, entry: settings.Entry | None, below: settings.Entry | None) -> str:
         if given is not None:
             return f"{self._value(given)}  (this run: written to {self.target})"
-        if key in self.state.reset:
+        if self._taken_back(key):
             if below is None:
                 return f"nothing  (taken out of {self.target})"
             return f"{self._value(below.value)}  (taken out of {self.target}; {self._origin(below)})"
         if entry is None:
             return "not set"
         return f"{self._value(entry.value)}  ({self._origin(entry)})"
+
+    def _taken_back(self, key: str) -> bool:
+        """Whether this run gives ``key`` the value of the layer below:
+        ``--reset KEY``, ``--reset-all``, or ``--reset-mapping`` for a tier
+        or an effort of a provider it covers."""
+        if key in self.state.reset or getattr(self.state, "reset_all", False):
+            return True
+        parts, named = key.split("."), getattr(self.state, "provider", [])
+        return (
+            bool(getattr(self.state, "reset_mapping", False)) and len(parts) == 4 and parts[0] == "providers"
+            and parts[2] in settingsfile.MAPPINGS and (not named or parts[1] in named)
+        )
 
     @staticmethod
     def _value(value: Any) -> str:
@@ -302,7 +317,16 @@ class Screen:
             if ident in self.asked:
                 continue
             self.asked.add(ident)
-            if ident.startswith(settingsfile.HAND_ID):
+            if ident.startswith(settingsfile.HAND_REMOVED_ID):
+                question = (
+                    f"{text}: written or edited by hand; a first run writes no such file. Remove it, after a "
+                    "backup? [y/N] "
+                )
+            elif ident.startswith(settingsfile.HAND_ID) and getattr(self.state, "reset_all", False):
+                question = (
+                    f"{text}: written or edited by hand. Rewrite it as a first run writes it, after a backup? [y/N] "
+                )
+            elif ident.startswith(settingsfile.HAND_ID):
                 question = f"{text}: written or edited by hand. Rewrite it, after a backup? [y/N] "
             else:
                 question = f"{text}: edited by hand since setup wrote it. Replace, after a backup? [y/N] "
@@ -464,19 +488,31 @@ class Screen:
             self._unreset(row.key)
 
     def _chosen(self) -> list[str]:
-        """The names the items line holds now: this run's, else the file's."""
+        """The names the items line holds now: this run's, else the file's
+        (none of the file's where the run takes the list back)."""
         if self.state.install is not None:
             return list(self.state.install)
         # The file this run writes: a project's own, not the local file's above it.
+        mine = not self._taken_back(schema.INSTALL_KEY)
         held = [entry for entry in settings.install(self.where)
-                if entry.file == self.target or (not self.project and entry.layer in self.below_layers)]
+                if (mine and entry.file == self.target) or (not self.project and entry.layer in self.below_layers)]
         return list(held[-1].value) if held else []
 
-    def _open_setting(self, row: Row) -> None:
+    def _standing(self) -> dict[str, settings.Entry]:
+        """The values a row shows where this run gives none: the layers'
+        now, and the layer below's for a key the run takes back
+        (``_taken_back``)."""
         entries = settings.resolve(self.where)
+        below = settings.resolve(self.where, layers=self.below_layers)
+        return {
+            **{key: entry for key, entry in entries.items() if not self._taken_back(key)},
+            **{key: entry for key, entry in below.items() if self._taken_back(key)},
+        }
+
+    def _open_setting(self, row: Row) -> None:
         shown = getattr(self.state, row.attribute)
         if shown is None:
-            shown = entries[row.key].value
+            shown = self._standing()[row.key].value
         hint = f"{row.flag} or --no-{row.flag[2:]}" if row.value_kind == "boolean" else row.flag
         _help(HELP[row.key])
         while True:
@@ -556,7 +592,7 @@ class Screen:
 
     def _open_map(self, row: Row) -> None:
         word, meta, names, flag = settingsfile.MAPPINGS[row.table]
-        entries = settings.resolve(self.where)
+        entries = self._standing()
         given = self._mapping_flags(row.table)
         shown = "  ".join(
             f"{name}={given.get((row.provider, name), entries[f'providers.{row.provider}.{row.table}.{name}'].value)}"

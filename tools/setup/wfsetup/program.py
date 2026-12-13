@@ -5,7 +5,8 @@ into a project.
              [--overwrite-edited] [--home DIR] [--follow-config-symlinks]
              [--allow-unlisted] [--no-versions] [--codex-probe] [--no-collab]
              [--install NAME...] [--reset KEY]... [--rewrite-settings]
-             [--tier PROVIDER:TIER=MODEL]... [--effort PROVIDER:NAME=VALUE]...
+             [--reset-mapping | --reset-all] [--tier PROVIDER:TIER=MODEL]...
+             [--effort PROVIDER:NAME=VALUE]...
              [--role-model PROVIDER:ROLE=MODEL]... [--docs-dir DIR]
              [--questions HOW] [--recommend | --no-recommend]
              [--manager-default | --no-manager-default] [--high-stakes |
@@ -33,18 +34,23 @@ later update of the clone's dictionaries does not change it. A project's file
 holds only what a flag stated, since what it leaves out is each user's own.
 --install NAME... is the whole list of what is installed (skills and rules of
 the clone by name, and `roles`), replacing the file's; --reset KEY takes a key
-out of the file, so that the layer below gives it again. The file is checked
-before it is written: each value by the settings schema, each mapped model
-against the provider's own list where one can be read (`codex debug models`;
-an unlisted model is an error unless --allow-unlisted keeps it), and each
-effort against what the model accepts. The install is planned and checked on
-the file as it will be, before either is written, and a plan that is refused
-writes neither; then the settings are written first, after the clone check
-and under the same lock as the install; --dry-run shows both plans and
-writes neither. A file that was written or edited by hand is rewritten from its
-values (every key kept, comments and layout not) only with --yes together
-with --rewrite-settings, after a backup of it. Where such a file lacks only
-an installed provider's tier or effort mapping, a run adds the mapping at its
+out of the file, so that the layer below gives it again. --reset-mapping puts
+the tier and effort mapping of each installed provider (those --provider
+names, where it is given) back to the shipped dictionary, and --reset-all puts
+the whole file back to what a first run writes (in a project, no file); a
+value given by flag in the same run is written after the reset. The file is
+checked before it is written: each value by the settings schema, each mapped
+model against the provider's own list where one can be read
+(`codex debug models`; an unlisted model is an error unless --allow-unlisted
+keeps it), and each effort against what the model accepts. The install is
+planned and checked on the file as it will be, before either is written, and a
+plan that is refused writes neither; then the settings are written first,
+after the clone check and under the same lock as the install; --dry-run shows
+both plans and writes neither. A file that was written or edited by hand is
+rewritten from its values (every key kept, comments and layout not; with
+--reset-all, as a first run writes it) only with --yes together with
+--rewrite-settings, after a backup of it. Where such a file lacks only an
+installed provider's tier or effort mapping, a run adds the mapping at its
 end, its lines as they are, after a backup, with no --rewrite-settings.
 
 In this order: the clone's sources are checked (the check that
@@ -528,7 +534,8 @@ Options:
     --provider NAME         install for NAME (claude-code or codex) although
                             its program and home are not there yet: its home
                             is created. May be repeated; adds to the
-                            providers setup finds
+                            providers setup finds. With --reset-mapping,
+                            only the providers it names are reset
     --overwrite-edited      replace a generated file, a key or a block that
                             was edited by hand since setup wrote it, after a
                             backup of the file. Without it such a thing is
@@ -552,7 +559,24 @@ Options:
                             layer below again: a setting, `install`, any other
                             key the file holds, or a provider's tier, effort or
                             role model (not a tier or effort in the home's
-                            file, which holds them in full). May be repeated
+                            file, which holds them in full: --reset-mapping
+                            puts those back). May be repeated
+    --reset-mapping         put the tier and effort mapping of each
+                            installed provider (with --provider, of those
+                            it names) back to the shipped dictionary: the
+                            home's file gets the shipped values in full, a
+                            project's file has its tiers and efforts taken
+                            out. Role models and every other key stay
+    --reset-all             put the settings file back to what a first run
+                            writes: the home's file holds only the shipped
+                            mapping of each installed provider, a project's
+                            file is removed. Every other key goes. Not with
+                            --reset-mapping. With either, a value given by
+                            flag in the same run is written after the
+                            reset, the file is copied to the backup
+                            directory first, and one written or edited by
+                            hand needs --rewrite-settings as well. A file
+                            with a fault is not replaced: correct it first
     --tier PROVIDER:TIER=MODEL, --effort PROVIDER:NAME=VALUE,
     --role-model PROVIDER:ROLE=MODEL
                             the model of a tier, the provider's value for an
@@ -1307,7 +1331,8 @@ def _apply(
     """Plan and apply (or, with --dry-run, show) the run.
     ``edited``: the screen's list, which gets each item kept for an edit of
     the user's, as ``(id, text)``, and a settings file written by hand that the
-    plan would rewrite (``settingsfile.HAND_ID``, R4.3); ``args.overwrite_edited`` may be the set of
+    plan would rewrite (``settingsfile.HAND_ID``, R4.3) or remove
+    (``settingsfile.HAND_REMOVED_ID``); ``args.overwrite_edited`` may be the set of
     ids to replace."""
     found = _found(args, where)
     homes.require_linkable_clone(found)
@@ -1324,8 +1349,9 @@ def _apply(
     )
     with held:
         prepared = settingsfile.prepare(where, found, args, dry_run=args.dry_run)
-        content = {prepared.target: prepared.data} if prepared.data is not None else {}
-        by_hand = [(settingsfile.HAND_ID + str(prepared.target), str(prepared.target))] if prepared.by_hand else []
+        content = prepared.pending()
+        hand_id = settingsfile.HAND_REMOVED_ID if prepared.removed else settingsfile.HAND_ID
+        by_hand = [(hand_id + str(prepared.target), str(prepared.target))] if prepared.by_hand else []
         options = dict(
             follow=args.follow_config_symlinks, overwrite_edited=args.overwrite_edited,
             clone_warning=homes.clone_warning(found),

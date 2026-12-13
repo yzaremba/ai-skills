@@ -379,11 +379,19 @@ python tools/setup/setup.py --check
   write state of its own into the provider's home. A mapped model the list does not hold is
   refused; `--allow-unlisted` keeps it. `--install NAME...` is the whole list of what is
   installed (see "Which skills and rules are installed" below); `--reset KEY` takes a key
-  out of the file, so that the layer below gives it again. A file written or edited by hand
-  is rewritten from its values, after a backup, only when you answer yes on the screen or
-  give `--yes --rewrite-settings`. Answer no on the screen and the file is kept, the values
-  stay unwritten, the rest of the install goes on and the exit code is 3; `--yes` without
-  `--rewrite-settings` stops with exit code 2 and writes nothing. One exception: where the file lacks only an installed provider's tier or effort
+  out of the file, so that the layer below gives it again. `--reset-mapping` puts the tier
+  and effort mapping of each installed provider (with `--provider`, of those it names) back
+  to the shipped dictionaries: the home's file gets the shipped values in full, a project's
+  file has its tiers and efforts taken out, and role models and every other key stay.
+  `--reset-all` puts the whole file back to what a first run writes: in the home, the
+  shipped mappings alone; in a project, no file. A file with a fault is not replaced:
+  correct it first. A value given by flag in the same run is written after either reset,
+  and the two are not given together. A file written or edited by hand is rewritten from
+  its values (with `--reset-all`, as a first run writes it), after a backup, only when you
+  answer yes on the screen or give `--yes --rewrite-settings`. Answer no on the screen and
+  the file is kept, the values stay unwritten, the rest of the install goes on and the exit
+  code is 3; `--yes` without `--rewrite-settings` stops with exit code 2 and writes
+  nothing. One exception: where the file lacks only an installed provider's tier or effort
   mapping, setup adds the mapping at the file's end, its lines as they are, after a backup,
   without `--rewrite-settings`.
 - A generated file, key or block that was edited by hand since setup wrote it is asked about
@@ -433,8 +441,9 @@ says why each is there.
   and says so.
 - **The models stay as confirmed.** The tier and effort mapping in
   `~/.agents/workflow.toml` does not follow a new dictionary; it changes when you change
-  it with `--tier`, `--effort` or `--role-model`, or on the screen. Without that file the
-  mapping is the shipped dictionaries', and a new dictionary takes effect at the next run.
+  it with `--tier`, `--effort` or `--role-model`, or on the screen, and `--reset-mapping`
+  takes it to the new dictionaries. Without that file the mapping is the shipped
+  dictionaries', and a new dictionary takes effect at the next run.
 
 ## Using it
 

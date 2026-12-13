@@ -20,6 +20,17 @@ What a run writes
     `--reset KEY` takes KEY out of the file, so that it follows the layer
     below again.
 
+    `--reset-mapping` puts the tier and effort mapping of each installed
+    provider (those --provider names, where it is given) back to the shipped
+    dictionary: a user file gets the shipped values in full, a project's file
+    has those keys taken out. `--reset-all` puts the whole file back to what a
+    first run writes: a user file holds the shipped mapping of each installed
+    provider, a project's file is removed. Every other key stays with the
+    first and goes with the second. A value given by flag in the same run is
+    written after either; the two together are refused. A file put back
+    where `--reset-all` removed one is a file written by hand, as below; the
+    one removed first stays the file `--uninstall` puts back.
+
 A project's file that is not there is made only when it would hold a key: a
 first run with no value given makes none. A file that is there is written as
 above, also one that holds nothing but ``schema_version``.
@@ -34,7 +45,8 @@ it, after a backup? [y/N]", and the plan is made again. Yes is
 file is kept as it is, nothing is written to it or backed up, the values not
 written are named, the run goes on with the rest, and it ends with exit code 3
 (``Prepared.kept``). A file that only gets a provider's mappings at its end
-is not asked about. The file is rewritten from its values;
+is not asked about. The file is rewritten from its values (or, with
+--reset-all, as a first run writes it, which may be no file);
 the file as it was is copied to the backup directory first. One case needs
 no option: where the file lacks only the tier or effort tables of an
 installed provider (and holds no key of such a table), they are added at its
@@ -66,7 +78,10 @@ PROG = "setup.py"
 USER = "user"
 PROJECT = "project"
 REWRITE_OPTION = "--rewrite-settings"
+RESET_MAPPING = "--reset-mapping"
+RESET_ALL = "--reset-all"
 HAND_ID = "settings-file:"     # the screen's id for the by-hand file in its list of edited items: this and the path
+HAND_REMOVED_ID = HAND_ID + "removed:"   # the same, for such a file the plan removes (--reset-all)
 
 # The single-valued settings: key, flag, the name argparse gives it, type.
 _SETTINGS = (
@@ -101,8 +116,8 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         REWRITE_OPTION, action="store_true",
         help="with --yes: also rewrite a settings file that was written or edited by hand. The file is rewritten "
-        "from its values: every key is kept, its comments and layout are not. The file as it was is copied to "
-        "the backup directory first",
+        "from its values: every key is kept, its comments and layout are not (with --reset-all it becomes what "
+        "a first run writes). The file as it was is copied to the backup directory first",
     )
     parser.add_argument(
         "--install", nargs="+", metavar="NAME",
@@ -112,8 +127,24 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--reset", action="append", default=[], metavar="KEY",
         help="take KEY out of the file, so that it follows the layer below again; a setting, `install`, or a "
-        "provider's tier, effort or role model (a tier or an effort is refused when writing the user's file). "
-        "May be given several times",
+        "provider's tier, effort or role model (a tier or an effort is refused when writing the user's file; "
+        "--reset-mapping puts the user's back). May be given several times",
+    )
+    parser.add_argument(
+        RESET_MAPPING, action="store_true",
+        help="put the tier and effort mapping of each installed provider back to the shipped dictionary (only "
+        "the providers --provider names, where it is given): the user's file gets the shipped values in full, a "
+        "project's file has its tiers and efforts taken out. Role models and every other key stay. A --tier or "
+        "--effort given with it is written after the reset. The file is copied to the backup directory first; "
+        "one written or edited by hand needs --rewrite-settings as well",
+    )
+    parser.add_argument(
+        RESET_ALL, action="store_true",
+        help="put the settings file back to what a first run writes: the user's file holds only the shipped "
+        "mapping of each installed provider, and a project's file is removed. Every other key is taken out; a "
+        "value given by flag in the same run is written after the reset. Not with --reset-mapping. The file is "
+        "copied to the backup directory first; one written or edited by hand needs --rewrite-settings as well. A "
+        "file with a fault is not replaced: correct it first",
     )
     parser.add_argument(
         "--tier", action="append", default=[], metavar="PROVIDER:TIER=MODEL",
@@ -365,13 +396,22 @@ class Prepared:
     _project: bool = False
     by_hand: bool = False            # the plan rewrites a file written or edited by hand and --rewrite-settings was not given
     kept: bool = False               # such a file, kept as the screen's user said: not written, the run ends with exit code 3
+    removed: bool = False            # the file is removed: --reset-all, where a first run writes none
+
+    def pending(self) -> dict[Path, dict[str, Any] | None]:
+        """The file as the rest of the run is to read it before it is
+        written (``settings.pending``): its content, None where it is
+        removed, and nothing where it does not change."""
+        if self.removed:
+            return {self.target: None}
+        return {self.target: self.data} if self.data is not None else {}
 
     def apply(self) -> list[str]:
         """Write the file; the lines to tell."""
         if not self.changed or self._plan is None:
             return []
         self._plan.apply()
-        lines = [f"written: {self.target}"]
+        lines = [f"{'removed' if self.removed else 'written'}: {self.target}"]
         if self._replaces:
             lines.append(f"the file as it was is in {self._roots.backups_dir_of(self._project) / self._plan.stamp}")
         return lines
@@ -394,6 +434,8 @@ def prepare(
 
     if args.manager_default is not None and scope == USER:
         raise SetupError("--manager-default is about a project's sessions: give it with DIR")
+    if args.reset_mapping and args.reset_all:
+        raise SetupError(f"{RESET_ALL} puts the mapping back as well: give {RESET_MAPPING} or {RESET_ALL}, not both")
 
     # The file as it is must be one this tool reads: it is the base of
     # what is written.
@@ -506,6 +548,29 @@ def prepare(
         if key not in flat:
             say(f"--reset {text}: {target} does not hold it; nothing to take out")
 
+    # --- What goes back to a first run's --------------------------------------
+    # A value given by flag in the same run is written after the reset.
+    remapped = [name for name in names if not args.provider or name in args.provider] if args.reset_mapping else []
+    if args.reset_mapping and not remapped:
+        say(f"{RESET_MAPPING}: no provider this run sets up; nothing to put back")
+    elif remapped and scope == USER:
+        say(f"{RESET_MAPPING}: the tiers and efforts of {', '.join(remapped)} are written as the shipped "
+            "dictionaries give them")
+    elif remapped:
+        keys = [key.split(".") for key in flat]
+        mapped = {parts[1] for parts in keys if len(parts) == 4 and parts[0] == "providers" and parts[2] in _MAPS}
+        held = [name for name in remapped if name in mapped]
+        if held:
+            say(f"{RESET_MAPPING}: the tiers and efforts of {', '.join(held)} are taken out of {target}; the layers "
+                "below give them")
+        if len(held) < len(remapped):
+            others = ", ".join(name for name in remapped if name not in mapped)
+            say(f"{RESET_MAPPING}: {target} holds no tier or effort of {others}; nothing to take out")
+    if args.reset_all:
+        say(f"{RESET_ALL}: {target} goes back to what a first run writes; every key no flag of this run gives is "
+            "taken out")
+        flat.clear()
+
     # --- The mappings ---------------------------------------------------------
     states: list[_Provider] = []
     for provider in configured:
@@ -521,11 +586,18 @@ def prepare(
             },
             stated={table: set() for table in _MAPS},
         )
+        if provider.name in remapped:
+            for table in _MAPS:
+                for name in _MAPS[table][2]:
+                    state.maps[table][name] = below[f"providers.{provider.name}.{table}.{name}"].value
+                    if scope == PROJECT:
+                        state.unset[table].add(name)
         for table in _MAPS:
             for (provider_name, name), value in flags[table].items():
                 if provider_name == provider.name:
                     state.maps[table][name] = value
                     state.stated[table].add(name)
+                    state.unset[table].discard(name)
         for table in _MAPS:
             for name in _MAPS[table][2]:
                 key = f"providers.{state.name}.{table}.{name}"
@@ -614,7 +686,9 @@ def prepare(
     say("")
 
     # --- Plan -----------------------------------------------------------------
-    write = bool(flat) if existing is None else not _same_values(flat, existing)
+    # Where a first run would write no file, --reset-all leaves none.
+    remove = bool(args.reset_all) and existing is not None and not flat
+    write = not remove and (bool(flat) if existing is None else not _same_values(flat, existing))
     roots = found.roots()
     plan = fileops.Plan(roots, follow_config_symlinks=args.follow_config_symlinks)
     text = _document(flat, scope)
@@ -622,11 +696,11 @@ def prepare(
     # gets them at its end, its lines as they are (R4.3).
     appended = None
     if write and existing is not None and not _written_by_setup(roots, target):
-        if not (flags["tiers"] or flags["efforts"] or unset):
+        if not (flags["tiers"] or flags["efforts"] or unset or remapped or args.reset_all):
             appended = _appended(target, existing, flat)
     if appended is not None:
         text = appended[0]
-    by_hand = write and existing is not None and appended is None and not _written_by_setup(roots, target)
+    by_hand = (write or remove) and existing is not None and appended is None and not _written_by_setup(roots, target)
     kept = by_hand and bool(getattr(args, "keep_by_hand", False))
     # The values a kept file is not given are not shown as held by it.
     say("settings:")
@@ -653,6 +727,8 @@ def prepare(
         return Prepared(target, lines, False, None, kept=True)
     if write:
         plan.write_file(target, text, replace=fileops.ANY)
+    elif remove:
+        plan.remove_file(target, replace=fileops.ANY)
     described = plan.describe()
     if not described.changed:
         if existing is None:
@@ -661,15 +737,17 @@ def prepare(
             say(f"nothing to write: {target} already holds these settings")
         return Prepared(target, lines, False, None)
 
-    replaces = write and existing is not None
+    replaces = (write or remove) and existing is not None
     if replaces:
         say(f"changes to {target}:")
         for line in _changes(existing or {}, flat, below):
             say(line)
         was = _read_text(target)
-        if appended is not None:
+        if remove:
+            say("  the file is removed: a first run with these flags writes none")
+        elif appended is not None:
             say(f"  its lines are kept as they are; the mapping of {', '.join(appended[1])} is added at its end")
-        elif was is not None and was != _document(existing or {}, scope):
+        elif was is not None and was != _document(existing or {}, scope) and not args.reset_all:
             say("  the file was edited outside setup: its keys are kept, its comments and layout are not")
     elif write:
         say(f"{target}, as it {'would be' if dry_run else 'will be'} written:")
@@ -683,19 +761,25 @@ def prepare(
     # not confirm that its comments and layout go.
     if dry_run:
         if by_hand and not args.rewrite_settings:
-            say(f"note: {target} was written or edited by hand; a run that writes it needs --yes {REWRITE_OPTION}")
+            say(f"note: {target} was written or edited by hand; a run that {'removes' if remove else 'writes'} it "
+                f"needs --yes {REWRITE_OPTION}")
     elif by_hand and not args.rewrite_settings:
+        how = (
+            f"{RESET_ALL} puts it back to what a first run writes: its keys, its comments and its layout go"
+            if args.reset_all else
+            "Setup rewrites the file from its values: every key is kept, its comments and layout are not"
+        )
         raise SetupError(
             f"{target}: was written or edited by hand (its content is not what setup wrote), and these flags "
-            "change it. Setup rewrites the file from its values: every key is kept, its comments and layout are "
-            f"not, and --yes alone does not confirm that. Give {REWRITE_OPTION} with --yes to rewrite it; the file "
+            f"change it. {how}, and --yes alone does not confirm that. Give {REWRITE_OPTION} with --yes to "
+            f"{'go on' if args.reset_all else 'rewrite it'}; the file "
             f"as it is now is then copied to {roots.backups_dir_of(scope == PROJECT)} first, under the time of the "
             "run. `--uninstall` puts back a file that was there before the first run, and leaves in place, as "
             "yours, one that setup rewrote after you edited it. Nothing was written"
         )
     return Prepared(
-        target, lines, True, tomllib.loads(text), plan, roots, replaces, scope == PROJECT,
-        by_hand=by_hand and not args.rewrite_settings,
+        target, lines, True, None if remove else tomllib.loads(text), plan, roots, replaces, scope == PROJECT,
+        by_hand=by_hand and not args.rewrite_settings, removed=remove,
     )
 
 

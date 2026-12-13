@@ -359,6 +359,7 @@ class ProjectLinksOfBothSidesCase(TreeCase):
         return {item["name"]: item["status"] for item in report["project"]["items"] if item["kind"] == "link"}
 
     def test_a_relative_link_wsl_made_reads_from_windows_as_setups_link(self) -> None:
+        interop_support.need(self, relative_links=True)
         self.assertEqual(self.install_there()[0], 0)      # the home, from Windows
         code, report, err = self.render_here()
         self.assertEqual((code, err), (0, ""), report["errors"])
@@ -437,6 +438,8 @@ class ProjectRolesOfBothSidesCase(EntryCase):
         self.assertEqual({key: entry_.get("inputs") for key, entry_ in self.project_entries().items()}, record)
 
     def test_set_up_from_wsl_it_is_up_to_date_from_windows(self) -> None:
+        # The project's skill links WSL makes are relative and hold `..`.
+        interop_support.need(self, relative_links=True)
         self.assert_up_to_date(self.render_here, self.render_there)
 
     def test_set_up_from_windows_it_is_up_to_date_from_wsl(self) -> None:

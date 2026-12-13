@@ -40,14 +40,15 @@ PROJECT_LAYERS = ("project", "local")
 
 # The content a file would have, by path, for a run that shows a plan and
 # writes nothing: see ``pending``.
-_PENDING: dict[Path, dict[str, Any]] = {}
+_PENDING: dict[Path, dict[str, Any] | None] = {}
 
 
 @contextlib.contextmanager
-def pending(content: dict[Path, dict[str, Any]]) -> Iterator[None]:
+def pending(content: dict[Path, dict[str, Any] | None]) -> Iterator[None]:
     """Inside the block, a settings file in ``content`` reads as the content
-    given, as if it were written: a dry run shows the plan of the install
-    that the settings it also shows would give."""
+    given, as if it were written, and one given as None as if it were removed:
+    a dry run shows the plan of the install that the settings it also shows
+    would give."""
     before = dict(_PENDING)
     _PENDING.update(content)
     try:

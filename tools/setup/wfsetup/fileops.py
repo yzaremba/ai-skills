@@ -694,7 +694,9 @@ class Plan:
         ``--check``. ``replace`` says what may be overwritten (``OWN``,
         ``EDITED``, ``ANY``); anything else there is a conflict. With
         ``ANY``, a user's file that already holds ``text`` is left the
-        user's.
+        user's, and a file that is there again where setup removed one of
+        the user's is written over like any of the user's, after a backup:
+        the removed one stays the file a reversal puts back.
 
         A file that carries a part that is not setup's (what Codex or the
         user added to the Codex profile, see ``carried``): ``own_sha256`` is the hash of
@@ -715,11 +717,14 @@ class Plan:
         ``expect_sha256`` a file of any other content is a conflict."""
         self._actions.append(("release_file", {"path": Path(path), "data": bytes(data), "expect": expect_sha256}))
 
-    def remove_file(self, path: Path, *, expect_sha256: str | None = None) -> None:
+    def remove_file(self, path: Path, *, expect_sha256: str | None = None, replace: str = OWN) -> None:
         """Remove a file, after a backup. With ``expect_sha256`` a file of
         any other content is a conflict. A user's file is recorded, so a
-        reversal puts it back."""
-        self._actions.append(("remove_file", {"path": Path(path), "expect": expect_sha256}))
+        reversal puts it back. A file that is there again, with other
+        content, where setup removed one of the user's is a conflict, unless
+        ``replace`` is ``ANY`` (a settings file): it is then removed in its
+        turn, after a backup, and the first stays the one put back."""
+        self._actions.append(("remove_file", {"path": Path(path), "expect": expect_sha256, "policy": replace}))
 
     def create_link(self, path: Path, target: Path, *, directory: bool = True, relative: bool = False) -> None:
         """A link at ``path`` to ``target``, which must exist below a root
@@ -2042,6 +2047,14 @@ class _Fold:
                     # that, and holds it. The mark stays for as long as the
                     # entry does; see ``REWRITTEN``.
                     fresh[REWRITTEN] = True
+            elif kind == "removed-file" and policy == ANY:
+                # A file of the user's is there again where setup removed
+                # one (a settings file): written over like any of theirs,
+                # after a backup, while the one removed first stays the
+                # original a way back puts there.
+                if state.data == data:
+                    return  # it already says it; it stays the user's
+                fresh["original"] = entry.get("original")
             else:
                 self._problem(CONFLICT, path, f"{path}: the record holds it as {kind}, not as a file setup writes")
                 return
@@ -2074,7 +2087,7 @@ class _Fold:
             self._detail(ident, f"setup's part taken out; {carried.WHAT} left, no longer setup's")
             self.entries[key] = None
 
-    def do_remove_file(self, path: Path, expect: str | None) -> None:
+    def do_remove_file(self, path: Path, expect: str | None, policy: str = OWN) -> None:
         found = self._state(path)
         if found is None:
             return
@@ -2106,8 +2119,10 @@ class _Fold:
         if disk.kind == FILE and isinstance(held, dict):
             # Setup removed a file of the user's here, and a file is there
             # again. A path has one backup to go back to: the first one is
-            # the user's own, so it is not given up for the new file.
-            if fsio.sha256(disk.data or b"") != held.get("sha256"):
+            # the user's own, so it is not given up for the new file. A
+            # settings file (``ANY``) takes the new one away too, after a
+            # backup of it.
+            if fsio.sha256(disk.data or b"") != held.get("sha256") and policy != ANY:
                 self._problem(
                     CONFLICT, path,
                     f"{path}: a file is there again where setup removed one of yours, whose backup "

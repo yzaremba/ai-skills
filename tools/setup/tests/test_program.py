@@ -226,6 +226,40 @@ class SettingsTests(ProgramCase):
         self.assertEqual(self.data(self.project_file)["providers"], {"claude-code": {"tiers": {"deep": shipped}}})
         self.assertFalse(self.user_file.exists())   # a run with DIR writes the project's file alone
 
+    def test_reset_mapping_and_reset_all_regenerate_the_definitions(self) -> None:
+        self.claude.mkdir()
+        quick = self.claude_agents / "quick.md"       # a role of the fast tier
+        code, out, err = self.setup("--yes", "--tier", "claude-code:fast=opus", "--docs-dir", "sprints")
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn("\nmodel: opus\n", quick.read_text(encoding="utf-8"))
+        code, out, err = self.setup("--yes", "--reset-mapping")
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn("\nmodel: haiku\n", quick.read_text(encoding="utf-8"))
+        self.assertEqual(self.data()["process"], {"docs_dir": "sprints"})
+        self.assertEqual(self.setup("--yes", "--tier", "claude-code:fast=opus")[0], 0)
+        code, out, err = self.setup("--yes", "--reset-all")
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn("\nmodel: haiku\n", quick.read_text(encoding="utf-8"))
+        self.assertEqual(sorted(self.data()), ["providers", "schema_version"])
+
+    def test_reset_all_of_a_project_plans_the_install_without_its_file(self) -> None:
+        self.claude.mkdir()
+        self.write(self.user_file, 'install = ["alpha"]\n')
+        link = self.project / ".claude" / "skills" / "beta"
+        code, out, err = self.setup("--yes", str(self.project), "--install", "beta")
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertLinked(link, self.clone / "beta")
+        before = tree(self.project)
+        code, out, err = self.setup("--dry-run", "--reset-all", str(self.project))
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn("remove file project:.agents/workflow.toml (backup)", out)
+        self.assertIn("remove link project:.claude/skills/beta", out)   # the plan reads the project with no file
+        self.assertEqual(tree(self.project), before)
+        code, out, err = self.setup("--yes", "--reset-all", str(self.project))
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertFalse(self.project_file.exists())
+        self.assertNothingAt(link)
+
     def test_the_manager_default_is_for_a_project(self) -> None:
         self.claude.mkdir()
         code, out, err = self.setup("--yes", "--manager-default")
@@ -281,6 +315,26 @@ class SettingsTests(ProgramCase):
         self.assertIn("exclude file, info/exclude in its git directory", flat)
         self.assertIn("CLAUDE_CONFIG_DIR and CODEX_HOME are ignored", flat)
         self.assertIn("DIR/.claude and DIR/.codex", flat)
+
+    def test_the_help_describes_the_resets_in_both_places(self) -> None:
+        code, out, err = self.setup("--help", home=False)
+        self.assertEqual((code, err), (0, ""))
+        flat = " ".join(out.split())
+        # The text before argparse's options (its own list of them), and argparse's.
+        before, heading, after = out.partition("\noptions:\n")
+        self.assertTrue(heading, out)
+        for place in (" ".join(before.split()), " ".join(after.split())):
+            for words in ("put the tier and effort mapping of each installed provider",
+                          "put the settings file back to what a first run writes",
+                          "written after the reset", "needs --rewrite-settings as well",
+                          "A file with a fault is not replaced: correct it first"):
+                self.assertIn(words, place)
+        self.assertIn("[--reset-mapping | --reset-all]", flat)
+        for option in ("--reset-mapping", "--reset-all"):
+            for mode in ("--check", "--uninstall"):
+                code, out, err = self.setup(mode, option)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn(f"takes no {option}", err)
 
     def test_a_check_names_the_negative_option_given(self) -> None:
         for given in ("--no-manager-default", "--no-high-stakes", "--manager-default"):
