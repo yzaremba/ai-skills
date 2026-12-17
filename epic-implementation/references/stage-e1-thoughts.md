@@ -6,7 +6,7 @@ Read [conventions.md](conventions.md) first: the epic number comes from the inde
   - `Epic: NN` (match the filename)
   - `Slug: <kebab-case-slug>` (must match the `<Description>` segment in all three filenames)
   - `Process: <the version>` (as "The process version" in the conventions of the `prd-implementation` skill states it)
-- Content below is **intentionally unstructured**: the problem, rough scope, candidate sprints, sequencing hunches, open questions, risks.
+- Below the header, EPIC THOUGHTS hold the epic's **goals, decisions and open questions**, such as the problem, rough scope, candidate sprints and risks, each a short statement of what holds now: no quote of the user required, and no conversation, history, reversed answer or evidence. Detail worth keeping goes to the charter, which may quote the user as it needs, or to another document in the epic's directory.
 - After creating the epic's directory with its first file, update the index (see [conventions.md](conventions.md)): overwrite the latest assigned `NN`, and add nothing else.
 - The file and the index bump are written on the default branch (see "Where each doc is written" in [conventions.md](conventions.md)).
 - **Gate:** Before writing the PRD, **confirm** the brainstorm is ready to become a charter. Stay here if more brainstorming is wanted.

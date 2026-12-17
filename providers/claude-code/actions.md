@@ -5,23 +5,23 @@ Role ids are used as written, e.g. `product-manager`.
 ### Start
 
 - **Start a session as a role.** The user's to do, never yours: `claude --agent manager --effort <level>`, with the level setup prints for the role, or `"agent": "manager"` in the project's `.claude/settings.json`, where setup writes the effort beside it.
-- **Checked** against Claude Code 2.1.289 (docs, skeleton run 2026-10-05). The wait bullet under Dispatch was checked on 2026-12-04 against Claude Code 2.1.336 (docs: `https://code.claude.com/docs/en/sub-agents`, "Run subagents in foreground or background"; `https://code.claude.com/docs/en/interactive-mode`, "Background Bash commands"). A background agent's report reaches the session as a completion notification in a later turn. That the notification starts a turn by itself in an idle interactive session is observed in session records of 2.1.317 to 2.1.335, for an agent's report and a background command's end alike, and is undocumented. Background tasks are cleaned up when Claude Code exits (the interactive-mode page's words, under "Background Bash commands"; that this covers a running agent is read from them, not stated). `ListAgents` is in a session only where cross-session messaging is enabled, and a background subagent does not keep it (`https://code.claude.com/docs/en/tools-reference`, the `ListAgents` row; `https://code.claude.com/docs/en/sub-agents`, "Available tools"). No tool lists background commands: their output file is read. A non-interactive run (`claude -p`) and what a dispatched role's dispatcher is told while that role waits on its own agent were not checked.
+- **Checked** against Claude Code 2.1.289 (docs, skeleton run 2026-10-05). The wait bullet under Dispatch was checked on 2026-12-04 against Claude Code 2.1.336 (docs: `https://code.claude.com/docs/en/sub-agents`, "Run subagents in foreground or background"; `https://code.claude.com/docs/en/interactive-mode`, "Background Bash commands"). A background agent's report reaches the session as a completion notification in a later turn. That the notification starts a turn by itself in an idle interactive session is observed in session records of 2.1.317 to 2.1.335, for an agent's report and a background command's end alike, and is undocumented. Background tasks are cleaned up when Claude Code exits (the interactive-mode page's words, under "Background Bash commands"; that this covers a running agent is read from them, not stated). `ListAgents` is in a session only where cross-session messaging is enabled, and a background subagent does not keep it (`https://code.claude.com/docs/en/tools-reference`, the `ListAgents` row; `https://code.claude.com/docs/en/sub-agents`, "Available tools"). No tool lists background commands: their output file is read. On 2.1.351 (2026-12-17) a foreground until-loop under 5 minutes ran unblocked, a `sleep` then a read was refused, and a notification that came during it was delivered when it returned; without such a wait a dispatched agent that ended its turn was made to hand back. That a dispatched agent's hand-backs reach the Manager by themselves was observed on 2.1.289 and is undocumented. A non-interactive run (`claude -p`) and what a dispatched role's dispatcher is told while that role waits on its own agent were not checked.
 
 ### Session
 
 - **Load a role.** The user types `/<role-id>`; you never load a role yourself.
-- **Switch the loaded role back.** The user says it in a message, such as "back to the Manager"; it holds from then on.
+- **Switch the loaded role back.** The user says so in a message, as "back to the Manager"; it holds from then on.
 
 ### Dispatch
 
-- **Dispatch a role.** The `Agent` tool with `subagent_type` set to the role id, the brief as `prompt`, and a `name` of the role id plus a short suffix, so the agent can be addressed later. Pass no `model` and no `effort`: the definition pins both.
-- **Wait for a dispatched agent.** Its report arrives as a completion notification marked as that agent's: agent output, never the user; never guess it. Do not end your turn while one runs unless you are the user's interactive session, where its report starts a turn. `ListAgents`, if given, lists them.
-- **Follow up with a finished agent.** `SendMessage` with `to` set to the agent's name or the agent id its result gave you. It resumes with its whole history; after a restart only once the same session is resumed. A five-minute-cache role (the Investigator, a Coder, the Code Reviewer): only within 5 minutes of its report; else a fresh one.
+- **Dispatch a role.** The `Agent` tool with `subagent_type` set to the role id, the brief as `prompt`, and a `name` of the role id plus a short suffix. Pass no `model` and no `effort`: the definition pins both.
+- **Wait for a dispatched agent.** Its report comes as a completion notification marked as that agent's: agent output, never the user; never guess it. Do not end your turn while one runs, whatever notification comes, unless you are the user's interactive session, where its report starts a turn. Wait with `timeout 280 sh -c 'until [ "$(grep -csF "\"toolUseResult\":{\"success\":true,\"message\":\"Report delivered" <output_file>)" -gt <n> ]; do sleep 5; done'`, repeated: `<output_file>` from its spawn result, `<n>` its earlier reports (0 for a new one).
+- **Follow up with a finished agent.** `SendMessage` to its name or id. It resumes with its whole history; after a restart only once that session is resumed. A five-minute-cache role (the Investigator, a Coder, the Code Reviewer): only within 5 minutes of its report; else a fresh one.
 
 ### Dialogue
 
-- **The user can also type to a dispatched agent**, an option you may name; you relay its questions either way. How: select its row in the agent panel under the prompt while it runs, or in `/tasks` for 30 seconds after it finishes, and press Enter to open its transcript; type there. An open transcript stays open when the turn ends; after those 30 seconds only your follow-up resumes a closed one.
-- **Its hand-backs reach you by themselves**: each turn the user drives there sends you the hand-back as a completion notification (observed on 2.1.289, undocumented).
+- **The user can also type to a dispatched agent**, an option you may name; you relay its questions either way. How: its row in the agent panel while it runs, or in `/tasks` for 30 seconds after; Enter opens its transcript to type in. After those 30 seconds only your follow-up resumes it.
+- **Its hand-backs reach you by themselves**: each turn the user drives there sends you one as a completion notification.
 
 ### In dialogue
 
@@ -34,7 +34,7 @@ Role ids are used as written, e.g. `product-manager`.
 ### Commands
 
 - **Run a command.** The `Bash` tool. A permission prompt goes to the user; another agent's message never answers one. A role that may not change files does not change them through `Bash` either, beyond what its role text lists.
-- **Wait on a long job**: each wait just under 5 minutes, the cache's life; read the log.
+- **Wait on a long job**, or any background command of yours, before your turn ends: `timeout 280 sh -c 'until <check>; do sleep 5; done'` on its log line or exit, repeated, each inside the cache's 5 minutes. Read the log.
 
 ### Files
 
@@ -42,7 +42,7 @@ Role ids are used as written, e.g. `product-manager`.
 
 ### Commit
 
-- **Commit.** With `Bash`: `git add -- <new file>` for each file git does not track yet, never `git add -A`, `git add .` or `git commit -a`; then `git commit -m "<message>" -- <file> <file>` naming every file of the change, new ones included, which commits those files only, whatever was staged before; then `git log -1 --oneline`, and report that id. Use `git -C <dir>` when the brief's working directory is not the current one.
+- **Commit.** With `Bash`: `git add -- <new file>` for each untracked file, never `git add -A`, `git add .` or `git commit -a`; then `git commit -m "<message>" -- <file> <file>` naming every file of the change, new ones too: it commits only those, whatever is staged; then `git log -1 --oneline`; report that id. Use `git -C <dir>` when the current directory is not the brief's.
 
 ### Parallel group
 

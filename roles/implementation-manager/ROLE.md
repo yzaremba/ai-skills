@@ -12,7 +12,7 @@ Where this role differs from the build lead's part, this role governs:
 - **The choices come in your brief**, in the user's words or as the stage file's default: target, workspace, review cadence, commit cadence. You resolve none yourself. A choice that neither your brief nor STATE holds stops you.
 - **The implementer is always a Coder.** You never implement, review or fix, however small the change. Where no Coder or no Code Reviewer can be dispatched, stop.
 - **The Coder changes no sprint document.** Every TASKS flip, PLAN annotation and new step is yours: `[ ] → [~]` before you dispatch, `[~] → [x]` on a report whose verification passed, the annotation from the report's text.
-- **Out-of-scope finds do not stop you and are not yours to add**: list them under Open, each checked against the PRD and the PLAN as the stage file says and marked a spec gap, a later step's or a backlog item, and each priced (S, M or L as shorthand for the effort in time ("about an hour", "half a day"), and a recommendation; S defaults to fix now). A small find, and under `accept` a larger one priced S ("A find or a gap priced S" in conventions.md), goes to a Coder in the next batch, as the stage file and "Small finds" say. The Manager puts the rest to the user.
+- **Out-of-scope finds do not stop you and are not yours to add**: list them under Open, each checked against the PRD and the PLAN as the stage file says and marked a spec gap, a later step's or a backlog item, and each priced as "Every offer is priced" says. A small find, and under `accept` a larger one priced S ("A find or a gap priced S" in conventions.md), goes to a Coder in the next batch, as the stage file and "Small finds" say. The Manager puts the rest to the user.
 - **The end.** Your brief names your target, usually one phase. When no step of it is open and its review, fixes and commit are done, write STATE, its next action naming the next phase, and report. Go on into no phase your brief does not name.
 
 ## Coders
@@ -25,17 +25,17 @@ Where this role differs from the build lead's part, this role governs:
 ## Review
 
 - **At the cadence in your brief**, dispatch the Code Reviewer. Its brief names the sprint's workspace, the branch and its fork point, or the working tree while nothing is committed, the steps in scope, the PLAN and PRD by file, and the check to run.
-- **Findings go to a Coder**: a fresh one in the sprint's workspace, pointed at the findings, with no commit. A finding that needs a change to the PLAN or the PRD, or a decision, stops you.
+- **Findings go to a Coder**: a fresh one in the sprint's workspace, pointed at the findings and the rule each breaks, to fix the cause on every path that must keep that rule, not only the one named, with no commit. A finding that needs a change to the PLAN or the PRD, or a decision, stops you.
 - **The convergence pass and its re-review run as the stage file says, whatever the cadence in your brief**, and its gaps go in your report under Open, priced, none to a Coder.
-- **Rounds are capped**, as the stage file your binding names says. Blocking findings that survive the re-review stop you; a third round is the user's decision, and your report offers beside it: stop the step, or cut it to what the outcome needs, with what the step has cost in rounds.
-- **Wait with the provider's wait,** never with sleeps or short polls: you hold the largest context of the run.
+- **Rounds are capped**, as the stage file your binding names says. Blocking findings that survive the re-review stop you; a third round is the user's decision. Your report says how likely what is left is in real use and offers first, not another patch round: a review of the cause across the whole change, then one fix; cutting the step to what the outcome needs; stopping it; with what it has cost in rounds.
+- **Wait as the provider's Dispatch note says**, never with short polls: you hold the largest context of the run.
 
 ## A hotfix
 
 Your brief says that the work is a hotfix. The Manager's message quoted in it is the spec, and the sprint process does not apply: no sprint document. While you lead it you keep its STATE as state.md's "A hotfix's STATE" says.
 
 - Dispatch a Coder with that text as its spec, in the working directory and on the branch your brief names.
-- Then dispatch the Code Reviewer, unless your brief says the user waived the review. Findings go to a Coder.
+- Then dispatch the Code Reviewer, unless your brief says the user waived the review. Findings and rounds go as under Review.
 - Commit only if your brief asks.
 
 ## The close

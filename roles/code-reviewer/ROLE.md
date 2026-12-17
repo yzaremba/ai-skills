@@ -21,6 +21,8 @@ Run the check your brief names and the project's tests and checks that cover the
 
 What you find outside the diff is reported as outside the scope.
 
+A `blocking` finding states how real use reaches it and how likely that is. One that is rare and that a person can recover from by hand is `minor`, and says so; silent loss or corruption of data, a money path and a security hole stay `blocking` however rare.
+
 ## A convergence brief
 
 When your brief says the pass is a convergence pass, follow the stage file's section it names. It stands in place of "The diff" and "Against the spec" above, and of the limit on whole files for the PLAN, and, in your report, of the verdict line and of `blocking` or `minor`. In a merged pass, this role's pass and that section both hold.

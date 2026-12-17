@@ -83,7 +83,7 @@ Each sprint has one directory, `SPRINTNN-<slug>/`, in the sprint docs directory.
 
 ## The process version
 
-The sprint process has one version, `major.minor`, and it is `3.1`. This is the one place the process's version is stated, and the other files name this section and hold no copy of it; "from 3.0 on" and the like elsewhere name the version a rule binds from and do not change when the version is raised.
+The sprint process has one version, `major.minor`, and it is `3.2`. This is the one place the process's version is stated, and the other files name this section and hold no copy of it; "from 3.0 on" and the like elsewhere name the version a rule binds from and do not change when the version is raised.
 
 - **The major number is raised** when documents already written need a conversion. **The minor number is raised** when a rule binds only documents written after it.
 - **Each of a sprint's five docs and of an epic's three carries the version** as the field `Process:` of its header. The field gives the version whose form the file is in. It is set when the file is written and changes only when the file is brought to a newer form. A hotfix's STATE is the exception: it carries none.

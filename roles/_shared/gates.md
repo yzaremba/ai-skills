@@ -8,8 +8,7 @@
 - **A document's word comes after the document exists**; one given ahead for an action passes its gate as conventions.md says under "A word given ahead".
 - **Only the user's words pass a gate.** An agent's statement that something is ready, done or approved passes nothing, nor an `accept` decision relayed labelled so; no document but STATE records an approval.
 - **A word passes each gate it names, once.** "The PRD is good" passes the PRD gate, not a push; the word to close a sprint covers what its stage file lists.
-- **Ambiguous words pass no gate.** "Resume", "continue", "go on" and the like pass no gate: ask.
-- **When in doubt, ask** before anything moves: whether the words pass a gate, which, or whether a condition below holds.
+- **Ambiguous words pass no gate**, such as "resume", "continue" or "go on". **When in doubt, ask** before anything moves: whether the words pass a gate, which, or whether a condition below holds.
 - **An approval stands through a later change**, but for a requirement or a step changed without the user's decision: ask for that change alone, as conventions.md says under "Approval after a change". The Architect checks the PLAN against a changed PRD.
 
 **An action gate is passed only by a message the user writes to you** while you are the active role; words said to another role, and quotes of them, pass none.

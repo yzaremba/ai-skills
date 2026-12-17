@@ -38,10 +38,10 @@ What differs on this provider for the four actions the stage files leave open. R
 
 ## Waiting on a dispatched agent
 
-- An agent that dispatched others stays in its turn until each of them has reported. A report that arrives after the user's interactive session ended its turn is delivered and starts a turn (observed, undocumented); a session that exits loses what was running.
+- An agent that dispatched others stays in its turn until each of them has reported, whatever notification comes in between: it waits with `timeout 280 sh -c 'until [ "$(grep -csF "\"toolUseResult\":{\"success\":true,\"message\":\"Report delivered" <output_file>)" -gt <n> ]; do sleep 5; done'`, repeated, where `<output_file>` is the file the `Agent` call's result names and `<n>` the number of reports that agent has already given (0 for a new one; a follow-up's transcript keeps its earlier reports). A report that arrives after the user's interactive session ended its turn is delivered and starts a turn (observed, undocumented); a session that exits loses what was running.
 - Before each wait, check that the agent waited on is still running (`ListAgents`, or the files and git state it changes). One that has finished without a report is asked for it with `SendMessage`. Look the same way before saying that an agent runs; no tool lists background commands.
 - Wait on the completion notification or on a file the worker writes, never on a `pgrep -f` loop: its pattern matches the loop's own command line, so the wait never ends.
 
 ## Waiting on a long command
 
-Start a command that may run long so that it survives the turn and writes a log. Wait for it with bounded waits, each just under 5 minutes and as long as that allows, and read the log, not the screen. A call over 5 minutes lets the prompt cache go cold, and the next turn re-writes the whole context.
+Start a command that may run long so that it survives the turn and writes a log. A dispatched agent does not end its turn while a command of its own runs. Wait for it with bounded waits, each just under 5 minutes and as long as that allows: a foreground loop on the log's line or the command's exit, `timeout 280 sh -c 'until <check>; do sleep 5; done'`, repeated (a `sleep` followed by a read is refused). Read the log, not the screen. A call over 5 minutes lets the prompt cache go cold, and the next turn re-writes the whole context.
