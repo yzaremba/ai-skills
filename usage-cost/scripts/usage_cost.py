@@ -8,12 +8,12 @@ and top-N session tables.
 CLI:
     python3 usage_cost.py [--days N] [--top N] [--no-per-day] [--no-top]
 
-Cost is computed from public Anthropic API list prices (Opus / Sonnet /
-Haiku families). Model ids not in the table fall back to the most-expensive
-known tier (so a freshly released id isn't silently counted as $0); a NOTE
-in the output lists any ids that hit the fallback. On Claude Pro / Max plans
-actual billing is the flat subscription, so these numbers are a
-*relative-burn* reference, not an invoice preview.
+Cost is computed from public Anthropic API list prices (Fable / Opus /
+Sonnet / Haiku families). Model ids not in the table fall back to the
+most-expensive known tier (so a freshly released id isn't silently counted
+as $0); a NOTE in the output lists any ids that hit the fallback. On Claude
+Pro / Max plans actual billing is the flat subscription, so these numbers are
+a *relative-burn* reference, not an invoice preview.
 """
 from __future__ import annotations
 
@@ -24,35 +24,48 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-# USD per 1M tokens — list prices verified against platform.claude.com 2026-06-17.
-# Families are flat (date-suffixed ids ...-20251001 collapse to the family), but
-# note Opus has TWO tiers: 4.5/4.6/4.7/4.8 are $5/$25; 4.0/4.1 stayed $15/$75.
-# Cache rates follow the standard ratios: read 0.1x input, write-5m 1.25x, write-1h 2x.
-# Fable cache reads ($0.20 on $8, $1.00 on $10) are listed prices, not 0.1x input.
-# claude-fable-5-1, claude-fable-5-2: the two cache-write prices are derived from the
-# standard 1.25x and 2x multipliers, not listed. Lookup is an exact key match after the 8-digit date strip.
+# USD per 1M tokens: list prices read from
+# platform.claude.com/docs/en/about-claude/pricing on 2026-12-22, all five
+# rates as listed. The price can change between minor versions (Opus 4.1 / 4.5
+# / 5.5, the cache read of Fable 5 / 5.1), so every version has its own key.
+# Lookup is an exact key match after an 8-digit date suffix (...-20251001) is
+# stripped. The page does not list claude-haiku-4; it keeps the Haiku 4.5
+# rates.
 PRICING = {
     "claude-fable-5-2":  dict(inp=8.00,  out=40.00, cache_read=0.20, cache_write_5m=10.00, cache_write_1h=16.00),
-    "claude-fable-5-1":  dict(inp=10.00, out=50.00, cache_read=1.00, cache_write_5m=12.50, cache_write_1h=20.00),
+    "claude-fable-5-1":  dict(inp=10.00, out=50.00, cache_read=0.25, cache_write_5m=12.50, cache_write_1h=20.00),
     "claude-fable-5":    dict(inp=10.00, out=50.00, cache_read=1.00, cache_write_5m=12.50, cache_write_1h=20.00),
+    "claude-opus-5-6":   dict(inp=4.00,  out=20.00, cache_read=0.20, cache_write_5m=5.00,  cache_write_1h=8.00),
+    "claude-opus-5-5":   dict(inp=4.00,  out=20.00, cache_read=0.20, cache_write_5m=5.00,  cache_write_1h=8.00),
+    "claude-opus-5":     dict(inp=5.00,  out=25.00, cache_read=0.50, cache_write_5m=6.25,  cache_write_1h=10.00),
     "claude-opus-4-8":   dict(inp=5.00,  out=25.00, cache_read=0.50, cache_write_5m=6.25,  cache_write_1h=10.00),
     "claude-opus-4-7":   dict(inp=5.00,  out=25.00, cache_read=0.50, cache_write_5m=6.25,  cache_write_1h=10.00),
     "claude-opus-4-6":   dict(inp=5.00,  out=25.00, cache_read=0.50, cache_write_5m=6.25,  cache_write_1h=10.00),
     "claude-opus-4-5":   dict(inp=5.00,  out=25.00, cache_read=0.50, cache_write_5m=6.25,  cache_write_1h=10.00),
     "claude-opus-4-1":   dict(inp=15.00, out=75.00, cache_read=1.50, cache_write_5m=18.75, cache_write_1h=30.00),
     "claude-opus-4":     dict(inp=15.00, out=75.00, cache_read=1.50, cache_write_5m=18.75, cache_write_1h=30.00),
+    "claude-sonnet-5-6": dict(inp=2.00,  out=10.00, cache_read=0.10, cache_write_5m=2.50,  cache_write_1h=4.00),
+    "claude-sonnet-5-5": dict(inp=2.00,  out=10.00, cache_read=0.10, cache_write_5m=2.50,  cache_write_1h=4.00),
+    "claude-sonnet-5":   dict(inp=2.00,  out=10.00, cache_read=0.20, cache_write_5m=2.50,  cache_write_1h=4.00),
     "claude-sonnet-4-6": dict(inp=3.00,  out=15.00, cache_read=0.30, cache_write_5m=3.75,  cache_write_1h=6.00),
     "claude-sonnet-4-5": dict(inp=3.00,  out=15.00, cache_read=0.30, cache_write_5m=3.75,  cache_write_1h=6.00),
     "claude-sonnet-4":   dict(inp=3.00,  out=15.00, cache_read=0.30, cache_write_5m=3.75,  cache_write_1h=6.00),
+    "claude-haiku-5-5":  dict(inp=0.10,  out=0.50,  cache_read=0.01, cache_write_5m=0.125, cache_write_1h=0.20),
     "claude-haiku-4-5":  dict(inp=1.00,  out=5.00,  cache_read=0.10, cache_write_5m=1.25,  cache_write_1h=2.00),
     "claude-haiku-4":    dict(inp=1.00,  out=5.00,  cache_read=0.10, cache_write_5m=1.25,  cache_write_1h=2.00),
 }
 
+# Models priced by prompt length: above the threshold the whole request pays these
+# rates. The prompt is all input tokens, cache reads and cache writes included.
+LONG_PROMPT_PRICING = {
+    "claude-haiku-5-5": (100_000, dict(inp=0.50, out=2.50, cache_read=0.05, cache_write_5m=0.625, cache_write_1h=1.00)),
+}
+
 # Fallback for unrecognized model ids (e.g. a freshly released id not yet mapped
-# above, like claude-opus-4-8): the most expensive known rate for each token
-# type, so a new/unmapped model is priced at the top tier rather than silently
-# counting as $0. Per-field max ⇒ a guaranteed upper bound; self-adapts if
-# PRICING grows. Today this equals the Opus tier ($15/$75/$1.50 in/out/cache).
+# above): the most expensive known rate for each token type, so a new/unmapped
+# model is priced at the top tier rather than silently counting as $0.
+# Per-field max ⇒ a guaranteed upper bound; self-adapts if PRICING grows.
+# Today this equals Opus 4.0/4.1 ($15/$75/$1.50 in/out/cache).
 _FALLBACK_PRICING = {
     field: max(p[field] for p in PRICING.values())
     for field in ("inp", "out", "cache_read", "cache_write_5m", "cache_write_1h")
@@ -69,10 +82,15 @@ def normalize_model(m: str | None) -> str:
 
 
 def cost(model: str, inp: int, out: int, cache_read: int, cw5: int, cw1h: int) -> float:
+    # One request's cost: the long-prompt rates depend on that request's prompt size.
     # Unknown/unmapped model ids fall back to the most-expensive known tier
     # (see _FALLBACK_PRICING) instead of $0, so newly released models aren't
     # silently free in the totals.
     p = PRICING.get(model) or _FALLBACK_PRICING
+    if model in LONG_PROMPT_PRICING:
+        threshold, long_rates = LONG_PROMPT_PRICING[model]
+        if inp + cache_read + cw5 + cw1h > threshold:
+            p = long_rates
     return (
         inp * p["inp"] + out * p["out"] + cache_read * p["cache_read"]
         + cw5 * p["cache_write_5m"] + cw1h * p["cache_write_1h"]
@@ -94,8 +112,8 @@ def main() -> None:
     if not projects_dir.exists():
         raise SystemExit(f"no projects dir at {projects_dir}")
 
-    sessions: dict[str, dict[str, dict[str, int]]] = defaultdict(
-        lambda: defaultdict(lambda: dict(inp=0, out=0, cache_read=0, cw5=0, cw1h=0, msgs=0))
+    sessions: dict[str, dict[str, dict[str, float]]] = defaultdict(
+        lambda: defaultdict(lambda: dict(inp=0, out=0, cache_read=0, cw5=0, cw1h=0, msgs=0, cost=0.0))
     )
     session_meta: dict[str, tuple[str, float, float]] = {}
     per_day: dict[str, float] = defaultdict(float)
@@ -158,6 +176,7 @@ def main() -> None:
                 c["cw5"] += cw5; c["cw1h"] += cw1h; c["msgs"] += 1
 
                 line_cost = cost(model, inp, out, cr, cw5, cw1h)
+                c["cost"] += line_cost
                 day = datetime.fromtimestamp(ts_epoch, tz=timezone.utc).strftime("%Y-%m-%d")
                 per_day[day] += line_cost
 
@@ -183,8 +202,8 @@ def main() -> None:
             continue
         sc = 0.0
         sm = 0
-        for model, c in models.items():
-            sc += cost(model, c["inp"], c["out"], c["cache_read"], c["cw5"], c["cw1h"])
+        for c in models.values():
+            sc += c["cost"]
             sm += c["msgs"]
             for k in ("inp", "out", "cache_read", "cw5", "cw1h"):
                 totals[k] += c[k]
@@ -245,9 +264,11 @@ def main() -> None:
             f"per 1M): {listed}"
         )
     print()
-    print("List-price ref (per 1M, in/out/cache-read): Fable5 $10/$50/$1.00, Opus 4.5+")
-    print("$5/$25/$0.50, Sonnet $3/$15/$0.30, Haiku 4.5 $1/$5/$0.10 (Opus 4.0/4.1 still")
-    print("$15/$75). On Pro/Max plans actual billing is the subscription, not an invoice.")
+    print("List-price ref (per 1M, in/out/cache-read): Fable 5.2 $8/$40/$0.20,")
+    print("Opus 5.5+ $4/$20/$0.20, Sonnet 5.5+ $2/$10/$0.10, Haiku 5.5 $0.10/$0.50/$0.01")
+    print("($0.50/$2.50/$0.05 for prompts over 100K tokens); older versions: the PRICING")
+    print("table in this script.")
+    print("On Pro/Max plans actual billing is the subscription, not an invoice.")
 
 
 if __name__ == "__main__":

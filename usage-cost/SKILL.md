@@ -54,7 +54,7 @@ The script prints six sections: window header, per-day breakdown (with bar chart
 Surface the raw output to the user verbatim (inside a fenced code block), then add 2–3 lines of interpretation if anything stands out:
 
 - A single day or session that's a meaningful outlier
-- Cache-read savings (cache_read tokens × $13.50/M = list-price avoided vs uncached input)
+- Cache-read savings (cache_read tokens × (the model's input price − its cache-read price), e.g. $3.80/M on Opus 5.5 and 5.6 = list-price avoided vs uncached input)
 - An unusual project consuming meaningful share
 
 Do **not** invent context about what specific sessions did — session IDs are opaque without reading the JSONLs. If the user asks "what was session X about", read the first few lines of the matching `~/.claude/projects/*/X*.jsonl` to surface the first user prompt.
@@ -67,15 +67,26 @@ Do **not** invent context about what specific sessions did — session IDs are o
 
 ## Pricing reference
 
-USD per 1M tokens (Anthropic public API list, as of mid-2026):
+USD per 1M tokens ([Anthropic public API list](https://platform.claude.com/docs/en/about-claude/pricing), as of 2026-12-22):
 
-| Model family | Input | Output | Cache read | Cache write 5m | Cache write 1h |
+| Model | Input | Output | Cache read | Cache write 5m | Cache write 1h |
 |---|---:|---:|---:|---:|---:|
-| Opus 4.x   | $15.00 | $75.00 | $1.50 | $18.75 | $30.00 |
-| Sonnet 4.x | $3.00  | $15.00 | $0.30 | $3.75  | $6.00  |
-| Haiku 4.x  | $0.80  | $4.00  | $0.08 | $1.00  | $1.60  |
+| Fable 5.2                           | $8.00  | $40.00 | $0.20  | $10.00 | $16.00 |
+| Fable 5.1                           | $10.00 | $50.00 | $0.25  | $12.50 | $20.00 |
+| Fable 5                             | $10.00 | $50.00 | $1.00  | $12.50 | $20.00 |
+| Opus 5.5, 5.6                       | $4.00  | $20.00 | $0.20  | $5.00  | $8.00  |
+| Opus 4.5 to 4.8, 5                  | $5.00  | $25.00 | $0.50  | $6.25  | $10.00 |
+| Opus 4, 4.1                         | $15.00 | $75.00 | $1.50  | $18.75 | $30.00 |
+| Sonnet 5.5, 5.6                     | $2.00  | $10.00 | $0.10  | $2.50  | $4.00  |
+| Sonnet 5                            | $2.00  | $10.00 | $0.20  | $2.50  | $4.00  |
+| Sonnet 4, 4.5, 4.6                  | $3.00  | $15.00 | $0.30  | $3.75  | $6.00  |
+| Haiku 5.5, prompt up to 100K tokens | $0.10  | $0.50  | $0.01  | $0.125 | $0.20  |
+| Haiku 5.5, prompt over 100K tokens  | $0.50  | $2.50  | $0.05  | $0.625 | $1.00  |
+| Haiku 4, 4.5                        | $1.00  | $5.00  | $0.10  | $1.25  | $2.00  |
 
-Edit the `PRICING` table in `scripts/usage_cost.py` when rates change or when adding model families.
+Haiku 5.5 is priced per request by its prompt length, cache reads and writes included. The page does not list Haiku 4; it keeps the Haiku 4.5 rates. A model id not in the script's table is priced at the most expensive known rates ($15/$75), and a NOTE in the output lists it.
+
+Edit the `PRICING` table (and `LONG_PROMPT_PRICING`, for a model priced by prompt length) in `scripts/usage_cost.py` when rates change or when adding models, and the table above with it.
 
 ## When *not* to use
 
