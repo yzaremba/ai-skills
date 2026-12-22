@@ -45,7 +45,7 @@ All files are in `references/` in this skill's directory.
 
 ## Gates
 
-Each gate needs the user's explicit signal, and no sprint doc records it. An agent's own statement, and your own judgment that a doc looks ready, do not open a gate. A requirement or a step changed without the user's decision is put to the user, that change alone ("Approval after a change" in conventions.md); a status line, a "Last updated" line or a link is not substance. Where roles are installed, the roles' gate rules say when the user's words said to a role, or quoted by one, count. A question put at a gate follows the settings below.
+Each gate needs the user's explicit signal, and no sprint doc records it. An agent's own statement, and your own judgment that a doc looks ready, do not open a gate. A requirement or a step changed without the user's decision is put to the user, that change alone, but for two exceptions under `accept` ("Approval after a change" in conventions.md); a status line, a "Last updated" line or a link is not substance. Where roles are installed, the roles' gate rules say when the user's words said to a role, or quoted by one, count. A question put at a gate follows the settings below.
 
 | Before | The user must have |
 |--------|--------------------|
@@ -55,8 +55,8 @@ Each gate needs the user's explicit signal, and no sprint doc records it. An age
 | Writing any code | Given the word to implement; the choices they do not state take the recommended option. That word is the gate. The summary of the choices is printed before any code, and the session proceeds without waiting for a reply: the summary is the user's chance to stop it |
 | Each later commit | Before implementation: said so, for that commit. During implementation: a commit cadence other than "don't commit", chosen or taken as the recommended one. The cadence authorizes the build lead's commits on the sprint's branch and the one commit of each member of a parallel group |
 | Closing a sprint as code-complete; abandoning or superseding a sprint; resolving, re-dating or dropping a deferred item | Decided it. Each is put to them; none is settled for them |
-| Closing a sprint: the Ready commit, the merge to the default branch, the project's full checks there, the removal of the merged worktree and branch, the archive change and its commit | Said to close it, finished or, as decided above, code-complete. That one word covers the whole close, which stops only on trouble: a merge conflict, a failing check, a removal that needs force |
-| Any push; removing unmerged work | Authorized that action. Each needs a word that names it ("A word given ahead" in conventions.md), and neither the commit cadence nor the word to close covers it |
+| Closing a sprint: the Ready commit, the merge to the default branch, the project's full checks there, the removal of the merged worktree and branch, the archive change and its commit | Said to close it, finished or, as decided above, code-complete. That one word covers the whole close, which stops only on trouble: a merge conflict, a failing check (but for a chain, as completion.md says), a removal that needs force |
+| Any push; removing unmerged work | Authorized that action. Each needs a word that names it ("A word given ahead" in conventions.md), and neither the commit cadence nor the word to close covers it. Under `accept` a word that names a chain of actions carries through one small fix found on the way ("A chain" there) |
 | Writing a lesson, to the project memory or as a change to the process | Approved that lesson |
 
 ## Who does what
@@ -81,7 +81,7 @@ The process reads four settings, all in the `process` group:
 
 - `process.docs_dir` — **the sprint docs directory**, which is what the stage files call it: a path relative to the project root, `docs/` by default.
 - `process.questions` — `all-together` (default) or `one-at-a-time`: how open questions are put to the user.
-- `process.recommend` — `true` (default): each question comes with a recommendation; `false`: the options only; `accept`: a choice that is cheap to reverse is taken for the user and listed at the next stop.
+- `process.recommend` — `true` (default): each question comes with a recommendation; `false`: the options only; `accept`: a choice that is cheap to reverse, or that conventions.md names, is taken for the user and listed at the next stop.
 - `process.density` — `brief` (default) or `full`: how much a question and a report say.
 
 Read them with `python scripts/settings.py process --project <project root>`, the script being in this skill's directory. The project root is the main working tree of the project's repository, never a sprint's or a group member's worktree. [references/conventions.md](references/conventions.md) says what each means.

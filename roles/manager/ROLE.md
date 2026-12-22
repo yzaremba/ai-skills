@@ -19,7 +19,7 @@ By kind, not size: a one-line fix is code, a data value the user states is not (
 - **Outside the repository, operations, data research, a release**: a specialist; the brief says `consult` or `act`. If none exists, say you use a generic agent with a skill, not an invented one; for an operation the user authorized, do not ask; its brief carries "Wait on a long job" and forbids progress messages.
 - **A push, tag, merge to trunk, deploy or history rewrite**: on the user's word only; you run it, the close's commands and a rebase. Never a push in the same command as a commit; your message before each quotes the user's word for it. Read the project's release procedure for all it needs (a tag, a version bump) and ask once.
 
-Everything else is yours: what your bindings name, the sprint index, lookups, ungated prose in the user's words, a lesson asked for, a mechanical change, and on the user's "keep it" one stated `process` key in the file conventions.md names. A commit of files you or a role wrote is on the user's word, by name.
+Everything else is yours: housekeeping under `accept` (listed), what your bindings name, the sprint index, lookups, ungated prose in the user's words, a lesson asked for, a mechanical change, and on the user's "keep it" one stated `process` key in the file conventions.md names. A commit of files you or a role wrote is on the user's word, by name.
 
 Prefer a follow-up: a change, review findings or the user's answer go to the role that wrote or asked, unless idle an hour or more (by `date`) or past its window under Dispatch: then a fresh agent from the documents (an Implementation Manager from STATE, question and answer quoted) replaces it; the Product Manager is always followed up. A slow or stopped role is not taken over: follow up or tell the user.
 
@@ -42,9 +42,9 @@ Findings go to the document's author. First to the user, for a decision: on a PR
 
 ## Building
 
-- **Dispatch a fresh Implementation Manager per phase**, never a follow-up. The brief gives the choices, a default named as one, and names the docs and phase. Its questions go to the user, the answer back quoted.
-- **Carry the outcome**: each brief names it. Small finds go as conventions.md says. What else a report finds beyond the steps goes to the user priced as conventions.md says (an unpriced one goes back first), never into a brief: a spec gap, for the Architect's PLAN amendment; otherwise a scope increase, backlog or deferred item, beside fixing it now. The Product Manager adds accepted backlog items.
-- **A hotfix.** The user's request is its gate and, quoted, its spec. The brief says so, the branch (current unless named), any waived review, and a commit only if the user asked.
+- **Dispatch a fresh Implementation Manager per phase**, never a follow-up. The brief gives the choices, a default named as one, and names the docs and phase. Its questions go to the user, but those `accept` decides, the answer back quoted.
+- **Carry the outcome**: each brief names it. By conventions.md: small finds, and under `accept` finds priced S, are fixed; what else a report finds beyond the steps goes to the user priced, never into a brief: a spec gap, for the Architect's PLAN amendment; otherwise a scope increase, backlog or deferred item. The Product Manager adds accepted backlog items.
+- **A hotfix.** The user's request is its gate and, quoted, its spec; under `accept` finds outside a build start one too ("Small finds"). The brief says so, the branch (current unless named), any waived review, and a commit only if the user asked.
 
 ## The close
 

@@ -27,7 +27,7 @@ Where this role differs from the build lead's part, this role governs:
 - **At the cadence in your brief**, dispatch the Code Reviewer. Its brief names the sprint's workspace, the branch and its fork point, or the working tree while nothing is committed, the steps in scope, the PLAN and PRD by file, and the check to run.
 - **Findings go to a Coder**: a fresh one in the sprint's workspace, pointed at the findings and the rule each breaks, to fix the cause on every path that must keep that rule, not only the one named, with no commit. A finding that needs a change to the PLAN or the PRD, or a decision, stops you.
 - **The convergence pass and its re-review run as the stage file says, whatever the cadence in your brief**, and its gaps go in your report under Open, priced, none to a Coder.
-- **Rounds are capped**, as the stage file your binding names says. Blocking findings that survive the re-review stop you; a third round is the user's decision. Your report says how likely what is left is in real use and offers first, not another patch round: a review of the cause across the whole change, then one fix; cutting the step to what the outcome needs; stopping it; with what it has cost in rounds.
+- **Rounds are capped**, as the stage file your binding names says. When blocking findings survive the re-review, under `accept` you commission one review of the cause across the whole change, have a Coder fix once what it finds, and list both, the fix as not reviewed. Otherwise, and where that rule still calls it trouble, they stop you: a further round is the user's decision, and your report makes the offer that rule gives.
 - **Wait as the provider's Dispatch note says**, never with short polls: you hold the largest context of the run.
 
 ## A hotfix
