@@ -3,7 +3,7 @@
 
 Reads assistant-message ``message.usage`` blocks from JSONL session logs
 under ``~/.claude/projects/`` and produces totals, per-day, per-project,
-and top-N session tables.
+and top-N session tables. A response logged on several lines counts once.
 
 CLI:
     python3 usage_cost.py [--days N] [--top N] [--no-per-day] [--no-top]
@@ -11,9 +11,10 @@ CLI:
 Cost is computed from public Anthropic API list prices (Fable / Opus /
 Sonnet / Haiku families). Model ids not in the table fall back to the
 most-expensive known tier (so a freshly released id isn't silently counted
-as $0); a NOTE in the output lists any ids that hit the fallback. On Claude
-Pro / Max plans actual billing is the flat subscription, so these numbers are
-a *relative-burn* reference, not an invoice preview.
+as $0); a NOTE in the output lists any ids that hit the fallback, except
+Claude Code's own zero-token ``<synthetic>`` messages. On Claude Pro / Max
+plans actual billing is the flat subscription, so these numbers are a
+*relative-burn* reference, not an invoice preview.
 """
 from __future__ import annotations
 
@@ -120,21 +121,24 @@ def main() -> None:
     per_project: dict[str, dict] = defaultdict(lambda: dict(cost=0.0, msgs=0, sessions=set()))
     unknown_models: set[str] = set()  # model ids priced via the top-tier fallback
 
-    for jsonl in projects_dir.rglob("*.jsonl"):
+    # Claude Code logs a response on several lines (one per content block), each with
+    # the whole response's usage. Keep one line per message.id: the one with the latest
+    # timestamp, on a tie the later line of a file. If files tie, the first file in the
+    # order below keeps it: a main session before its subagents, then by path. A line
+    # with no id is kept on its own.
+    responses: dict[object, tuple[Path, float, str | None, dict]] = {}
+    for jsonl in sorted(projects_dir.rglob("*.jsonl"), key=lambda p: (len(p.parts), p)):
         try:
             if jsonl.stat().st_mtime < cutoff:
                 continue
         except OSError:
             continue
-        sid = jsonl.stem
-        rel = jsonl.relative_to(projects_dir)
-        project = rel.parts[0]
         try:
             fh = open(jsonl, errors="replace")
         except OSError:
             continue
         with fh:
-            for line in fh:
+            for line_no, line in enumerate(fh):
                 try:
                     d = json.loads(line)
                 except (json.JSONDecodeError, ValueError):
@@ -142,8 +146,7 @@ def main() -> None:
                 if d.get("type") != "assistant":
                     continue
                 msg = d.get("message", {}) or {}
-                u = msg.get("usage", {}) or {}
-                if not u:
+                if not msg.get("usage"):
                     continue
                 ts = d.get("timestamp")
                 ts_epoch = 0.0
@@ -159,38 +162,47 @@ def main() -> None:
                     # per-session totals all include only messages whose
                     # timestamp falls inside the window. Without this, a
                     # long-running session that started before the window
-                    # would inflate its in-window cost.
+                    # would inflate its in-window cost. A response's latest
+                    # line decides, so dropping its earlier lines is safe.
                     continue
+                key = (isinstance(msg.get("id"), str) and msg["id"]) or (jsonl, line_no)
+                kept = responses.get(key)
+                if kept is None or ts_epoch > kept[1] or (ts_epoch == kept[1] and jsonl == kept[0]):
+                    responses[key] = (jsonl, ts_epoch, msg.get("model"), msg["usage"])
 
-                model = normalize_model(msg.get("model"))
-                if model not in PRICING:
-                    unknown_models.add(model)
-                cw = u.get("cache_creation", {}) or {}
-                inp = u.get("input_tokens") or 0
-                out = u.get("output_tokens") or 0
-                cr = u.get("cache_read_input_tokens") or 0
-                cw5 = cw.get("ephemeral_5m_input_tokens") or 0
-                cw1h = cw.get("ephemeral_1h_input_tokens") or 0
-                c = sessions[sid][model]
-                c["inp"] += inp; c["out"] += out; c["cache_read"] += cr
-                c["cw5"] += cw5; c["cw1h"] += cw1h; c["msgs"] += 1
+    for jsonl, ts_epoch, model_id, u in responses.values():
+        sid = jsonl.stem
+        project = jsonl.relative_to(projects_dir).parts[0]
+        model = normalize_model(model_id)
+        cw = u.get("cache_creation", {}) or {}
+        inp = u.get("input_tokens") or 0
+        out = u.get("output_tokens") or 0
+        cr = u.get("cache_read_input_tokens") or 0
+        cw5 = cw.get("ephemeral_5m_input_tokens") or 0
+        cw1h = cw.get("ephemeral_1h_input_tokens") or 0
+        # Claude Code's own zero-token "<synthetic>" messages are no unknown model.
+        if model not in PRICING and (model != "<synthetic>" or inp or out or cr or cw5 or cw1h):
+            unknown_models.add(model)
+        c = sessions[sid][model]
+        c["inp"] += inp; c["out"] += out; c["cache_read"] += cr
+        c["cw5"] += cw5; c["cw1h"] += cw1h; c["msgs"] += 1
 
-                line_cost = cost(model, inp, out, cr, cw5, cw1h)
-                c["cost"] += line_cost
-                day = datetime.fromtimestamp(ts_epoch, tz=timezone.utc).strftime("%Y-%m-%d")
-                per_day[day] += line_cost
+        msg_cost = cost(model, inp, out, cr, cw5, cw1h)
+        c["cost"] += msg_cost
+        day = datetime.fromtimestamp(ts_epoch, tz=timezone.utc).strftime("%Y-%m-%d")
+        per_day[day] += msg_cost
 
-                prev = session_meta.get(sid)
-                if prev is None:
-                    session_meta[sid] = (project, ts_epoch, ts_epoch)
-                else:
-                    first = min(prev[1], ts_epoch) if prev[1] else ts_epoch
-                    last = max(prev[2], ts_epoch)
-                    session_meta[sid] = (project, first, last)
+        prev = session_meta.get(sid)
+        if prev is None:
+            session_meta[sid] = (project, ts_epoch, ts_epoch)
+        else:
+            first = min(prev[1], ts_epoch) if prev[1] else ts_epoch
+            last = max(prev[2], ts_epoch)
+            session_meta[sid] = (project, first, last)
 
-                per_project[project]["sessions"].add(sid)
-                per_project[project]["msgs"] += 1
-                per_project[project]["cost"] += line_cost
+        per_project[project]["sessions"].add(sid)
+        per_project[project]["msgs"] += 1
+        per_project[project]["cost"] += msg_cost
 
     recent_rows = []
     total_cost = 0.0

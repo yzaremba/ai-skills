@@ -61,9 +61,10 @@ Do **not** invent context about what specific sessions did — session IDs are o
 
 ## Accounting
 
+- **One response, counted once**: Claude Code writes a response on several log lines, each with the whole response's usage. The script keeps one line per `message.id`, the one with the latest timestamp, and the message counts are of distinct messages. If the same response is in more than one file with the same timestamp, one session gets it: a main session before a subagent, then the first by path. A line without an id counts on its own.
 - **Strict in-window**: only assistant messages whose timestamp falls inside the window contribute to per-day, per-project, and per-session totals. A long-running session that started before the window is included with only its in-window portion.
 - **Side effect**: "start UTC" in the top-sessions table is the **first in-window** message timestamp, not the session's true birth time. The alternative was inflated totals from pre-window activity.
-- **Subagent JSONLs** under `**/subagents/` are included via `rglob` — they're real billable token use.
+- **Subagent JSONLs** under `**/subagents/` are included via `rglob` — they're real billable token use. Each subagent's log is a session of its own in the counts and the table.
 
 ## Pricing reference
 
@@ -84,7 +85,7 @@ USD per 1M tokens ([Anthropic public API list](https://platform.claude.com/docs/
 | Haiku 5.5, prompt over 100K tokens  | $0.50  | $2.50  | $0.05  | $0.625 | $1.00  |
 | Haiku 4, 4.5                        | $1.00  | $5.00  | $0.10  | $1.25  | $2.00  |
 
-Haiku 5.5 is priced per request by its prompt length, cache reads and writes included. The page does not list Haiku 4; it keeps the Haiku 4.5 rates. A model id not in the script's table is priced at the most expensive known rates ($15/$75), and a NOTE in the output lists it.
+Haiku 5.5 is priced per request by its prompt length, cache reads and writes included. The page does not list Haiku 4; it keeps the Haiku 4.5 rates. A model id not in the script's table is priced at the most expensive known rates ($15/$75), and a NOTE in the output lists it; Claude Code's own zero-token `<synthetic>` messages are left out of that note.
 
 Edit the `PRICING` table (and `LONG_PROMPT_PRICING`, for a model priced by prompt length) in `scripts/usage_cost.py` when rates change or when adding models, and the table above with it.
 
