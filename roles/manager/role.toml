@@ -11,7 +11,7 @@ effort = "medium"
 [limits]
 edits = true
 commands = true
-dispatches = ["product-manager", "architect", "implementation-manager", "idea-reviewer", "plan-reviewer", "investigator"]
+dispatches = ["product-manager", "architect", "implementation-manager", "idea-reviewer", "plan-reviewer", "investigator", "product-owner"]
 
 [entry]
 dispatch = false
