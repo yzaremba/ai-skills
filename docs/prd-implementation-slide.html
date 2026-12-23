@@ -509,7 +509,7 @@
     </div>
 
     <ul class="rules">
-      <li class="rule"><span class="gate-glyph"></span><b>Your word passes each gate it names.</b> “close” covers the whole close and stops only on trouble: a conflict, a failing suite, a removal that needs force.</li>
+      <li class="rule"><span class="gate-glyph"></span><b>Your word passes each gate it names.</b> “close” covers the whole close and stops only on trouble: a conflict, a failing suite, a removal that needs force; under <code>accept</code> it does not always cover the merge.</li>
       <li class="rule"><b>Commits:</b> the start commit; before the build, each commit on request; then the chosen cadence; then the close. A push and removing unmerged work each need a word that names them.</li>
       <li class="rule"><b>Abandon or supersede</b> at any stage, on the user's decision: open lines skipped, docs archived to DONE/, no work removed.</li>
     </ul>
@@ -520,7 +520,7 @@
       <p class="chip-label">File naming</p>
       <p class="chip-main">SPRINT<span class="var">NN</span>-slug/</p>
       <p class="chip-sub">Holds SPRINT<span class="var">NN</span>-<span class="var">TYPE</span>-slug.md, TYPE = THOUGHTS · PRD · PLAN · TASKS · STATE (STATE only while building; deleted at close)</p>
-      <p class="chip-sub">Shared, default branch only: SPRINT-INDEX.md · BACKLOG.md · DEFERRED.md · DONE/README.md · the epic roadmap and the files they name</p>
+      <p class="chip-sub">Shared, default branch only: SPRINT-INDEX.md · BACKLOG.md · DEFERRED.md · PRODUCT/ · DONE/README.md · the epic roadmap and the files they name</p>
     </div>
     <div class="chip">
       <p class="chip-label">Task marks</p>

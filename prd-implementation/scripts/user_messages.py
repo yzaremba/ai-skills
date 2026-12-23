@@ -28,7 +28,8 @@ an abbreviation is refused.
 Output, one block per message:
 
     2026-12-14 21:03 claude-code
-      Q: <the line the message answers, at most 200 characters>
+      Q: <the line the message answers, at most 200 characters, "…" the
+         last of a cut one>
       > <the message, at most 1,000 characters, then "[+N characters]">
 
 ">" marks a typed message and "~" a suggestion the user accepted. "="
@@ -39,13 +40,15 @@ something, else the last line; without such a text there is no "Q:". A
 reply that names items by number, as "1a 2b" or in lines that start with
 a number, has a "Q:" for each item the assistant's texts hold a line for,
 and under it the option whose letter the reply names, where it has a line
-of its own or the item's line is cut before its end. The further lines of a message are indented under its first.
+of its own or the item's line is cut before its end; it is cut as a "Q:"
+is. The further lines of a message are indented under its first.
 
 A summary follows, each line starting with "#": per home, the messages
-and choices printed, the date of the oldest entry read, and the number of
-compressed files, of any project, that may hold a message of the span and
-are not read; the lines skipped because they are not a record; the homes
-that do not exist.
+and choices printed, the date of the oldest entry read, the number of
+directories that could not be read, and the number of compressed files, of
+any project, that may hold a message of the span and are not read; the
+homes that do not exist; the lines skipped because they are not a record;
+the number of files that could not be read.
 
 The records are the main session files under projects/ in the directory
 CLAUDE_CONFIG_DIR names, or in ~/.claude, and those under sessions/ in
@@ -64,6 +67,7 @@ import json
 import os
 import posixpath
 import re
+import stat
 import sys
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
@@ -161,17 +165,33 @@ class Source:
     def __init__(self, provider: str, home: Path):
         self.provider = provider
         self.home = home
-        self.found = home.is_dir()
+        try:
+            self.found = stat.S_ISDIR(os.stat(home).st_mode)
+        except (FileNotFoundError, NotADirectoryError):
+            self.found = False
+        except OSError:
+            self.found = True  # it is there; reading it counts the failure
         self.messages = 0
         self.choices = 0
         self.oldest: datetime | None = None
         self.unreadable_lines = 0
         self.unreadable_files = 0
+        self.unreadable_directories = 0
         self.compressed_files = 0
 
     def saw(self, when: datetime) -> None:
         if self.oldest is None or when < self.oldest:
             self.oldest = when
+
+    def listed(self, directory: Path) -> list[Path]:
+        """What a directory of the home holds; nothing where it is none."""
+        try:
+            return sorted(directory / name for name in os.listdir(directory))
+        except (FileNotFoundError, NotADirectoryError):
+            return []
+        except OSError:
+            self.unreadable_directories += 1
+            return []
 
 
 def _dict(value: Any) -> dict:
@@ -276,9 +296,9 @@ def question_line(texts: list[str]) -> str | None:
 _ITEM = re.compile(r"\(?(\d{1,2})(?![\d%]|[.,:/-]\d)")
 _JOINED_LETTER = re.compile(r"[.):]?\(?([A-Za-z])\)?(?![\w'’])")
 # "1 a" names an option, "1 a good idea" does not.
-_APART_LETTER = re.compile(r"[.):]?\s+\(?([A-Za-z])\)?(?=\s*(?:$|[,;.:()–—-])|\s+(?:\d|(?:and|but|if|or|with)\b))")
+_APART_LETTER = re.compile(r"[.):]?\s+\(?([A-Za-z])\)?(?=\+|\s*(?:$|[,;.:()–—-])|\s+(?:\d|(?:and|but|if|or|with)\b))")
 _NO_LETTER = re.compile(r"(?:yes|no|ok)\b|[.):]*(?=[\s,;–—-]|$)", re.I)
-_BETWEEN = re.compile(r"[\s,;.]*(?:and\s+)?")
+_BETWEEN = re.compile(r"\+?[\s,;.]*(?:and\s+)?")
 _ONE_WORD = re.compile(r"(?:\s*[A-Za-z]+)?[\s,;]+")
 _ANYWHERE = re.compile(r"(?<![\w.:/#$€£-])(\d{1,2})([a-f])(?![\w'’])")
 
@@ -335,7 +355,9 @@ def _option_line(lines: list[str], letter: str) -> str | None:
 def _option_inside(line: str, letter: str) -> str | None:
     """The option "(a) ..." of an item's own line, where the cut would lose it."""
     option = re.search(rf"\({letter}\).*?(?=\s*\([a-z]\)|$)", line, re.I)
-    return option[0] if option and option.end() > QUESTION_CHARS else None
+    # The cut takes the character at its place as well, for its "…".
+    lost = option and len(line) > QUESTION_CHARS and option.end() >= QUESTION_CHARS
+    return option[0] if lost else None
 
 
 def _item_lines(texts: list[list[str]], number: int, letters: list[str]) -> tuple[str, ...] | None:
@@ -461,15 +483,13 @@ def _claude_session(path: Path, roots: set[str], source: Source) -> Iterator[Ent
 
 def _claude_files(source: Source, span: Span) -> Iterator[Path]:
     """The main session files that may hold an entry of the span."""
-    try:
-        directories = sorted((source.home / "projects").iterdir())
-    except OSError:
-        return
-    for directory in directories:
+    for directory in source.listed(source.home / "projects"):
         # A link names a directory that is met under its own name as well.
-        if directory.is_symlink() or not directory.is_dir():
+        if os.path.islink(directory):
             continue
-        for path in sorted(directory.glob("*.jsonl")):
+        for path in source.listed(directory):
+            if not path.name.endswith(".jsonl"):
+                continue
             try:
                 if date.fromtimestamp(path.stat().st_mtime) >= span.since:
                     yield path
@@ -484,7 +504,8 @@ def read_claude(source: Source, roots: set[str], span: Span) -> Iterator[Entry]:
 
 # --- Codex -----------------------------------------------------------------
 
-_CODEX_NEEDLES = ('"UserMessage"', '"AgentMessage"', '"user_message"', '"session_meta"')
+_CODEX_NEEDLES = ('"UserMessage"', '"AgentMessage"', '"user_message"', '"agent_message"',
+                  '"session_meta"')
 _QUESTION_REPLY = re.compile(r"<(send_user_message_question_reply)\b[^>]*>(.*)</\1>", re.S)
 _ATTACHED = re.compile(r"# Files mentioned by the user:\n.*?^## My request[^\n]*:[ \t]*\n", re.S | re.M)
 
@@ -529,7 +550,10 @@ def _codex_session(path: Path, roots: set[str], source: Source) -> Iterator[Entr
         if record.get("type") != "event_msg":
             continue
         client = None
-        if payload.get("type") == "user_message":  # the layout of 0.145
+        if payload.get("type") == "agent_message":  # the layout of 0.145, as the next
+            texts.append(_joined_text(payload.get("message")))
+            continue
+        if payload.get("type") == "user_message":
             text = _joined_text(payload.get("message"))
         elif payload.get("type") == "item_completed":
             item = _dict(payload.get("item"))
@@ -564,7 +588,12 @@ def _codex_session(path: Path, roots: set[str], source: Source) -> Iterator[Entr
 
 def read_codex(source: Source, roots: set[str], span: Span) -> Iterator[Entry]:
     """The entries of the rollouts that may hold one of the span."""
-    for path in sorted((source.home / "sessions").glob("*/*/*/rollout-*.jsonl*")):
+    paths = [source.home / "sessions"]
+    for _ in ("year", "month", "day", "file"):
+        paths = [path for directory in paths for path in source.listed(directory)]
+    for path in paths:
+        if not (path.name.startswith("rollout-") and path.name.endswith((".jsonl", ".jsonl.zst"))):
+            continue
         try:
             if date.fromtimestamp(path.stat().st_mtime) < span.since:
                 continue
@@ -573,7 +602,7 @@ def read_codex(source: Source, roots: set[str], span: Span) -> Iterator[Entry]:
             continue
         if path.name.endswith(".jsonl.zst"):
             source.compressed_files += 1
-        elif path.suffix == ".jsonl":
+        else:
             yield from _codex_session(path, roots, source)
 
 
@@ -618,11 +647,15 @@ def collect(sources: list[Source], roots: set[str], span: Span) -> list[Entry]:
     return sorted(entries, key=lambda entry: entry.when)
 
 
+def _cut(line: str) -> str:
+    return line if len(line) <= QUESTION_CHARS else line[:QUESTION_CHARS - 1] + "…"
+
+
 def render_entry(entry: Entry) -> list[str]:
     lines = [f"{entry.when.astimezone():%Y-%m-%d %H:%M} {entry.provider}"]
     for question, *options in entry.questions:
-        lines.append(f"  Q: {question[:QUESTION_CHARS]}")
-        lines.extend(f"     {option[:QUESTION_CHARS]}" for option in options)
+        lines.append(f"  Q: {_cut(question)}")
+        lines.extend(f"     {_cut(option)}" for option in options)
     text = entry.text[:MESSAGE_CHARS]
     if len(entry.text) > MESSAGE_CHARS:
         text += f" [+{len(entry.text) - MESSAGE_CHARS} characters]"
@@ -641,6 +674,8 @@ def render_summary(sources: list[Source]) -> list[str]:
         oldest = f"{source.oldest.astimezone():%Y-%m-%d}" if source.oldest else "none"
         lines.append(f"# {source.provider} {source.home}: {source.messages} messages, {source.choices} choices; "
                      f"oldest entry read: {oldest}"
+                     + (f"; directories that could not be read: {source.unreadable_directories}"
+                        if source.unreadable_directories else "")
                      + (f"; compressed files not read: {source.compressed_files}" if source.compressed_files else ""))
     lines.append(f"# lines skipped as unreadable: {sum(source.unreadable_lines for source in sources)}")
     files = sum(source.unreadable_files for source in sources)

@@ -41,7 +41,7 @@ When the user asks to **implement** a sprint, resolve the choices below, then **
   - **Which checks**: one the build lead runs in the sprint's workspace, at a group's join or at a boundary; and one that fails in a step built in that workspace, whose implementer reports the step unverified for it.
   - **The fix**: the build lead hands the failing check to a fresh implementer once, as it does a finding, lists it and goes on. A check that still fails is the question.
   - **No such fix, and the question at once**: a member of a parallel group that fails or reports its step unverified in its own worktree; an implementer that stopped for any other reason (a unit that cannot be completed, a dependency not `[x]`, a decision it needs that `accept` does not take); a check that fails after the fix of a blocking finding's cause, which leaves that finding standing, as "Review rounds are capped" above says; a check on the default branch at the close, which goes as "Integration" in [completion.md](completion.md) says.
-  - **A stop on proof or effort past the step's size** goes as "What goes on at M" says. A build lead that is a separate session reports it to its dispatcher, which takes the option.
+  - **Under `accept`, a stop on proof or effort past the step's size** goes as "What goes on at M" says. A build lead that is a separate session reports it to its dispatcher, which takes the option.
 
 Example, for the step `P2.3 — Add trades_for_position() to TradeRepository` of sprint 2. Commit message (task-boundary): `S2P2.3 — Add trades_for_position() to TradeRepository`. A phase-boundary commit covering all of Phase 2 would instead lead with `S2P2`.
 

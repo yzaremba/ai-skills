@@ -12,11 +12,11 @@ the tag `v1.0`.
 
 | Path | Holds |
 |------|-------|
-| `prd-implementation/`, `epic-implementation/` | The sprint and epic process as two skills: a short entry file and, in `references/`, the files it points to: one or two for each stage, the conventions and completion; for the sprint also the state file, deferred items, backlog and deferred conversion, the layout conversion, abandoning a sprint, and one file for each provider. |
+| `prd-implementation/`, `epic-implementation/` | The sprint and epic process as two skills: a short entry file and, in `references/`, the files it points to: one or two for each stage, the conventions and completion; for the sprint also the state file, product knowledge, deferred items, backlog and deferred conversion, the layout conversion, abandoning a sprint, and one file for each provider. |
 | `project-memory/` | The lessons a project keeps, as a skill: the entry file and, in `references/`, the format of the index and of a lesson file, a lesson's lifecycle, and how a project gets both providers to load its `AGENTS.md`. |
 | `csv-tools/`, `json-tools/`, `self-reflection/`, `usage-cost/` | Skills. A skill is a directory at the root that holds `SKILL.md`. |
 | `multiagent-collab/` | A skill with its own setup, protocol file, hooks and tests. |
-| `roles/` | The sources of the nine roles: `<role>/ROLE.md` and `<role>/role.toml`, the sections roles share in `_shared/`, `bindings.toml`, which says which role follows which stage of the process, and `dependencies.toml`, which says which skills a skill needs. Format: [`roles/README.md`](roles/README.md). A project's own specialist: [`roles/SPECIALISTS.md`](roles/SPECIALISTS.md). |
+| `roles/` | The sources of the ten roles: `<role>/ROLE.md` and `<role>/role.toml`, the sections roles share in `_shared/`, `bindings.toml`, which says which role follows which stage of the process, and `dependencies.toml`, which says which skills a skill needs. Format: [`roles/README.md`](roles/README.md). A project's own specialist: [`roles/SPECIALISTS.md`](roles/SPECIALISTS.md). |
 | `rules/` | `avoid-bash-injection-heuristics/`, a rule for Claude Code: how to shape a Bash command so that the permission checks that ignore the allowlist do not fire. Codex has no place for a rule. |
 | `providers/` | What differs between providers, in `claude-code/` and `codex/`: `dictionary.toml` (what the tiers and effort names mean there, and the version it was checked on) and `actions.md` (how a role's actions are done there). |
 | `tools/` | `setup/`: `setup.py`, the program that installs, checks (`--check`) and takes back (`--uninstall`), and `validate.py`, the check of the clone's sources; its package `wfsetup/`, its shipped defaults (`defaults.toml`), its tests, and `manifest-keys.json`, the keys setup may change in a project's `.claude/settings.json` (`agent`, `effortLevel`). `session-profile/`: prints the role, model and effort a provider recorded for each agent of a session. |
@@ -456,7 +456,7 @@ runs only when named. The process names no role and needs none: with
 [The process alone, without roles](#the-process-alone-without-roles) says.
 
 **Roles.** A role is an agent with its own instructions, a pinned model tier and effort,
-and limits. Nine are shipped. A specialist (operations, data research, a release) is a
+and limits. Ten are shipped. A specialist (operations, data research, a release) is a
 project's own agent and none is shipped: [`roles/SPECIALISTS.md`](roles/SPECIALISTS.md)
 says how a project defines one.
 
@@ -464,6 +464,7 @@ says how a project defines one.
 |------|--------------|-------------|-------|
 | Manager | The session the user starts: does what needs no separate judgement itself, a data value the user states included, routes the rest and holds the gates. Authors no gated document and writes no code. | `claude --agent manager --effort medium`, or `/manager` in a session | `codex --profile manager --no-daemon`, or `$manager` in a session |
 | Product Manager | Keeps the backlog and develops one idea with the user into THOUGHTS and a PRD, or an epic's charter. | Dispatched by the Manager, which relays its questions; the user may also type in its thread. Or loaded: `/product-manager` | Dispatched by the Manager, which relays its questions. Or loaded: `$product-manager` |
+| Product Owner | Keeps what a project knows of its product, from the user's own words: a product discussion, and making, calibrating or reviewing that knowledge. Writes only the `PRODUCT` folder. | Dispatched by the Manager, which relays its propositions; the user may also type in its thread. Or loaded: `/product-owner` | Dispatched by the Manager, which relays its propositions. Or loaded: `$product-owner` |
 | Idea Reviewer | The critical pass on THOUGHTS and a PRD or a charter. Reads, and changes nothing. | Dispatched by the Manager | Dispatched by the Manager |
 | Architect | Turns a final PRD into PLAN and TASKS, and a final charter into the epic's roadmap. | Dispatched by the Manager, which relays its questions; the user may also type in its thread. Or loaded: `/architect` | Dispatched by the Manager, which relays its questions. Or loaded: `$architect` |
 | Plan Reviewer | Checks a PLAN against its PRD and the code. Reads, and changes nothing. | Dispatched by the Manager | Dispatched by the Manager |
@@ -494,8 +495,9 @@ not adapt to another process by themselves. `roles/bindings.toml` gives every st
 of `prd-implementation` and `epic-implementation` to a role, and `tools/setup/validate.py` fails a stage
 file that has no row. A role's definition carries its rows and tells it to take no part in
 a stage with no row. The role texts speak of this process's documents: THOUGHTS, the PRD,
-PLAN and TASKS, STATE, the close. The Product Manager, the Architect, the Implementation
-Manager and the Coder follow the installed process skills, and say so when one is missing.
+PLAN and TASKS, STATE, the close. The Product Manager, the Product Owner, the Architect, the
+Implementation Manager and the Coder follow the installed process skills, and say so when one
+is missing.
 What works in a project that keeps no sprint docs:
 
 - A light question, which the Manager answers itself when no file is written and a few
@@ -530,6 +532,16 @@ in a marked block of the project's `AGENTS.md`, one file each under `memory.dir`
 learned, and written only on the user's approval. The index reaches a session only where
 the provider loads that `AGENTS.md`; `setup.py --check DIR` checks it, see
 "Checking a project" below.
+
+**Product knowledge.** A project can keep what its product is and what its user wants of it
+in `PRODUCT/`, at the root of its sprint docs directory (`docs/PRODUCT` by default): a brief,
+`BRIEF.md`, and a file for a topic that needs one. An entry is one dated statement, marked
+`user` when the user said or confirmed it and `inferred` when it was read from something
+else. Ask to calibrate it: the Product Owner writes down what the user already said, and puts
+the rest as numbered propositions, about ten at a time, to confirm or correct. It reads the
+user's past messages through `prd-implementation/scripts/user_messages.py`, which prints what
+they typed or chose in the project's sessions on both providers and writes no file. The form:
+[`product.md`](prd-implementation/references/product.md).
 
 **A project.** Nothing is written in a project unless it is named. To make every session
 in a project start as the Manager:
@@ -729,10 +741,10 @@ and WSL machine reads its own `~/.agents/workflow.toml`, and the side that write
 decides for it: where the WSL home's rules directory is a link to the Windows one, the
 rule is the Windows side's setting.
 
-On Claude Code the definitions of the Product Manager, the Architect, the
-Implementation Manager and the Idea and Plan Reviewers also name the one-hour prompt
+On Claude Code the definitions of the Product Manager, the Product Owner, the Architect,
+the Implementation Manager and the Idea and Plan Reviewers also name the one-hour prompt
 cache (`cache = "long"` in their `role.toml`, written as `experimental.cacheTtl: 1h`):
-the first three wait between turns, on the user or on Coders, the reviewers can think
+the first four wait between turns, on the user or on Coders, the reviewers can think
 longer than five minutes between two requests, and a dispatched role is otherwise on
 the five-minute cache. A
 one-hour cache write is billed at a higher rate, and Claude Code's own
@@ -759,9 +771,9 @@ and each skill's `SKILL.md`.
   loads the rule through the link.
 - **A loaded role in a long Claude Code session.** After a compaction Claude Code keeps
   the first 5,000 tokens of an invoked skill, a figure its dictionary states
-  (`skills.compaction_tokens`). The three roles that can be loaded (Manager, Product
-  Manager, Architect) are kept within that on Claude Code, by an estimate of one token
-  per three bytes, which errs high: `validate.py` refuses a role whose loaded skill is over
+  (`skills.compaction_tokens`). The four roles that can be loaded (Manager, Product
+  Manager, Product Owner, Architect) are kept within that on Claude Code, by an estimate of
+  one token per three bytes, which errs high: `validate.py` refuses a role whose loaded skill is over
   5,000 tokens there, measured with the shipped settings, and `validate.py --json` gives
   each size on each provider. `setup.py --check` (the check `loaded-skill-size`) measures with
   your settings, which can make a skill longer, as a long model name does, and warns;
@@ -839,9 +851,9 @@ and each skill's `SKILL.md`.
 
 - **Why is a role's text limited to 5,000 tokens, and what do I do when a role is over?**
   After a compaction Claude Code keeps the first 5,000 tokens of an invoked skill (see
-  "A loaded role in a long Claude Code session" above). It binds the three roles that can
-  be loaded into a running session: Manager, Product Manager, Architect. A dispatched or
-  started role is not limited. The size shows in `setup.py --check` (the check `loaded-skill-size`)
+  "A loaded role in a long Claude Code session" above). It binds the four roles that can
+  be loaded into a running session: Manager, Product Manager, Product Owner, Architect. A
+  dispatched or started role is not limited. The size shows in `setup.py --check` (the check `loaded-skill-size`)
   and in `validate.py --json`. When a role is over, cut wording in its `ROLE.md`, in the
   `roles/_shared` sections it includes, or in its binding notes in `roles/bindings.toml`:
   what would be lost is the end, the binding rows and action notes. Or set `load = false`
@@ -864,7 +876,7 @@ and each skill's `SKILL.md`.
   The dispatched agents' side is under "Prompt cache" in `providers/claude-code/actions.md`.
 
 - **Which roles run on the frontier tier (Fable)?** By default the Manager, the Product
-  Manager, the Architect and the three reviewers. To lower one, set
+  Manager, the Product Owner, the Architect and the three reviewers. To lower one, set
   `[roles.<id>] tier = "deep"` in `~/.agents/workflow.toml` or the project's
   `.agents/workflow.toml`, then `setup.py`. No brief names a model. The frontier quota
   runs out before the normal limits (the user's experience, 2026-10-20), which is the

@@ -302,6 +302,34 @@ class Summary(Base):
         self.assertEqual(out, f"# claude-code {self.home}: home not found\n# codex {self.codex}: home not found\n"
                               "# lines skipped as unreadable: 0\n")
 
+    def test_what_cannot_be_read_is_said_and_the_rest_is_read(self):
+        there = self.tmp / "other user"
+        (there / ".codex").mkdir(parents=True)
+        self.write(self.user("09:01", "read"))
+        self.write(self.user("09:02", "not reached"), name="locked/a.jsonl")
+        (self.home / "projects" / "a file").write_bytes(b"")
+        self.rollout(self.item("09:03", "not reached"))
+        locked = {self.home / "projects" / "locked", self.codex / "sessions" / "2026" / "03", there / ".codex"}
+
+        def denied(function):
+            # Simulated: not every system or user can take the permission away.
+            def call(path, *arguments, **options):
+                if isinstance(path, (str, Path)) and not locked.isdisjoint((Path(path), *Path(path).parents)):
+                    raise PermissionError(13, "Permission denied", str(path))
+                return function(path, *arguments, **options)
+            return call
+
+        with mock.patch("os.listdir", denied(os.listdir)), mock.patch("os.stat", denied(os.stat)):
+            code, out, err = self.run_command("--also-home", str(there))
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(out.splitlines(), [
+            f"{DAY} 09:01 claude-code", "  > read",
+            f"# claude-code {self.home}: 1 messages, 0 choices; oldest entry read: {DAY}; directories that could not be read: 1",
+            f"# codex {self.codex}: 0 messages, 0 choices; oldest entry read: none; directories that could not be read: 1",
+            f"# claude-code {there / '.claude'}: home not found",
+            f"# codex {there / '.codex'}: 0 messages, 0 choices; oldest entry read: none; directories that could not be read: 1",
+            "# lines skipped as unreadable: 0"])
+
     def test_the_home_is_the_users_unless_the_variable_names_one(self):
         with mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": "", "CODEX_HOME": ""}):
             self.assertEqual(user_messages.claude_config_dir(), Path.home() / ".claude")
@@ -346,8 +374,9 @@ class QuestionLine(Base):
                           "  Q: Started. Which one?", "  > the first"])
 
     def test_the_cuts(self):
+        self.assertEqual(user_messages._cut("q" * 200), "q" * 200)
         self.write(self.said("09:00", "q" * 250 + "?"), self.user("09:05", "m" * 1000), self.user("09:06", "m" * 1012))
-        self.assertEqual(self.body(), f"{DAY} 09:05 claude-code\n  Q: {'q' * 200}\n  > {'m' * 1000}\n"
+        self.assertEqual(self.body(), f"{DAY} 09:05 claude-code\n  Q: {'q' * 199}…\n  > {'m' * 1000}\n"
                                       f"{DAY} 09:06 claude-code\n  > {'m' * 1000} [+12 characters]\n")
 
 
@@ -385,13 +414,18 @@ class NumberedReply(Base):
     def test_options_inside_a_long_line(self):
         long = "1. " + "w" * 180 + " (a) stay here, or (b) go there, much later than that."
         self.assertEqual(self.lines("1b", long), ((long, "(b) go there, much later than that."),))
+        edge = "1. " + "w" * 185 + " (b) there!" + " (c) no"
+        self.assertEqual(edge.index("!"), 199 - 1)
+        self.assertEqual(self.lines("1b", edge), ((edge,),))
+        self.assertEqual(self.lines("1b", edge.replace("!", "!!")), ((edge.replace("!", "!!"), "(b) there!!"),))
         self.assertEqual(self.lines("1b", "1. Where? (a) here, (b) there"), (("1. Where? (a) here, (b) there",),))
 
     def test_what_names_an_item(self):
         for reply, items in {
                 "1a 2b": {1: ["a"], 2: ["b"]}, "1A, 2b and 3 yes": {1: ["a"], 2: ["b"], 3: []},
                 "1 a\n2. (b)\n(3) c, but later": {1: ["a"], 2: ["b"], 3: ["c"]}, "1 yes 2 no 3ok": {1: [], 2: [], 3: []},
-                "ok, 1a": {1: ["a"]}, "1a 1b": {1: ["a", "b"]}, "1 a good idea": {1: []}, "1 needs those 2 files": {1: []},
+                "ok, 1a": {1: ["a"]}, "1a 1b": {1: ["a", "b"]}, "1a+ 2a 3a 4yes": {1: ["a"], 2: ["a"], 3: ["a"], 4: []},
+                "1 a+ 2 b": {1: ["a"], 2: ["b"]}, "1a +2 days": {1: ["a"]}, "1 a good idea": {1: []}, "1 needs those 2 files": {1: []},
                 "yes": {}, "10:30 is fine": {}, "50% of it": {}, "1.5 hours": {}, "2nd one": {}, "2026-03-10": {},
                 "from $2b, P1.2a": {}}.items():
             self.assertEqual(user_messages.named_items(reply), items, reply)
@@ -417,6 +451,14 @@ class Codex(Base):
                                       f"{DAY} 09:04 codex\n  Q: Which colour?\n  = Green\n"
                                       f"{DAY} 09:05 codex\n  > old layout\n")
         self.assertEqual(self.summary()[1], f"# codex {self.codex}: 4 messages, 1 choices; oldest entry read: {DAY}")
+
+    def test_the_question_line_in_the_old_layout(self):
+        def event(clock, kind, text, record="event_msg"):
+            return {"type": record, "timestamp": at(clock), "payload": {"type": kind, "message": text, "content": text}}
+        self.rollout(event("09:00", "agent_message", "Shall I start?"),
+                     event("09:01", "agent_message", "Between agents?", record="response_item"),
+                     event("09:02", "user_message", "yes"))
+        self.assertEqual(self.body(), f"{DAY} 09:02 codex\n  Q: Shall I start?\n  > yes\n")
 
     def test_the_heading_put_over_attached_files_is_left_out(self):
         self.rollout(self.item("09:01", "\n# Files mentioned by the user:\n\n## a.md: x/a.md\n\n## My request:\nread it\n"),
