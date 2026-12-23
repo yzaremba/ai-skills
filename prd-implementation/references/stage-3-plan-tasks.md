@@ -4,6 +4,10 @@ Read [conventions.md](conventions.md) before creating the files. This stage star
 
 - **Explore the codebase** before writing the plan so steps reference real paths and patterns.
 - **Product knowledge.** Where the project has it, read its brief before writing the PLAN, as "Product knowledge" in [conventions.md](conventions.md) says.
+- **The design and the user's technical preferences.**
+  - The design is the author's, within the user's technical preferences and constraints that the product knowledge holds as `user` entries. An `inferred` one binds nothing; it may back a choice, named as inferred.
+  - Where the author finds such a preference costly or wrong for the sprint, the PLAN is written to the preference, and both views go to the user at the gate, each with what it would save over the other: under `accept` as a line of the PLAN's `## Assumptions`, read first there with the questions; under `true` and `false` as a question.
+  - The author consults nobody. A choice of the PLAN that turns on the product is a line of `## Assumptions` like any other, or under `true` and `false` a question. Whoever the PLAN comes back to takes those to a consult before the PLAN's review, as "Product knowledge" in [conventions.md](conventions.md) says, and the answers come back to the author, who changes the PLAN where an answer does and writes each basis into its line.
 - Create `SPRINTXX-PLAN-<Description>.md` and `SPRINTXX-TASKS-<Description>.md`, in the sprint's directory, in the sprint's worktree or branch, where the PRD was written.
 - Cross-link **PRD, PLAN, and TASKS** in each file's header (and link back to THOUGHTS where useful for traceability). These links stay within the sprint's directory; an epic doc, another sprint's doc or any other doc is named by its file name in backticks, never linked ("Links and names" in [conventions.md](conventions.md)). A path into the code is written in backticks, from the project root, never as a link.
 

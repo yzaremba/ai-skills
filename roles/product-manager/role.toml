@@ -13,7 +13,7 @@ cache = "long"
 [limits]
 edits = true
 commands = true
-dispatches = ["investigator"]
+dispatches = ["investigator", "product-owner"]
 
 [entry]
 dispatch = true

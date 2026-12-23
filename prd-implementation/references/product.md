@@ -1,12 +1,12 @@
 # Product knowledge
 
-What a project's product is and what its user wants of it, kept as documents in one folder. Read [conventions.md](conventions.md) before changing the folder. This file is the product owner's part: where roles are installed, that is the role bound to this file; where none are, the session the user asks. A project holds only its folder: no copy of this procedure and no setting for it. All of this holds under every value of `process.recommend`.
+What a project's product is and what its user wants of it, kept as documents in one folder. Read [conventions.md](conventions.md) before changing the folder. This file is the product owner's part: where roles are installed, that is the role bound to this file; where none are, the session the user asks. A project holds only its folder: no copy of this procedure and no setting for it. All of this holds under every value of `process.recommend`, but for a consult, as "Product knowledge" in [conventions.md](conventions.md) says.
 
 ## The folder
 
 - **It is `PRODUCT/` at the root of the sprint docs directory** ("The sprint docs directory" in [conventions.md](conventions.md)), beside the backlog: `docs/PRODUCT` with the default. A project has one or none, and it is made when the user first asks for one.
 - **It is shared between sprints**: read and changed only in the working tree that has the default branch checked out, never in a sprint's worktree, whose copy is stale, and never archived with a sprint.
-- **The brief is `PRODUCT/BRIEF.md`**: what the product is, who it is for, where it is going, what is out, and the user's standing preferences, their UI and UX taste and their technical preferences and constraints among them. It is at most 6,000 characters, the whole file counted. No tool checks that: the product owner keeps it, and moves detail to a topic file instead of dropping it.
+- **The brief is `PRODUCT/BRIEF.md`**: what the product is, who it is for, where it is going, what is out, and the user's standing preferences, their UI and UX taste and their technical preferences and constraints among them. It is at most 6,000 characters, the whole file counted. No tool checks that: the product owner keeps it, and moves detail to a topic file instead of dropping it. A standing technical preference or constraint stays in the brief, which is all of the folder that a PLAN's author reads: other detail is moved instead.
 - **A topic file is `PRODUCT/<topic>.md`**, its name in kebab-case, made when the product needs one. An entry is in one file only.
 
 ## An entry
@@ -54,6 +54,16 @@ python scripts/user_messages.py --project <project root> [--also DIR]... [--days
 - **What the output holds**, in time order: each message the user typed (`>`), option they chose (`=`) and suggestion they accepted (`~`), with its date and, after `Q:`, the line of the question it answers. A reply that names items by number has one `Q:` per item, with the option chosen under it. The lines that start with `#` at the end are the summary: what was found in each home, the oldest date reached, and what could not be read.
 - **A long message is cut**, and its end says by how much; a `Q:` or option line that was cut ends with "…". What turns on a part cut off, or on a reply whose choice the output does not show, is put as a proposition.
 
+## A consult
+
+A role that has open questions about the product sends them in one numbered batch; who does, when, and what an answer does are in "Product knowledge" in [conventions.md](conventions.md). The product owner reads the folder, its topic files too, and what else it needs, and gives for each question the answer and its basis, one of three:
+
+- **`stated`**: a `user` entry settles it, and the answer names that entry by its statement and date.
+- **`guess`**: no `user` entry settles it, and the answer says in a line what it was reasoned from. An answer that rests on an `inferred` entry is a guess.
+- **`no basis`**: there is nothing to reason from, and the answer says only that.
+
+On a technical question the product owner speaks for the user's standing technical preferences and constraints, and is no second author of the design: it answers `stated` or `no basis`, never a guess. On a question that stays the user's, it gives its recommendation with the basis. A consult changes no file, and its answer is never the user's word.
+
 ## A review on request
 
-When the user finds that the product is being misjudged, they can ask for a review at any time. The product owner goes over with them where a decision taken for them about the product was reversed. It reads these from the folder's dated entries, the sprint's list ("The list" in [state.md](state.md)), the `## Assumptions` of its docs and the user's messages of those days. For each it says what was taken, what the user said, and what it takes to be true after that. What the user says there corrects the entries, as "The user's word" above says. No record is kept for a review.
+When the user finds that the product is being misjudged, they can ask for a review at any time. The product owner goes over with them where they reversed one of its answers, or another decision taken for them about the product. It reads these from the folder's dated entries, the sprint's list ("The list" in [state.md](state.md)), the `## Assumptions` of its docs and the user's messages of those days. For each it says what was taken and on what basis, what the user said, and what it takes to be true after that. What the user says there corrects the entries, as "The user's word" above says. No record is kept for a review.

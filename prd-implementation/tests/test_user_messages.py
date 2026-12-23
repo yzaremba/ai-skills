@@ -414,6 +414,8 @@ class NumberedReply(Base):
     def test_options_inside_a_long_line(self):
         long = "1. " + "w" * 180 + " (a) stay here, or (b) go there, much later than that."
         self.assertEqual(self.lines("1b", long), ((long, "(b) go there, much later than that."),))
+        long = "1. " + "w" * 180 + " (a) sqlite right here, or (b) a server."
+        self.assertEqual(self.lines("1a", long), ((long, "(a) sqlite right here"),))
         edge = "1. " + "w" * 185 + " (b) there!" + " (c) no"
         self.assertEqual(edge.index("!"), 199 - 1)
         self.assertEqual(self.lines("1b", edge), ((edge,),))
@@ -426,6 +428,9 @@ class NumberedReply(Base):
                 "1 a\n2. (b)\n(3) c, but later": {1: ["a"], 2: ["b"], 3: ["c"]}, "1 yes 2 no 3ok": {1: [], 2: [], 3: []},
                 "ok, 1a": {1: ["a"]}, "1a 1b": {1: ["a", "b"]}, "1a+ 2a 3a 4yes": {1: ["a"], 2: ["a"], 3: ["a"], 4: []},
                 "1 a+ 2 b": {1: ["a"], 2: ["b"]}, "1a +2 days": {1: ["a"]}, "1 a good idea": {1: []}, "1 needs those 2 files": {1: []},
+                "1a+2b": {1: ["a"], 2: ["b"]}, "1a+ and 2b": {1: ["a"], 2: ["b"]}, "1 a+2 b": {1: ["a"], 2: ["b"]}, "1+ 2a": {1: [], 2: ["a"]},
+                "1+2a": {1: [], 2: ["a"]}, "1+2": {}, "1+2 is 3": {}, "1+2x": {},
+                "1 C++ is fine": {1: []}, "2 A+ results came back": {2: []}, "1 I+D budget": {1: []},
                 "yes": {}, "10:30 is fine": {}, "50% of it": {}, "1.5 hours": {}, "2nd one": {}, "2026-03-10": {},
                 "from $2b, P1.2a": {}}.items():
             self.assertEqual(user_messages.named_items(reply), items, reply)

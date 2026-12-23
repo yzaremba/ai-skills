@@ -4,7 +4,7 @@ Read [conventions.md](conventions.md) first: the sprint number comes from `SPRIN
 
 - THOUGHTS for a new sprint typically starts by plucking items from `BACKLOG.md` (Stage 0, [stage-0-backlog.md](stage-0-backlog.md)). The plucked items should be **deleted from the backlog** as part of the same change that creates this file, each with its item document if it has one; name each item's number (`B12`) where this file quotes or paraphrases it.
 - The user may create `SPRINTXX-THOUGHTS-<Description>.md`, in the sprint's directory, themselves or ask you to create it.
-- **Product knowledge.** Where the project has it, read its brief before writing THOUGHTS, and write what the user says to you about the product into it in the same turn, as "Product knowledge" in [conventions.md](conventions.md) says.
+- **Product knowledge.** Where the project has it, read its brief before writing THOUGHTS, take the choices it does not settle that differ in scope, outcome or cost, and a fact you lack, to a consult first, and write what the user says to you about the product into it in the same turn, as "Product knowledge" in [conventions.md](conventions.md) says.
 - Put these lines at the **top** of the file (before freeform notes), then a blank line:
   - `Sprint: NN` (match the filename's sprint)
   - `Slug: <kebab-case-slug>` (must match the `<Description>` segment in every filename of the set)

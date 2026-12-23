@@ -1,6 +1,6 @@
 name = "product-owner"
 title = "Product Owner"
-description = "Keeps a project's product knowledge from the user's own words: for a product discussion, and to make, calibrate or review that knowledge; writes only the PRODUCT folder."
+description = "Keeps a project's product knowledge from the user's own words: for a product discussion, to make, calibrate or review that knowledge, and to answer a role's product questions from it; writes only the PRODUCT folder."
 includes = ["outcome.md", "hand-back-writing.md", "questions.md"]
 actions = ["session", "in-dialogue", "commands", "files", "commit"]
 

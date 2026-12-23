@@ -295,11 +295,11 @@ def question_line(texts: list[str]) -> str | None:
 # "1", "(1)", "1." at the start of a line or after an item; not "1.5", "10:30", "50%".
 _ITEM = re.compile(r"\(?(\d{1,2})(?![\d%]|[.,:/-]\d)")
 _JOINED_LETTER = re.compile(r"[.):]?\(?([A-Za-z])\)?(?![\w'’])")
-# "1 a" names an option, "1 a good idea" does not.
-_APART_LETTER = re.compile(r"[.):]?\s+\(?([A-Za-z])\)?(?=\+|\s*(?:$|[,;.:()–—-])|\s+(?:\d|(?:and|but|if|or|with)\b))")
-_NO_LETTER = re.compile(r"(?:yes|no|ok)\b|[.):]*(?=[\s,;–—-]|$)", re.I)
+# "1 a" and "1 a+ 2 b" name an option, "1 a good idea" and "1 A+ results" do not.
+_APART_LETTER = re.compile(r"[.):]?\s+\(?([A-Za-z])\)?(?=\+\d|\+?(?:\s*(?:$|[,;.:()–—-])|\s+(?:\d|(?:and|but|if|or|with)\b)))")
+_NO_LETTER = re.compile(r"(?:yes|no|ok)\b|[.):]*(?:\+?(?=[\s,;–—-]|$)|\+(?=\d{1,2}[a-f](?![\w'’])))", re.I)
 _BETWEEN = re.compile(r"\+?[\s,;.]*(?:and\s+)?")
-_ONE_WORD = re.compile(r"(?:\s*[A-Za-z]+)?[\s,;]+")
+_ONE_WORD = re.compile(r"(?:\s*[A-Za-z]+)?[\s,;]+|(?<=\+)")
 _ANYWHERE = re.compile(r"(?<![\w.:/#$€£-])(\d{1,2})([a-f])(?![\w'’])")
 
 
@@ -354,7 +354,7 @@ def _option_line(lines: list[str], letter: str) -> str | None:
 
 def _option_inside(line: str, letter: str) -> str | None:
     """The option "(a) ..." of an item's own line, where the cut would lose it."""
-    option = re.search(rf"\({letter}\).*?(?=\s*\([a-z]\)|$)", line, re.I)
+    option = re.search(rf"\({letter}\).*?(?=[\s,;]*(?:\b(?:and|or)\s*)?\([a-z]\)|$)", line, re.I)
     # The cut takes the character at its place as well, for its "…".
     lost = option and len(line) > QUESTION_CHARS and option.end() >= QUESTION_CHARS
     return option[0] if lost else None

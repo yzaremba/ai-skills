@@ -1736,7 +1736,7 @@ class RepositoryCase(RenderCase):
     # looked at.
     DISPATCHES = {
         "manager": ("product-manager", "architect", "implementation-manager", "idea-reviewer", "plan-reviewer", "investigator", "product-owner"),
-        "product-manager": ("investigator",),
+        "product-manager": ("investigator", "product-owner"),
         "product-owner": (),
         "architect": ("investigator",),
         "implementation-manager": ("coder", "coder-hard", "code-reviewer"),
