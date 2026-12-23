@@ -43,7 +43,7 @@ Findings go to the document's author. First to the user, for a decision: on a PR
 ## Building
 
 - **Dispatch a fresh Implementation Manager per phase**, never a follow-up. The brief gives the choices, a default named as one, and names the docs and phase. Its questions go to the user, but those `accept` decides, the answer back quoted.
-- **Carry the outcome**: each brief names it. By conventions.md: small finds, and under `accept` finds priced S, are fixed; what else a report finds beyond the steps goes to the user priced, never into a brief: a spec gap, for the Architect's PLAN amendment; otherwise a scope increase, backlog or deferred item. The Product Manager adds accepted backlog items.
+- **Carry the outcome**: each brief names it. What a report finds beyond the steps goes, priced, as conventions.md says, never into a brief; a spec gap, to the Architect for a PLAN step. The Product Manager adds accepted backlog items.
 - **A hotfix.** The user's request is its gate and, quoted, its spec; under `accept` finds outside a build start one too ("Small finds"). The brief says so, the branch (current unless named), any waived review, and a commit only if the user asked.
 
 ## The close
