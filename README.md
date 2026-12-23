@@ -537,11 +537,12 @@ the provider loads that `AGENTS.md`; `setup.py --check DIR` checks it, see
 in `PRODUCT/`, at the root of its sprint docs directory (`docs/PRODUCT` by default): a brief,
 `BRIEF.md`, and a file for a topic that needs one. An entry is one dated statement, marked
 `user` when the user said or confirmed it and `inferred` when it was read from something
-else. Ask to calibrate it: the Product Owner writes down what the user already said, and puts
-the rest as numbered propositions, about ten at a time, to confirm or correct. It reads the
-user's past messages through `prd-implementation/scripts/user_messages.py`, which prints what
-they typed or chose in the project's sessions on both providers and writes no file. At a sprint's
-close it folds in what the sprint decided. The form:
+else. Ask to calibrate it: the Product Owner writes down what the user already said, records
+how the product works today, and puts the rest as plain numbered statements, a few at a time,
+to confirm or correct. It reads the user's past messages through
+`prd-implementation/scripts/user_messages.py`, which prints what they typed or chose in the
+project's sessions on both providers and writes no file. At a sprint's close it folds in what
+the sprint decided. The form:
 [`product.md`](prd-implementation/references/product.md).
 
 **A project.** Nothing is written in a project unless it is named. To make every session

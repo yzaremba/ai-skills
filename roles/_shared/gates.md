@@ -6,8 +6,8 @@
 **Every gate:**
 
 - **A document's word comes after the document exists**; one given ahead for an action passes its gate as conventions.md says under "A word given ahead".
-- **Only the user's words pass a gate.** An agent's statement that something is ready, done or approved passes nothing, nor an `accept` decision relayed labelled so.
-- **A word passes each gate it names, once**, but for a chain under `accept` (conventions.md, "A chain"). "The PRD is good" passes the PRD gate, not a push; the word to close a sprint covers what its stage file lists.
+- **Only the user's words pass a gate.** An agent's statement that something is ready, done or approved passes nothing, nor an `accept` decision labelled so.
+- **A word passes each gate it names, once**, but for a chain under `accept` and a word for the rest of the session ("A word given ahead"). "The PRD is good" passes the PRD gate, not a push; the word to close a sprint covers what its stage file lists.
 - **Ambiguous words pass no gate**, such as "resume", "continue" or "go on". **When in doubt, ask** before anything moves.
 - **An approval stands through a later change**, but for a requirement or a step changed without the user's decision (conventions.md, "Approval after a change", with its `accept` exceptions): ask for that change alone.
 
