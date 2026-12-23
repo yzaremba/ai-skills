@@ -44,6 +44,8 @@ class Base(unittest.TestCase):
         self.project = self.tmp / "project"
         self.project.mkdir()
         (self.home / "projects").mkdir(parents=True)
+        self.codex = self.tmp / "codex home"
+        self.codex.mkdir()
 
     def user(self, clock, content, origin=HUMAN, day=DAY, **more):
         record = {"type": "user", "timestamp": at(clock, day), "cwd": str(self.project),
@@ -72,8 +74,23 @@ class Base(unittest.TestCase):
         path.write_bytes(b"".join(lines))
         return path
 
+    def rollout(self, *records, name="one", source="cli", thread="user", cwd=None, home=None):
+        """Write a Codex session file, its first record made here."""
+        path = (home or self.codex) / "sessions" / "2026" / "03" / "10" / f"rollout-{name}.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        meta = {"type": "session_meta", "timestamp": at("08:00"),
+                "payload": {"thread_source": thread, "source": source, "cwd": cwd or str(self.project)}}
+        lines = [r if isinstance(r, bytes) else json.dumps(r).encode() + b"\n" for r in (meta, *records)]
+        path.write_bytes(b"".join(lines))
+        return path
+
+    def item(self, clock, text, kind="UserMessage", **more):
+        part = "text" if kind == "UserMessage" else "Text"
+        return {"type": "event_msg", "timestamp": at(clock), "payload": {"type": "item_completed", "item": {
+            "type": kind, "id": "i", "content": [{"type": part, "text": text}], **more}}}
+
     def environment(self):
-        return mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.home)})
+        return mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.home), "CODEX_HOME": str(self.codex)})
 
     def run_command(self, *arguments, span=("--since", DAY, "--until", DAY), project=None):
         """Exit code, stdout decoded, stderr."""
@@ -266,6 +283,7 @@ class Summary(Base):
         self.assertEqual(self.body(), f"{DAY} 09:06 claude-code\n  > after\n")
         self.assertEqual(self.summary(), [
             f"# claude-code {self.home}: 1 messages, 0 choices; oldest entry read: 2026-03-08",
+            f"# codex {self.codex}: 0 messages, 0 choices; oldest entry read: none",
             "# lines skipped as unreadable: 5"])
 
     def test_records_of_an_odd_shape_are_passed_over(self):
@@ -278,13 +296,16 @@ class Summary(Base):
 
     def test_a_home_that_does_not_exist(self):
         self.home = self.tmp / "nowhere"
+        self.codex.rmdir()
         code, out, _ = self.run_command()
         self.assertEqual(code, 0)
-        self.assertEqual(out, f"# claude-code {self.home}: home not found\n# lines skipped as unreadable: 0\n")
+        self.assertEqual(out, f"# claude-code {self.home}: home not found\n# codex {self.codex}: home not found\n"
+                              "# lines skipped as unreadable: 0\n")
 
     def test_the_home_is_the_users_unless_the_variable_names_one(self):
-        with mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": ""}):
+        with mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": "", "CODEX_HOME": ""}):
             self.assertEqual(user_messages.claude_config_dir(), Path.home() / ".claude")
+            self.assertEqual(user_messages.codex_home(), Path.home() / ".codex")
 
 
 class QuestionLine(Base):
@@ -330,6 +351,145 @@ class QuestionLine(Base):
                                       f"{DAY} 09:06 claude-code\n  > {'m' * 1000} [+12 characters]\n")
 
 
+class NumberedReply(Base):
+    TEXT = ("1. Old one?", "1. **Which colour?**\n   - (a) Green\n   - (b) Blue\n"
+            "2. Which size?\n   a. Small\n   b. Large\n\n**3. Ship it?**\n- **a)** Yes\n- **B (later):** Not yet")
+
+    def lines(self, reply, *texts):
+        return user_messages.answered_lines(reply, list(texts or self.TEXT))
+
+    def test_an_item_with_its_option(self):
+        self.write(self.said("09:00", self.TEXT[1]), self.user("09:05", "1a 3b"))
+        self.rollout(self.item("09:10", self.TEXT[1], "AgentMessage"), self.item("09:11", "2b"))
+        self.assertEqual(self.body(), f"{DAY} 09:05 claude-code\n  Q: 1. **Which colour?**\n     - (a) Green\n"
+                                      "  Q: **3. Ship it?**\n     - **B (later):** Not yet\n  > 1a 3b\n"
+                                      f"{DAY} 09:11 codex\n  Q: 2. Which size?\n     b. Large\n  > 2b\n")
+
+    def test_items_without_a_letter(self):
+        self.assertEqual(self.lines("1 yes\n2 the small one\n3. ok"),
+                         (("1. **Which colour?**",), ("2. Which size?",), ("**3. Ship it?**",)))
+
+    def test_a_letter_no_line_starts_with(self):
+        self.assertEqual(self.lines("1c"), (("1. **Which colour?**",),))
+
+    def test_a_number_no_line_starts_with(self):
+        self.assertEqual(self.lines("2a 7b"), (("2. Which size?", "a. Small"),))
+        self.assertEqual(self.lines("7b", "Ready?\n1. One.", "Working."), (("Ready?",),))
+        self.assertEqual(self.lines("7b", ""), ())
+
+    def test_a_list_mark_goes_before_a_plain_number(self):
+        self.assertEqual(self.lines("2 yes", "2. Go?", "2 files changed."), (("2. Go?",),))
+        self.assertEqual(self.lines("2 yes", "2 files changed."), (("2 files changed.",),))
+        self.assertEqual(self.lines("2 yes", "Go?\n2.5 hours\n20. Twenty"), (("Go?",),))
+
+    def test_options_inside_a_long_line(self):
+        long = "1. " + "w" * 180 + " (a) stay here, or (b) go there, much later than that."
+        self.assertEqual(self.lines("1b", long), ((long, "(b) go there, much later than that."),))
+        self.assertEqual(self.lines("1b", "1. Where? (a) here, (b) there"), (("1. Where? (a) here, (b) there",),))
+
+    def test_what_names_an_item(self):
+        for reply, items in {
+                "1a 2b": {1: ["a"], 2: ["b"]}, "1A, 2b and 3 yes": {1: ["a"], 2: ["b"], 3: []},
+                "1 a\n2. (b)\n(3) c, but later": {1: ["a"], 2: ["b"], 3: ["c"]}, "1 yes 2 no 3ok": {1: [], 2: [], 3: []},
+                "ok, 1a": {1: ["a"]}, "1a 1b": {1: ["a", "b"]}, "1 a good idea": {1: []}, "1 needs those 2 files": {1: []},
+                "yes": {}, "10:30 is fine": {}, "50% of it": {}, "1.5 hours": {}, "2nd one": {}, "2026-03-10": {},
+                "from $2b, P1.2a": {}}.items():
+            self.assertEqual(user_messages.named_items(reply), items, reply)
+
+
+class Codex(Base):
+    V4 = "0f0f0f0f-1111-4222-8333-444444444444"
+    V7 = "0f0f0f0f-1111-7222-8333-444444444444"
+
+    @staticmethod
+    def reply(*pairs):
+        answers = [{"answer": answer, "question": question, "questionItemId": "i"} for question, answer in pairs]
+        return f"<send_user_message_question_reply>{json.dumps(answers)}</send_user_message_question_reply>"
+
+    def test_kept(self):
+        self.rollout(self.item("09:00", "All done.\nShall I start?", "AgentMessage"),
+                     self.item("09:01", "yes\nplease", client_id=self.V4), self.item("09:02", "no id"),
+                     self.item("09:03", "null id", client_id=None),
+                     self.item("09:04", self.reply(("Which\ncolour?", "Green"), ("Size?", "")), client_id=self.V7),
+                     {"type": "event_msg", "timestamp": at("09:05"), "payload": {"type": "user_message", "message": "old layout"}})
+        self.assertEqual(self.body(), f"{DAY} 09:01 codex\n  Q: Shall I start?\n  > yes\n    please\n"
+                                      f"{DAY} 09:02 codex\n  > no id\n{DAY} 09:03 codex\n  > null id\n"
+                                      f"{DAY} 09:04 codex\n  Q: Which colour?\n  = Green\n"
+                                      f"{DAY} 09:05 codex\n  > old layout\n")
+        self.assertEqual(self.summary()[1], f"# codex {self.codex}: 4 messages, 1 choices; oldest entry read: {DAY}")
+
+    def test_the_heading_put_over_attached_files_is_left_out(self):
+        self.rollout(self.item("09:01", "\n# Files mentioned by the user:\n\n## a.md: x/a.md\n\n## My request:\nread it\n"),
+                     self.item("09:02", "# Files are fine"))
+        self.assertEqual(self.body(), f"{DAY} 09:01 codex\n  > read it\n{DAY} 09:02 codex\n  > # Files are fine\n")
+
+    def test_dropped(self):
+        self.rollout(self.item("09:01", "queued by an agent", client_id=self.V7),
+                     {"type": "response_item", "timestamp": at("09:02"), "payload": {
+                         "type": "message", "role": "user", "content": [{"type": "input_text", "text": '"UserMessage"'}]}},
+                     self.item("09:03", "thinking", "Reasoning"), self.item("09:04", " "))
+        self.rollout(self.item("09:05", "to an agent"), name="two", thread="subagent", source={"subagent": {}})
+        self.rollout(self.item("09:06", "from a script"), name="three", source="exec")
+        self.rollout(self.item("09:07", "elsewhere"), name="four", cwd=str(self.tmp / "project-two"))
+        self.assertEqual(self.body(), "")
+
+    def test_a_drive_and_a_share_are_the_projects_root(self):
+        share = "\\" * 2 + "\\".join(["wsl" + ".localhost", "Distro"]) + (MOUNT + "/work/thing").replace("/", "\\")
+        self.rollout(self.item("09:01", "on the drive"), name="a", cwd=DRIVE + "\\Work\\Thing")
+        self.rollout(self.item("09:02", "on the share"), name="b", cwd=share)
+        self.rollout(self.item("09:03", "beside it"), name="c", cwd=DRIVE + "\\Work\\Things")
+        for project in (MOUNT + "/work/thing", DRIVE + "/work/thing"):
+            self.assertEqual(self.body(project=project),
+                             f"{DAY} 09:01 codex\n  > on the drive\n{DAY} 09:02 codex\n  > on the share\n")
+
+    def test_a_further_root(self):
+        other = str(self.tmp / "gone")
+        self.rollout(self.item("09:01", "from there"), cwd=other)
+        self.assertEqual(self.body(), "")
+        self.assertIn("> from there", self.body("--also", other))
+
+    def test_the_providers_are_merged_in_time_order(self):
+        self.write(self.user("09:01", "one"), self.user("09:03", "three"))
+        self.rollout(self.item("09:02", "two"), self.item("09:04", "four"))
+        self.assertEqual([line[4:] for line in self.body().splitlines() if ">" in line], ["one", "two", "three", "four"])
+
+    def test_unreadable_lines(self):
+        self.rollout(b"\0" * 20 + b"\n", b'{"type":"other"}\n', b'{"cut off', b"\n", b'{"UserMessage"}\n',
+                     {**self.item("09:01", "no time"), "timestamp": None}, self.item("09:02", "after"),
+                     {"type": "event_msg", "payload": "UserMessage"}, self.item("09:03", None), b'{"type":"event_msg","UserMessage')
+        self.rollout(b"broken\n", name="two", thread="subagent")
+        self.assertEqual(self.body(), f"{DAY} 09:02 codex\n  > after\n")
+        self.assertEqual(self.summary()[-1], "# lines skipped as unreadable: 5")
+
+    def test_compressed_files_are_counted(self):
+        path = self.rollout()
+        for name in ("x", "y", "old"):
+            path.with_name(f"rollout-{name}.jsonl.zst").write_bytes(b"packed")
+        before = datetime.fromisoformat("2026-03-09 12:00").timestamp()
+        os.utime(path.with_name("rollout-old.jsonl.zst"), (before, before))
+        self.assertTrue(self.summary()[1].endswith("; compressed files not read: 2"))
+        self.assertNotIn("compressed", self.summary()[0])
+
+
+class FurtherHomes(Base):
+    def test_both_providers_of_a_further_home(self):
+        there = self.tmp / "other user"
+        self.write(self.user("09:01", "here"))
+        self.rollout(self.item("09:02", "there"), home=there / ".codex")
+        nowhere = self.tmp / "nowhere"
+        arguments = ("--also-home", str(there), "--also-home", str(nowhere), "--also-home", str(there))
+        self.assertNotIn("there", self.body())
+        self.assertEqual(self.body(*arguments), f"{DAY} 09:01 claude-code\n  > here\n{DAY} 09:02 codex\n  > there\n")
+        self.assertEqual(self.summary(*arguments), [
+            f"# claude-code {self.home}: 1 messages, 0 choices; oldest entry read: {DAY}",
+            f"# codex {self.codex}: 0 messages, 0 choices; oldest entry read: none",
+            f"# claude-code {there / '.claude'}: home not found",
+            f"# codex {there / '.codex'}: 1 messages, 0 choices; oldest entry read: {DAY}",
+            f"# claude-code {nowhere / '.claude'}: home not found",
+            f"# codex {nowhere / '.codex'}: home not found",
+            "# lines skipped as unreadable: 0"])
+
+
 class Arguments(Base):
     def test_arguments_that_cannot_be_used(self):
         for span, message in ((("--days", "-1"), "below 0"), (("--days", "x"), "--days"),
@@ -338,7 +498,7 @@ class Arguments(Base):
                               (("--until", DAY), "needs --since"), (("--days", "3", "--until", DAY), "needs --since"),
                               (("--since", DAY, "--until", "2026-03-09"), "before --since"),
                               (("--since", "10.03.2026"), "not a date"), (("--since", "2026-02-30"), "not a date"),
-                              (("--also", ""), "empty"), (("--al", "x"), "unrecognized")):
+                              (("--also", ""), "empty"), (("--also-home", " "), "empty"), (("--al", "x"), "unrecognized")):
             with self.subTest(span):
                 code, out, err = self.run_command(span=span)
                 self.assertEqual((code, out), (2, ""))
