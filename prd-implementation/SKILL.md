@@ -1,6 +1,6 @@
 ---
 name: prd-implementation
-description: Staged sprint process with explicit gates, from backlog through THOUGHTS, PRD, PLAN and TASKS to implementation and archiving. Use when the user asks to start, brainstorm, plan or implement a sprint, to write or finalize a PRD, to work through sprint steps such as P1.2, to close, merge or archive a sprint, to abandon or supersede a sprint, to add a backlog item, or to defer work or check, resolve, re-date or drop deferred items; and whenever a sprint doc is read, created, renamed or edited - SPRINTNN-THOUGHTS-slug.md, SPRINTNN-PRD-slug.md, SPRINTNN-PLAN-slug.md, SPRINTNN-TASKS-slug.md, SPRINTNN-STATE-slug.md, HOTFIX-STATE-slug.md, SPRINT-INDEX.md, BACKLOG.md, BACKLOG/BN-slug.md, BACKLOG-BN-slug.md, DEFERRED.md, DEFERRED-context.md or DONE/README.md.
+description: Staged sprint process with explicit gates, from backlog through THOUGHTS, PRD, PLAN and TASKS to implementation and archiving. Use when the user asks to start, brainstorm, plan or implement a sprint, to write or finalize a PRD, to work through sprint steps such as P1.2, to close, merge or archive a sprint, to abandon or supersede a sprint, to add a backlog item, to defer work or check, resolve, re-date or drop deferred items, or to make, calibrate, review or discuss what the project knows of its product; and whenever a sprint doc is read, created, renamed or edited - SPRINTNN-THOUGHTS-slug.md, SPRINTNN-PRD-slug.md, SPRINTNN-PLAN-slug.md, SPRINTNN-TASKS-slug.md, SPRINTNN-STATE-slug.md, HOTFIX-STATE-slug.md, SPRINT-INDEX.md, BACKLOG.md, BACKLOG/BN-slug.md, BACKLOG-BN-slug.md, DEFERRED.md, DEFERRED-context.md, DONE/README.md or a file of PRODUCT/.
 compatibility: claude-code, codex
 ---
 
@@ -62,13 +62,14 @@ Each gate needs the user's explicit signal, and no sprint doc records it. An age
 
 ## Who does what
 
-The text speaks of three parts, and names no agent:
+The text speaks of four parts, and names no agent:
 
 - **The build lead** runs a sprint's implementation: resolves the choices, hands each unit to the implementer, runs the independent review, commits, and keeps STATE.
 - **The implementer** writes the code for a step, verifies it, and moves its TASKS checkbox. The implementer does not commit, with one exception: as a member of a parallel group it makes exactly one commit, in its own worktree.
 - **An independent review** is an adversarial pass over the code just written, by a reviewer who did not write it.
+- **The product owner** keeps the product knowledge and answers questions about the product from it. It changes no file outside `PRODUCT/`; [product.md](references/product.md) has its procedure.
 
-One session may be all three, and the process works that way. When the parts are separate sessions, each keeps to its own part.
+One session may be all four, and the process works that way. When the parts are separate sessions, each keeps to its own part.
 
 A move, rename or deletion of a whole file by the `git mv`, `git rm`, `mv` or `rm` a stage file gives, with creating the folder it names, needs no judgement: on the user's word, a session other than the one that keeps the doc may run it. A doc's text, and any step that needs judgement, stays with whoever keeps the doc.
 
