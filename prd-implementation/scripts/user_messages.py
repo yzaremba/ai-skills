@@ -4,9 +4,10 @@
 Usage:
     python scripts/user_messages.py --project DIR [--also DIR]...
         [--days N | --since YYYY-MM-DD [--until YYYY-MM-DD]]
+        [--also-home DIR]...
 
-Reads the session records of Claude Code on this machine and prints, in
-time order, each message the user typed and each option the user chose in
+Reads the session records of Claude Code and Codex on this machine and
+prints, in time order, each message the user typed and each option the user chose in
 a dialog, with the line it answers. What a tool, a hook, another agent or
 the program itself put in the user's place is left out. Nothing is ever
 written.
@@ -19,8 +20,10 @@ was in before. A root need not exist. Windows, WSL and Linux spellings of
 one directory are the same directory.
 --days N goes back N days from today; 30 when no span is given. --since
 and --until name the first and the last day instead. Days are local time
-and both ends are included. Options are written in full: an abbreviation
-is refused.
+and both ends are included. --also-home DIR, repeatable, names a further
+home directory of the user, such as the one on the other side of WSL,
+whose .claude and .codex are read as well. Options are written in full:
+an abbreviation is refused.
 
 Output, one block per message:
 
@@ -32,17 +35,23 @@ Output, one block per message:
 marks an option chosen, or an answer typed, in a dialog, and its "Q:" is
 the dialog's question. For the others "Q:" is taken from what the
 assistant wrote since the message before: the last line that asks
-something, else the last line; without such a text there is no "Q:". The
-further lines of a message are indented under its first.
+something, else the last line; without such a text there is no "Q:". A
+reply that names items by number, as "1a 2b" or in lines that start with
+a number, has a "Q:" for each item the assistant's texts hold a line for,
+and under it the option whose letter the reply names, where it has a line
+of its own or the item's line is cut before its end. The further lines of a message are indented under its first.
 
 A summary follows, each line starting with "#": per home, the messages
-and choices printed and the date of the oldest entry read; the lines
-skipped because they are not a record; the homes that do not exist.
+and choices printed, the date of the oldest entry read, and the number of
+compressed files, of any project, that may hold a message of the span and
+are not read; the lines skipped because they are not a record; the homes
+that do not exist.
 
 The records are the main session files under projects/ in the directory
-CLAUDE_CONFIG_DIR names, or in ~/.claude. They reach back as far as the
-program keeps them, 30 days by default. The files of dispatched agents
-are not read.
+CLAUDE_CONFIG_DIR names, or in ~/.claude, and those under sessions/ in
+the directory CODEX_HOME names, or in ~/.codex. They reach back as far as
+each program keeps them, 30 days by default on Claude Code. The sessions
+of dispatched agents and those a script started are not read.
 
 Exit code 0, or 2 on arguments that cannot be used, with a message on
 stderr. Standard library only; the same code on Linux and Windows. The
@@ -56,7 +65,7 @@ import os
 import posixpath
 import re
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -67,6 +76,7 @@ QUESTION_CHARS = 200
 MESSAGE_CHARS = 1000
 
 CLAUDE_CODE = "claude-code"
+CODEX = "codex"
 
 TYPED = ">"
 CHOSEN = "="
@@ -141,7 +151,8 @@ class Entry:
     provider: str
     mark: str
     text: str
-    question: str | None
+    # Each line it answers, with the lines of the options it names there.
+    questions: tuple[tuple[str, ...], ...]
 
 
 class Source:
@@ -156,6 +167,7 @@ class Source:
         self.oldest: datetime | None = None
         self.unreadable_lines = 0
         self.unreadable_files = 0
+        self.compressed_files = 0
 
     def saw(self, when: datetime) -> None:
         if self.oldest is None or when < self.oldest:
@@ -172,7 +184,7 @@ def _joined_text(content: Any) -> str:
         return content
     if not isinstance(content, list):
         return ""
-    texts = (block.get("text") for block in content if isinstance(block, dict) and block.get("type") == "text")
+    texts = (block.get("text") for block in content if isinstance(block, dict) and block.get("type") in ("text", "Text"))
     return "\n".join(text for text in texts if isinstance(text, str))
 
 
@@ -189,10 +201,15 @@ def _timestamp(value: Any) -> datetime | None:
 
 
 class Records:
-    """Iterate the JSON objects of a JSONL file, counting what is not one."""
+    """Iterate the JSON objects of a JSONL file, counting what is not one.
 
-    def __init__(self, path: Path):
+    With ``needles``, a line that holds none of them is not parsed: it is
+    passed over, and counted when its ends show that it is no object.
+    """
+
+    def __init__(self, path: Path, needles: tuple[str, ...] = ()):
         self.path = path
+        self.needles = needles
         self.malformed = 0
         self.unreadable = False
 
@@ -200,7 +217,11 @@ class Records:
         try:
             with self.path.open(encoding="utf-8", errors="replace") as handle:
                 for line in handle:
-                    if not line.strip():
+                    line = line.strip()
+                    if not line:
+                        continue
+                    if self.needles and not any(needle in line for needle in self.needles):
+                        self.malformed += not (line[0] == "{" and line[-1] == "}")
                         continue
                     try:
                         record = json.loads(line)
@@ -251,6 +272,112 @@ def question_line(texts: list[str]) -> str | None:
     return last
 
 
+# "1", "(1)", "1." at the start of a line or after an item; not "1.5", "10:30", "50%".
+_ITEM = re.compile(r"\(?(\d{1,2})(?![\d%]|[.,:/-]\d)")
+_JOINED_LETTER = re.compile(r"[.):]?\(?([A-Za-z])\)?(?![\w'’])")
+# "1 a" names an option, "1 a good idea" does not.
+_APART_LETTER = re.compile(r"[.):]?\s+\(?([A-Za-z])\)?(?=\s*(?:$|[,;.:()–—-])|\s+(?:\d|(?:and|but|if|or|with)\b))")
+_NO_LETTER = re.compile(r"(?:yes|no|ok)\b|[.):]*(?=[\s,;–—-]|$)", re.I)
+_BETWEEN = re.compile(r"[\s,;.]*(?:and\s+)?")
+_ONE_WORD = re.compile(r"(?:\s*[A-Za-z]+)?[\s,;]+")
+_ANYWHERE = re.compile(r"(?<![\w.:/#$€£-])(\d{1,2})([a-f])(?![\w'’])")
+
+
+def named_items(text: str) -> dict[int, list[str]]:
+    """The items a reply names by number, each with its options' letters."""
+    items: dict[int, list[str]] = {}
+
+    def name(number: int, letter: str | None) -> None:
+        letters = items.setdefault(number, [])
+        if letter and letter.lower() not in letters:
+            letters.append(letter.lower())
+
+    for line in text.splitlines():
+        line = line.strip()
+        position, previous = 0, None
+        while item := _ITEM.match(line, position):
+            number = int(item[1])
+            lettered = _JOINED_LETTER.match(line, item.end()) or _APART_LETTER.match(line, item.end())
+            if lettered:
+                name(number, lettered[1])
+                previous = number
+                position = _BETWEEN.match(line, lettered.end()).end()
+                continue
+            # Inside a line a bare number is an item only as the next one, at
+            # most a word later: "1 yes 2 no".
+            bare = _NO_LETTER.match(line, item.end())
+            if not bare or previous not in (None, number - 1):
+                break
+            name(number, None)
+            previous = number
+            following = _ONE_WORD.match(line, bare.end())
+            if not following:
+                break
+            position = following.end()
+        for match in _ANYWHERE.finditer(line, position):
+            name(int(match[1]), match[2])
+    return items
+
+
+_LIST_MARK = r"(?:[-*+>|#]+\s+)*"
+# "2." and its like first; "2 files" starts with the number as well.
+_NUMBERED = (re.compile(_LIST_MARK + r"[*_]*\(?(\d{1,2})(?:[*_]*[.):](?!\d)|[*_]+|\s*\||\s+[–—-]\s)"),
+             re.compile(_LIST_MARK + r"[*_]*(\d{1,2})\s"))
+
+
+def _option_line(lines: list[str], letter: str) -> str | None:
+    """The first line that starts with the letter as "a)", "(a)", "a." or in bold."""
+    option = re.compile(_LIST_MARK + rf"(?:[*_]*\(?{letter}[*_]*[.)](?!\w)"
+                        rf"|(?:\*\*|__)\(?{letter}\)?(?:\*\*|__|\s*[:(–—-]))", re.I)
+    return next((line for line in lines if option.match(line)), None)
+
+
+def _option_inside(line: str, letter: str) -> str | None:
+    """The option "(a) ..." of an item's own line, where the cut would lose it."""
+    option = re.search(rf"\({letter}\).*?(?=\s*\([a-z]\)|$)", line, re.I)
+    return option[0] if option and option.end() > QUESTION_CHARS else None
+
+
+def _item_lines(texts: list[list[str]], number: int, letters: list[str]) -> tuple[str, ...] | None:
+    """The latest line that starts with the number, and its options' lines."""
+    for numbered in _NUMBERED:
+        for lines in reversed(texts):
+            following = len(lines)
+            for index in range(len(lines) - 1, -1, -1):
+                match = numbered.match(lines[index])
+                if not match:
+                    continue
+                if int(match[1]) == number:
+                    options = (_option_line(lines[index + 1:following], letter) or _option_inside(lines[index], letter)
+                               for letter in letters)
+                    return lines[index], *(option for option in options if option)
+                following = index
+    return None
+
+
+def answered_lines(reply: str, texts: list[str]) -> tuple[tuple[str, ...], ...]:
+    """The lines a typed message answers: one per item it names, else one."""
+    items = named_items(reply)
+    if items:
+        prose = [_prose_lines(text) for text in texts]
+        found = [_item_lines(prose, number, letters) for number, letters in items.items()]
+        if any(found):
+            return tuple(lines for lines in found if lines)
+    line = question_line(texts)
+    return ((line,),) if line else ()
+
+
+def _choices(pairs: Iterator[tuple[Any, Any]]) -> list[tuple[str, str]]:
+    """The questions that were answered, each on one line with its answer."""
+    choices = []
+    for question, answer in pairs:
+        if isinstance(answer, list):
+            answer = ", ".join(str(part) for part in answer)
+        if isinstance(answer, str) and answer.strip():
+            choices.append((" ".join(question.split()) if isinstance(question, str) else "", answer.strip()))
+    return choices
+
+
 # --- Claude Code -----------------------------------------------------------
 
 _INSERTED = re.compile(r"<(ide_opened_file|browser_instruction)>.*?</\1>", re.S)
@@ -290,13 +417,7 @@ def _claude_choices(record: dict) -> list[tuple[str, str]]:
     """The questions of an answered dialog, each with its answer."""
     if record.get("type") != "user":
         return []
-    choices = []
-    for question, answer in _dict(_dict(record.get("toolUseResult")).get("answers")).items():
-        if isinstance(answer, list):
-            answer = ", ".join(str(part) for part in answer)
-        if isinstance(answer, str) and answer.strip():
-            choices.append((question, answer.strip()))
-    return choices
+    return _choices(iter(_dict(_dict(record.get("toolUseResult")).get("answers")).items()))
 
 
 def _claude_session(path: Path, roots: set[str], source: Source) -> Iterator[Entry]:
@@ -327,10 +448,10 @@ def _claude_session(path: Path, roots: set[str], source: Source) -> Iterator[Ent
             source.unreadable_lines += typed is not None or bool(choices)
         else:
             for question, answer in choices:
-                yield Entry(when, CLAUDE_CODE, CHOSEN, answer, " ".join(question.split()))
+                yield Entry(when, CLAUDE_CODE, CHOSEN, answer, ((question,),))
             if typed is not None:
                 mark = SUGGESTED if record.get("promptSource") == "suggestion_accepted" else TYPED
-                yield Entry(when, CLAUDE_CODE, mark, typed, question_line(texts))
+                yield Entry(when, CLAUDE_CODE, mark, typed, answered_lines(typed, texts))
         if typed is not None:
             texts = []
     if ours:
@@ -361,9 +482,118 @@ def read_claude(source: Source, roots: set[str], span: Span) -> Iterator[Entry]:
         yield from _claude_session(path, roots, source)
 
 
+# --- Codex -----------------------------------------------------------------
+
+_CODEX_NEEDLES = ('"UserMessage"', '"AgentMessage"', '"user_message"', '"session_meta"')
+_QUESTION_REPLY = re.compile(r"<(send_user_message_question_reply)\b[^>]*>(.*)</\1>", re.S)
+_ATTACHED = re.compile(r"# Files mentioned by the user:\n.*?^## My request[^\n]*:[ \t]*\n", re.S | re.M)
+
+
+def codex_home() -> Path:
+    value = os.environ.get("CODEX_HOME")
+    return Path(value) if value else Path.home() / ".codex"
+
+
+def _codex_reply(text: str) -> list[tuple[str, str]] | None:
+    """The questions of an answered dialog; None for any other text."""
+    match = _QUESTION_REPLY.fullmatch(text)
+    if not match:
+        return None
+    try:
+        answers = json.loads(match[2])
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(answers, list):
+        return None
+    return _choices((_dict(answer).get("question"), _dict(answer).get("answer")) for answer in answers)
+
+
+def _codex_session(path: Path, roots: set[str], source: Source) -> Iterator[Entry]:
+    """The entries of one rollout, if the user held it on the project."""
+    records = Records(path, _CODEX_NEEDLES)
+    ours = False
+    texts: list[str] = []
+    for record in records:
+        payload = _dict(record.get("payload"))
+        when = _timestamp(record.get("timestamp"))
+        if not ours:
+            if record.get("type") != "session_meta":
+                continue
+            cwd = payload.get("cwd")
+            if (payload.get("thread_source") != "user" or payload.get("source") == "exec"
+                    or not isinstance(cwd, str) or not cwd or not belongs(cwd, roots)):
+                return
+            ours = True
+        if when is not None:
+            source.saw(when)
+        if record.get("type") != "event_msg":
+            continue
+        client = None
+        if payload.get("type") == "user_message":  # the layout of 0.145
+            text = _joined_text(payload.get("message"))
+        elif payload.get("type") == "item_completed":
+            item = _dict(payload.get("item"))
+            text = _joined_text(item.get("content"))
+            if item.get("type") == "AgentMessage":
+                texts.append(text)
+            if item.get("type") != "UserMessage":
+                continue
+            client = item.get("client_id")
+        else:
+            continue
+        text = text.strip()
+        choices = _codex_reply(text)
+        if choices is None and isinstance(client, str) and client[14:15] == "7":
+            continue  # queued by another agent or a watcher
+        text = _ATTACHED.sub("", text, count=1).strip() if text.startswith("# Files") else text
+        if not (choices or (choices is None and text)):
+            continue
+        if when is None:
+            source.unreadable_lines += 1
+        elif choices is not None:
+            for question, answer in choices:
+                yield Entry(when, CODEX, CHOSEN, answer, ((question,),) if question else ())
+        else:
+            yield Entry(when, CODEX, TYPED, text, answered_lines(text, texts))
+        if choices is None:
+            texts = []
+    if ours:
+        source.unreadable_lines += records.malformed
+    source.unreadable_files += records.unreadable
+
+
+def read_codex(source: Source, roots: set[str], span: Span) -> Iterator[Entry]:
+    """The entries of the rollouts that may hold one of the span."""
+    for path in sorted((source.home / "sessions").glob("*/*/*/rollout-*.jsonl*")):
+        try:
+            if date.fromtimestamp(path.stat().st_mtime) < span.since:
+                continue
+        except OSError:
+            source.unreadable_files += 1
+            continue
+        if path.name.endswith(".jsonl.zst"):
+            source.compressed_files += 1
+        elif path.suffix == ".jsonl":
+            yield from _codex_session(path, roots, source)
+
+
 # --- the command -----------------------------------------------------------
 
-READERS = {CLAUDE_CODE: read_claude}
+Reader = Callable[[Source, set[str], Span], Iterator[Entry]]
+READERS: dict[str, Reader] = {CLAUDE_CODE: read_claude, CODEX: read_codex}
+
+
+def find_sources(also_homes: list[str]) -> list[Source]:
+    """This machine's homes and the further ones, one named twice kept once."""
+    homes = [(CLAUDE_CODE, claude_config_dir()), (CODEX, codex_home())]
+    for directory in also_homes:
+        if not directory.strip() or "\0" in directory:
+            raise UsageError("a further home is empty or no path")
+        homes += [(CLAUDE_CODE, Path(directory) / ".claude"), (CODEX, Path(directory) / ".codex")]
+    sources = {}
+    for provider, home in homes:
+        sources.setdefault((provider, os.path.realpath(home)), Source(provider, home))
+    return list(sources.values())
 
 
 def collect(sources: list[Source], roots: set[str], span: Span) -> list[Entry]:
@@ -376,7 +606,7 @@ def collect(sources: list[Source], roots: set[str], span: Span) -> list[Entry]:
                 continue
             choice = entry.mark == CHOSEN
             # One dialog can give two questions the same answer.
-            key = (entry.provider, entry.when, entry.text, entry.question if choice else None)
+            key = (entry.provider, entry.when, entry.text, entry.questions if choice else None)
             if key in seen:
                 continue
             seen.add(key)
@@ -390,8 +620,9 @@ def collect(sources: list[Source], roots: set[str], span: Span) -> list[Entry]:
 
 def render_entry(entry: Entry) -> list[str]:
     lines = [f"{entry.when.astimezone():%Y-%m-%d %H:%M} {entry.provider}"]
-    if entry.question:
-        lines.append(f"  Q: {entry.question[:QUESTION_CHARS]}")
+    for question, *options in entry.questions:
+        lines.append(f"  Q: {question[:QUESTION_CHARS]}")
+        lines.extend(f"     {option[:QUESTION_CHARS]}" for option in options)
     text = entry.text[:MESSAGE_CHARS]
     if len(entry.text) > MESSAGE_CHARS:
         text += f" [+{len(entry.text) - MESSAGE_CHARS} characters]"
@@ -409,7 +640,8 @@ def render_summary(sources: list[Source]) -> list[str]:
             continue
         oldest = f"{source.oldest.astimezone():%Y-%m-%d}" if source.oldest else "none"
         lines.append(f"# {source.provider} {source.home}: {source.messages} messages, {source.choices} choices; "
-                     f"oldest entry read: {oldest}")
+                     f"oldest entry read: {oldest}"
+                     + (f"; compressed files not read: {source.compressed_files}" if source.compressed_files else ""))
     lines.append(f"# lines skipped as unreadable: {sum(source.unreadable_lines for source in sources)}")
     files = sum(source.unreadable_files for source in sources)
     if files:
@@ -443,7 +675,8 @@ def _span(args: argparse.Namespace) -> Span:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Print what the user typed or chose in a project's sessions, each with the line it answers.",
-        epilog="The records are read from the directory CLAUDE_CONFIG_DIR names, or from ~/.claude.",
+        epilog="The records are read from the directories CLAUDE_CONFIG_DIR and CODEX_HOME name, "
+               "or from ~/.claude and ~/.codex, and from each further home.",
         allow_abbrev=False)
     parser.add_argument("--project", metavar="DIR", required=True, help="the project's root directory")
     parser.add_argument("--also", metavar="DIR", action="append", default=[],
@@ -452,6 +685,8 @@ def build_parser() -> argparse.ArgumentParser:
     start.add_argument("--days", metavar="N", type=int, help=f"go back N days from today (default: {DEFAULT_DAYS})")
     start.add_argument("--since", metavar="YYYY-MM-DD", type=_day, help="the first day, in local time")
     parser.add_argument("--until", metavar="YYYY-MM-DD", type=_day, help="the last day, with --since")
+    parser.add_argument("--also-home", metavar="DIR", action="append", default=[],
+                        help="a further home directory, whose .claude and .codex are read as well; repeatable")
     return parser
 
 
@@ -469,9 +704,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         span = _span(args)
         roots = project_roots([args.project, *args.also])
+        sources = find_sources(args.also_home)
     except UsageError as exc:
         parser.error(str(exc))  # exits with 2, as argparse does for its own
-    sources = [Source(CLAUDE_CODE, claude_config_dir())]
     lines = []
     for entry in collect(sources, roots, span):
         lines.extend(render_entry(entry))
