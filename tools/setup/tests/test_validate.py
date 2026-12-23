@@ -1740,7 +1740,7 @@ class StageRowsTests(TreeCase):
         self.assertEqual({name: files for name, files in found.items() if files}, {
             "prd-implementation": [
                 "abandon.md", "backlog-conversion.md", "completion.md", "deferred-conversion.md", "deferred.md", "layout-conversion.md",
-                "stage-0-backlog.md",
+                "product.md", "stage-0-backlog.md",
                 "stage-1-thoughts.md", "stage-2-prd.md", "stage-3-implementation.md", "stage-3-plan-tasks.md", "state.md",
             ],
             "epic-implementation": [

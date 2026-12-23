@@ -79,6 +79,14 @@ stage = "completion.md"
 part = "owns"
 note = "All of it, the header status and the Skipped rows of an abandoned epic included, but closing the epic's sprints: say which are open, and that the Manager has them closed."
 
+# Product Owner: a project's product knowledge, the `PRODUCT` folder.
+
+[[binding]]
+role = "product-owner"
+skill = "prd-implementation"
+stage = "product.md"
+part = "owns"
+
 # Idea Reviewer: the critical pass on what the Product Manager wrote.
 
 [[binding]]

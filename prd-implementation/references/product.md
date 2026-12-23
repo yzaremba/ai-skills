@@ -1,0 +1,59 @@
+# Product knowledge
+
+What a project's product is and what its user wants of it, kept as documents in one folder. Read [conventions.md](conventions.md) before changing the folder. This file is the product owner's part: where roles are installed, that is the role bound to this file; where none are, the session the user asks. A project holds only its folder: no copy of this procedure and no setting for it. All of this holds under every value of `process.recommend`.
+
+## The folder
+
+- **It is `PRODUCT/` at the root of the sprint docs directory** ("The sprint docs directory" in [conventions.md](conventions.md)), beside the backlog: `docs/PRODUCT` with the default. A project has one or none, and it is made when the user first asks for one.
+- **It is shared between sprints**: read and changed only in the working tree that has the default branch checked out, never in a sprint's worktree, whose copy is stale, and never archived with a sprint.
+- **The brief is `PRODUCT/BRIEF.md`**: what the product is, who it is for, where it is going, what is out, and the user's standing preferences, their UI and UX taste and their technical preferences and constraints among them. It is at most 6,000 characters, the whole file counted. No tool checks that: the product owner keeps it, and moves detail to a topic file instead of dropping it.
+- **A topic file is `PRODUCT/<topic>.md`**, its name in kebab-case, made when the product needs one. An entry is in one file only.
+
+## An entry
+
+An entry is one line, with its reason on a second where one is known:
+
+```text
+- <statement>; user, YYYY-MM-DD
+- <statement>; user, YYYY-MM-DD, `<the PRD's file name>`
+- <statement>; inferred, YYYY-MM-DD, from <what it was read from>
+  Why: <reason>
+```
+
+- **`user`** is what the user said or confirmed, with the date they did; or a requirement of a PRD of theirs that passed its gate and rests on no line of its `## Assumptions`, with that PRD's date and file name. No sprint doc records an approval: a PLAN written from the PRD shows that it passed.
+- **`inferred`** is everything else, with what it was read from. It is never given as the user's word.
+- **The statement says the decision plainly**, as in "Agent access uses OAuth; user, 2026-12-14". It is never a quote or a piece of a session record.
+- **What is not about the product is left out**: hosts, accounts, money, other projects.
+
+## The user's word
+
+What the user states about the product in a discussion is written in the same turn as a `user` entry, in place of an entry it corrects, whatever that entry's source. No approval is asked for it: one line says what was written. No commit is asked for either: the write stays uncommitted, and the line says so.
+
+## The calibration discussion
+
+On the user's request the product owner reads what the project holds (the code, the UI, the docs, the sprint docs with their archive, and the user's messages as "The user's messages" below says) and makes the folder or extends it.
+
+- **What the user already said is theirs at once.** Their latest word on a point, read from their messages or from a sprint doc that holds their decision, is written as a `user` entry with the date they gave it, and is not asked again.
+- **Everything else is a proposition**: a plain statement of what the product owner takes to be true of the product, written as an `inferred` entry and kept so until the user answers it. A `user` entry that another source conflicts with stands, and the conflict is put as a proposition.
+- **Propositions come in batches of about ten**, numbered, the most decisive first and with them those where the sources conflict. A batch is one question, whatever `process.questions` says. The statements stand without their evidence, which is given when the user asks for detail.
+- **"All agree" covers the batch**, and the user may take up single ones instead. What they confirm, and what they say in refuting or explaining one, becomes a `user` entry in the same turn, in place of the `inferred` one. One they leave unanswered stays `inferred`.
+- **High level first, then by area.** The discussion can stop at any point and go on another day: every proposition is in the folder, so nothing is lost between pieces.
+- **Where it is held**: with the role loaded; or in the product owner's own thread, where the user can type there; where they cannot, whoever started it relays each batch and the answers.
+
+## The user's messages
+
+The product owner reads what the user said from this command's output, and opens no session record:
+
+```text
+python scripts/user_messages.py --project <project root> [--also DIR]... [--days N | --since YYYY-MM-DD [--until YYYY-MM-DD]] [--also-home DIR]...
+```
+
+`scripts/user_messages.py` is in this skill's directory; run it by its path. It writes no file.
+
+- **What is read**: the session records of both providers on this machine, in the homes `CLAUDE_CONFIG_DIR` and `CODEX_HOME` name or the default ones, and in each further home the request names (`--also-home`). `--also` names another directory the project was worked on from. Without a span it is the last 30 days; a busy project is read in shorter spans. It reaches no further back than the records are kept, often 30 to 60 days.
+- **What the output holds**, in time order: each message the user typed (`>`), option they chose (`=`) and suggestion they accepted (`~`), with its date and, after `Q:`, the line of the question it answers. The lines that start with `#` at the end are the summary: what was found in each home, the oldest date reached, and what could not be read.
+- **A long message is cut**, and its end says by how much. What turns on the part cut off is put as a proposition.
+
+## A review on request
+
+When the user finds that the product is being misjudged, they can ask for a review at any time. The product owner goes over with them where a decision taken for them about the product was reversed. It reads these from the folder's dated entries, the sprint's list ("The list" in [state.md](state.md)), the `## Assumptions` of its docs and the user's messages of those days. For each it says what was taken, what the user said, and what it now takes to be true. What the user says there corrects the entries, as "The user's word" above says. No record is kept for a review.

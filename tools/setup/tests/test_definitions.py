@@ -1654,7 +1654,7 @@ class RepositoryCase(RenderCase):
 
     # The roles that wait between their turns, on the user or on Coders, and
     # the two reviewers, whose long thinking outlasts five minutes.
-    CACHED = ("architect", "idea-reviewer", "implementation-manager", "plan-reviewer", "product-manager")
+    CACHED = ("architect", "idea-reviewer", "implementation-manager", "plan-reviewer", "product-manager", "product-owner")
 
     def test_the_roles_that_wait_keep_their_context_cached_on_claude_code(self) -> None:
         where = Locations(home=self.home, clone=support.REPOSITORY)
@@ -1731,18 +1731,19 @@ class RepositoryCase(RenderCase):
         self.assertEqual(run().report["plan"], [])
         self.assertEqual(files_of(), after)
 
-    # Who dispatches whom, and what each of the nine may do: the framework
+    # Who dispatches whom, and what each of the ten may do: the framework
     # document's table, as the sources state it. A role added later is not
     # looked at.
     DISPATCHES = {
-        "manager": ("product-manager", "architect", "implementation-manager", "idea-reviewer", "plan-reviewer", "investigator"),
+        "manager": ("product-manager", "architect", "implementation-manager", "idea-reviewer", "plan-reviewer", "investigator", "product-owner"),
         "product-manager": ("investigator",),
+        "product-owner": (),
         "architect": ("investigator",),
         "implementation-manager": ("coder", "coder-hard", "code-reviewer"),
         "coder": (), "investigator": (), "idea-reviewer": (), "plan-reviewer": (), "code-reviewer": (),
     }
 
-    def test_the_nine_roles_and_who_dispatches_whom(self) -> None:
+    def test_the_ten_roles_and_who_dispatches_whom(self) -> None:
         where = Locations(home=self.home, clone=support.REPOSITORY)
         loaded = roles.load_all(where)
         self.assertLessEqual(set(self.DISPATCHES), set(loaded))
@@ -1752,10 +1753,10 @@ class RepositoryCase(RenderCase):
                 self.assertEqual(tuple(limits["dispatches"]), wanted)
                 # Only the Manager starts a session, and it is never dispatched.
                 self.assertEqual((entry["start"], entry["dispatch"]), (name == "manager", name != "manager"))
-                self.assertEqual(entry["load"], name in ("manager", "product-manager", "architect"))
+                self.assertEqual(entry["load"], name in ("manager", "product-manager", "product-owner", "architect"))
         # The reviewers change no file; two reviewers run no command.
         writes = {name for name in self.DISPATCHES if loaded[name].data["limits"]["edits"]}
-        self.assertEqual(writes, {"manager", "product-manager", "architect", "implementation-manager", "coder"})
+        self.assertEqual(writes, {"manager", "product-manager", "product-owner", "architect", "implementation-manager", "coder"})
         shell = {name for name in self.DISPATCHES if not loaded[name].data["limits"]["commands"]}
         self.assertEqual(shell, {"idea-reviewer", "plan-reviewer"})
         for name in shell:
@@ -1803,7 +1804,7 @@ class RepositoryCase(RenderCase):
             - {"conventions.md", "claude-code.md", "codex.md"}
             for skill in ("prd-implementation", "epic-implementation")
         }
-        self.assertEqual(len(stages["prd-implementation"]), 12)
+        self.assertEqual(len(stages["prd-implementation"]), 13)
         self.assertEqual(len(stages["epic-implementation"]), 5)
         self.assertEqual({skill: {row.stage for row in rows if row.skill == skill} for skill in stages}, stages)
         self.assertEqual(validate.check(where).lines(), [])

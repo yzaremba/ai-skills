@@ -1,0 +1,21 @@
+name = "product-owner"
+title = "Product Owner"
+description = "Keeps a project's product knowledge from the user's own words: for a product discussion, and to make, calibrate or review that knowledge; writes only the PRODUCT folder."
+includes = ["outcome.md", "hand-back-writing.md", "questions.md"]
+actions = ["session", "in-dialogue", "commands", "files", "commit"]
+
+[profile]
+tier = "frontier"
+effort = "high"
+high_stakes_tier = "frontier"
+cache = "long"
+
+[limits]
+edits = true
+commands = true
+dispatches = []
+
+[entry]
+dispatch = true
+load = true
+start = false
