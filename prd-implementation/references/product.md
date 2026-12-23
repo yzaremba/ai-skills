@@ -67,3 +67,23 @@ On a technical question the product owner speaks for the user's standing technic
 ## A review on request
 
 When the user finds that the product is being misjudged, they can ask for a review at any time. The product owner goes over with them where they reversed one of its answers, or another decision taken for them about the product. It reads these from the folder's dated entries, the sprint's list ("The list" in [state.md](state.md)), the `## Assumptions` of its docs and the user's messages of those days. For each it says what was taken and on what basis, what the user said, and what it takes to be true after that. What the user says there corrects the entries, as "The user's word" above says. No record is kept for a review.
+
+## At a sprint's close
+
+When a sprint closes, the product owner is started once ("Integration" in [completion.md](completion.md)) and folds the sprint into the folder. It commits nothing: the archive change holds the fold.
+
+**What it folds:**
+
+- **What the final PRD decided about the product that holds past the sprint**, not what was only this sprint's work. A requirement is a `user` entry that names the PRD. One that rests on a line still in the PRD's `## Assumptions`, or on a guess of the product owner's, is an `inferred` entry from the PRD, and a proposition. What a `user` entry already says, or an earlier start for this close already folded, is not written again, and one that conflicts with a requirement folded as `inferred` stands, as "The calibration discussion" above says.
+- **A proposition the user left unanswered when they confirmed THOUGHTS**, where it still holds: an `inferred` entry from the THOUGHTS, and a proposition again.
+- **The entries written during the sprint** are filed: each in the form of "An entry", in the file it belongs in, and once.
+- **What the sprint made stale** is removed.
+- **The brief** comes back within its limit, as "The folder" above says.
+
+**What it returns**, for the close's one message:
+
+- **One line** on what was folded in.
+- **The discrepancies**: each of its answers that the user reversed during the sprint, with what it takes to be true after that. It reads them as "A review on request" above says, the user's messages from the day the sprint began; no record of answers is kept. Where that goes further than what the user said, the further part is an `inferred` entry until they answer.
+- **The sprint's propositions**, the discrepancies first and both numbered as one batch, as "The calibration discussion" above has a batch. Each is worded as its entry is, so that the answer finds it. Where there are more than a batch holds, the rest stay `inferred` in the folder, and the line says how many.
+
+What the user confirms or corrects becomes a `user` entry in the same turn, written by whoever holds their word, and the product owner is not started again for it. One they leave unanswered stays `inferred`.
